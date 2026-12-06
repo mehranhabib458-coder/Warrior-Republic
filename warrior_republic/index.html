@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warrior Republic · Official Repository</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+
+<style>
+:root{
+  --font-display:'Fraunces',Georgia,'Times New Roman',serif;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+
+  --bg:#f5f2ea;
+  --surface:rgba(255, 253, 249, 0.95);
+  --surface-2:#faf7ef;
+  --ink:#111726;
+  --muted:#5c6579;
+  --line:#e3ddcc;
+  --line-strong:#cfc7b1;
+  --navy:#0a1a33;
+  --navy-2:#12294c;
+  --gold:#b8912f;
+  --gold-text:#76570d;
+  --gold-2:#e6c46a;
+  --gold-soft:rgba(230,196,106,.14);
+  --green:#2f7d4a;
+  --red:#b03030;
+  --shadow:0 20px 50px rgba(10,26,51,.10);
+  --shadow-sm:0 6px 20px rgba(10,26,51,.07);
+  --r:16px;
+  --sidebar-w:270px;
+}
+[data-theme="dark"]{
+  --bg:#060a12;
+  --surface:rgba(11, 18, 32, 0.95);
+  --surface-2:#0f1728;
+  --ink:#eae6d8;
+  --muted:#c4cbd8;
+  --line:#1c2740;
+  --line-strong:#2a3a5c;
+  --navy:#040912;
+  --navy-2:#0a1730;
+  --gold:#c9a227;
+  --gold-text:#e6c46a;
+  --gold-2:#e6c46a;
+  --gold-soft:rgba(230,196,106,.10);
+  --green:#6ec98c;
+  --red:#f08a8a;
+  --shadow:0 24px 60px rgba(0,0,0,.55);
+  --shadow-sm:0 6px 20px rgba(0,0,0,.45);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:var(--font-body);font-size:15px;line-height:1.7;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  transition:background .4s ease,color .4s ease;
+  overflow-x:hidden;
+}
+[hidden]{display:none!important}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
+  outline:3px solid var(--gold-text);outline-offset:3px
+}
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.skip-link{position:fixed;top:10px;left:10px;z-index:1000;padding:10px 16px;border-radius:8px;background:var(--navy);color:#fff;transform:translateY(-150%);transition:transform .15s}
+.skip-link:focus{transform:translateY(0)}
+::selection{background:var(--gold-2);color:#0a1a33}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:99px;border:2px solid var(--bg)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:none;background:none;cursor:pointer}
+h1,h2,h3,h4{font-family:var(--font-display);font-weight:700;line-height:1.18;letter-spacing:-.01em;margin:0}
+p{margin:0 0 14px}
+p:last-child{margin-bottom:0}
+
+#bg-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; opacity: 0.4; }
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:500;background:linear-gradient(90deg,var(--gold),var(--gold-2));transition:width .1s linear}
+
+/* Strip & Masthead */
+.strip{background:var(--navy);color:#c7d2e4;font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:8px 20px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;position:relative;z-index:60}
+.strip b{color:var(--gold-2);font-weight:600;letter-spacing:.12em}
+.strip .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.strip .tools button{background:transparent;border:1px solid rgba(230,196,106,.3);color:#c7d2e4;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;padding:5px 11px;border-radius:99px;transition:.2s}
+.strip .tools button:hover{border-color:var(--gold-2);color:var(--gold-2);background:rgba(230,196,106,.08)}
+.strip .clock{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;color:var(--gold-2)}
+
+.masthead{background:linear-gradient(180deg,var(--navy) 0%,var(--navy-2) 100%);color:#f3efe3;border-bottom:3px solid var(--gold);position:relative;z-index:55}
+.mast-in{max-width:1440px;margin:0 auto;padding:22px 26px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.seal{width:62px;height:62px;flex-shrink:0;position:relative;display:grid;place-items:center}
+.seal .ring{position:absolute;inset:0;border-radius:50%;border:1px dashed rgba(230,196,106,.5);animation:spin 30s linear infinite}
+.seal .core{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-family:var(--font-display);font-size:17px;font-weight:900;color:#0a1a33;background:radial-gradient(circle at 32% 28%,#fff4d2,#e6c46a 45%,#b8912f);box-shadow:0 0 26px rgba(230,196,106,.5),inset 0 -3px 8px rgba(0,0,0,.22)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.mast-title{flex:1;min-width:200px}
+.mast-title h1{font-size:clamp(19px,2.4vw,27px);letter-spacing:.01em;color:#fff}
+.mast-title p{margin:4px 0 0;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#9fb0c9}
+.mast-act{display:flex;gap:8px;flex-wrap:wrap}
+.menu-btn{display:none}
+.mast-act button{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid rgba(230,196,106,.3);color:#e8e2d0;font-size:12px;font-weight:500;letter-spacing:.04em;padding:9px 15px;border-radius:99px;transition:.2s}
+.mast-act button:hover{background:rgba(230,196,106,.14);border-color:var(--gold-2);color:#fff6da}
+.mast-act button.primary { background: var(--gold); color: var(--navy); border-color: var(--gold); font-weight: bold; }
+.mast-act button.primary:hover { background: var(--gold-2); box-shadow: 0 0 15px rgba(230,196,106,.5); }
+
+/* Shell & Sidebar */
+.shell{display:grid;grid-template-columns:var(--sidebar-w) minmax(0,1fr);max-width:1440px;margin:0 auto;align-items:start}
+.sidebar{position:sticky;top:0;height:100vh;overflow-y:auto;padding:22px 14px 40px;border-right:1px solid var(--line);background:var(--surface);backdrop-filter:blur(10px);scrollbar-width:thin;z-index:50}
+.sidebar::-webkit-scrollbar{width:6px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:99px}
+.sb-group{margin-bottom:22px}
+.sb-group h2{font:700 10px var(--font-body);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;padding:0 10px}
+.sb-item{width:100%;text-align:left;display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:9px;font-size:13.5px;font-weight:500;color:var(--muted);transition:.16s;border-left:2px solid transparent;margin-bottom:1px}
+.sb-item:hover{background:var(--surface-2);color:var(--ink)}
+.sb-item.on{background:var(--surface-2);color:var(--ink);font-weight:600;border-left-color:var(--gold);box-shadow:var(--shadow-sm)}
+.sb-item .ic{font-size:14px;width:18px;text-align:center;color:var(--gold-text);opacity:.9}
+.sb-item.on .ic{opacity:1}
+.sb-foot{margin-top:30px;padding:14px 12px;border-top:1px solid var(--line);font-size:10.5px;letter-spacing:.08em;color:var(--muted);line-height:1.8}
+.sb-foot b{color:var(--gold-text);font-weight:700}
+
+.main{padding:34px 40px 80px;min-height:100vh;min-width:0}
+.crumb{display:flex;align-items:center;gap:9px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:20px;flex-wrap:wrap}
+.crumb .sep{opacity:.4}
+.crumb .cur{color:var(--gold-text);font-weight:700}
+
+/* PUBLIC PORTAL */
+.hero-container { perspective: 1000px; margin-bottom: 34px; }
+.hero{position:relative;overflow:hidden;border-radius:20px;padding:60px 40px;background:linear-gradient(135deg, #050b18 0%, #0a1a33 60%, #12294c 100%);color:#fff;box-shadow:0 30px 60px rgba(10,26,51,.2);border:1px solid rgba(230,196,106,.2); transform-style: preserve-3d; transition: transform 0.1s ease;}
+.hero::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(230,196,106,.15) 1px,transparent 1px);background-size:24px 24px;opacity:.4;pointer-events:none}
+.hero-content{position:relative;z-index:2;max-width:700px; transform: translateZ(30px);}
+.hero h2{font-size:clamp(32px,4.5vw,52px);line-height:1.05;background:linear-gradient(100deg,#fff6da,#e6c46a 40%,#fff9e6 60%,#c9a227 100%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 8s linear infinite;margin-bottom:16px; font-family: var(--font-mono); }
+@keyframes shimmer{to{background-position:200% center}}
+.hero p{font-size:16px;color:#b9c6dc;line-height:1.7;margin-bottom:28px}
+.hero-stats{display:flex;gap:30px;margin-top:30px;padding-top:30px;border-top:1px solid rgba(255,255,255,.1)}
+.hero-stat .v{font-family:var(--font-display);font-size:28px;color:var(--gold-2);font-weight:700}
+.hero-stat .k{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:#8fa0bb;margin-top:4px}
+
+.doc-engine{display:flex;align-items:center;gap:12px;background:var(--gold-soft);border:1px solid rgba(184,145,47,.4);border-radius:12px;padding:16px 20px;margin-bottom:26px;color:var(--gold-text);font-weight:600;font-size:14px;animation:glow 3s infinite alternate}
+@keyframes glow{from{box-shadow:0 0 5px rgba(184,145,47,.2)}to{box-shadow:0 0 20px rgba(184,145,47,.5)}}
+.doc-engine span{font-size:24px;animation:spin 4s linear infinite}
+
+.hub-search{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:26px;margin-bottom:26px;box-shadow:var(--shadow-sm)}
+.hub-search h3{font-size:20px;margin-bottom:16px;color:var(--navy)}
+[data-theme="dark"] .hub-search h3{color:var(--gold-2);}
+.search-input-group{display:flex;align-items:stretch;gap:12px;margin-bottom:20px;min-width:0}
+.search-input-group input{flex:1 1 240px;min-width:0;width:100%;padding:14px 18px;border:2px solid var(--line);border-radius:12px;font-size:16px;background:var(--surface-2);color:var(--ink);outline:none;transition:.2s}
+.search-input-group input:focus{border-color:var(--navy);box-shadow:0 0 0 4px var(--gold-soft)}
+.search-input-group input:focus-visible{outline:3px solid var(--gold-text);outline-offset:2px}
+.search-actions{display:flex;flex:0 0 auto;align-items:stretch;gap:8px}
+.search-actions button{min-height:48px;padding:0 clamp(12px,2vw,20px);border:1px solid var(--line);border-radius:10px;font-size:13px;font-weight:700;white-space:nowrap;transition:.2s}
+.search-submit{background:var(--navy);border-color:var(--navy)!important;color:var(--gold-2)}
+.search-submit:hover{background:var(--navy-2)}
+.search-clear{background:var(--surface-2);color:var(--ink)}
+.search-clear:hover{border-color:var(--gold);background:var(--gold-soft)}
+.hub-filters{display:flex;gap:8px;flex-wrap:wrap}
+.hub-filters button{padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);font-size:13px;font-weight:600;transition:.2s}
+.hub-filters button:hover{border-color:var(--gold);color:var(--ink)}
+.hub-filters button.on{background:var(--navy);color:var(--gold-2);border-color:var(--navy)}
+
+/* Carousel */
+.carousel-section{margin-bottom:34px;position:relative;border-radius:20px;overflow:hidden;box-shadow:var(--shadow);background:var(--navy)}
+.carousel-track{display:flex;transition:transform .5s cubic-bezier(.2,.8,.2,1);height:320px}
+.c-slide{min-width:100%;height:100%;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:40px}
+.c-slide::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to top, rgba(4,8,16,.95) 0%, rgba(10,26,51,.6) 40%, transparent 100%)}
+.c-content{position:relative;z-index:2;color:#fff;max-width:700px}
+.c-tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--navy);background:var(--gold-2);padding:4px 12px;border-radius:4px;margin-bottom:14px}
+.c-slide h2{font-size:clamp(24px,3vw,32px);color:#fff;margin-bottom:10px;line-height:1.1}
+.c-slide p{color:#c7d2e4;font-size:14px;max-width:600px;margin-bottom:20px;display:-webkit-box;line-clamp:2;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.c-btn{display:inline-block;background:rgba(255,255,255,.15);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.3);color:#fff;padding:10px 22px;border-radius:99px;font-size:13px;font-weight:600;transition:.2s}
+.c-btn:hover{background:#fff;color:var(--navy)}
+.c-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:10;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.15);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:18px;display:grid;place-items:center;transition:.2s}
+.c-arrow:hover{background:#fff;color:var(--navy);transform:translateY(-50%) scale(1.1)}
+.c-arrow.left{left:20px}
+.c-arrow.right{right:20px}
+.c-dots{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);z-index:10;display:flex;gap:8px;background:rgba(0,0,0,.4);padding:8px 14px;border-radius:99px;backdrop-filter:blur(4px)}
+.c-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);transition:.3s}
+.c-dot.on{background:#fff;transform:scale(1.2);box-shadow:0 0 6px rgba(255,255,255,.8)}
+.c-pause{position:absolute;right:18px;bottom:18px;z-index:11;padding:7px 12px;border:1px solid rgba(255,255,255,.55);border-radius:99px;background:rgba(4,8,16,.72);color:#fff;font-size:12px;font-weight:600}
+.c-pause:hover{background:#fff;color:var(--navy)}
+
+/* News Grid */
+.news-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));gap:16px;}
+.card-pdf-btn{margin:12px 18px 16px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--ink);font:600 12px var(--font-body);cursor:pointer;align-self:flex-start}.card-pdf-btn:hover{background:var(--navy);color:#fff}
+.news-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;transition: border-color .2s, box-shadow .2s, transform .2s;position:relative;display:flex;flex-direction:column;height:100%;overflow: hidden;}
+.news-card::before {content: ""; position: absolute; inset: 0; background: radial-gradient(600px circle at var(--mouse-x, 0) var(--mouse-y, 0), rgba(230, 196, 106, 0.15), transparent 40%); opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 0;}
+.news-card:hover::before { opacity: 1; }
+.news-card:hover{border-color:var(--gold);box-shadow:0 8px 24px rgba(10,26,51,.12);transform:translateY(-3px);}
+.news-open{display:block;width:100%;padding:0;text-align:left;background:none;color:inherit;font:inherit;line-height:inherit}
+.news-open:hover{text-decoration:underline;text-decoration-color:var(--gold-text);text-underline-offset:3px}
+.news-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:10px;font-family:var(--font-mono);letter-spacing:.06em;text-transform:uppercase;position: relative; z-index: 1;}
+.news-date{color:var(--muted);}
+.news-cat{background:var(--gold-soft);color:var(--gold-text);padding:2px 6px;border-radius:3px;font-weight:700;}
+.news-card h3{font-size:16px;line-height:1.3;margin-bottom:6px;color:var(--ink);display:-webkit-box;line-clamp:2;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;position: relative; z-index: 1;}
+.news-card p{font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:12px;display:-webkit-box;line-clamp:1;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;flex:1;position: relative; z-index: 1;}
+.news-footer{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:10px;font-size:11px;color:var(--muted);position: relative; z-index: 1;}
+.news-ref{ font-family:var(--font-mono); font-weight:600; }
+[data-theme="dark"] .news-date,
+[data-theme="dark"] .news-card p,
+[data-theme="dark"] .news-footer,
+[data-theme="dark"] .r-sec p{color:var(--ink)}
+
+/* DASHBOARD */
+.dash-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+.dash-header h2 { font-size: clamp(28px, 4vw, 42px); color: var(--navy); }
+[data-theme="dark"] .dash-header h2 { color: var(--gold-2); }
+.dash-header p { color: var(--muted); font-size: 15px; margin-top: 8px; }
+.dash-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px; }
+.dash-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 24px; transition: .2s; box-shadow: var(--shadow-sm); }
+.dash-card:hover { border-color: var(--gold); transform: translateY(-2px); box-shadow: var(--shadow); }
+.dash-card h4 { font-family: var(--font-body); font-size: 11px; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; font-weight: 700; }
+.dash-card .v { font-family: var(--font-display); font-size: 36px; font-weight: 700; color: var(--gold-text); line-height: 1; }
+.dash-card .v.red { color: var(--red); }
+.dash-card .v.green { color: var(--green); }
+
+.dash-section { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 28px; margin-bottom: 24px; box-shadow: var(--shadow-sm); }
+.dash-section h3 { font-size: 20px; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--line); color: var(--navy); }
+[data-theme="dark"] .dash-section h3 { color: var(--gold-2); }
+
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .05em; }
+.form-control { width: 100%; padding: 12px 16px; border: 1px solid var(--line); border-radius: 8px; font-family: var(--font-body); font-size: 14px; background: var(--surface-2); color: var(--ink); outline: none; transition: .2s; }
+.form-control:focus { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-soft); }
+textarea.form-control { resize: vertical; min-height: 100px; }
+.btn-submit { background: var(--navy); color: var(--gold-2); border: 1px solid var(--navy); padding: 12px 24px; border-radius: 8px; font-size: 14px; font-weight: 700; transition: .2s; width: 100%; margin-top: 10px; }
+.btn-submit:hover { background: var(--navy-2); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(10,26,51,.2); }
+.btn-danger { background: var(--red); color: #fff; border-color: var(--red); }
+.btn-danger:hover { background: #8a2424; }
+
+.pending-item { display: flex; justify-content: space-between; align-items: center; padding: 16px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 12px; background: var(--surface-2); }
+.pending-item h4 { font-family: var(--font-body); font-size: 15px; margin-bottom: 4px; }
+.pending-item p { font-size: 13px; color: var(--muted); margin: 0; }
+.pending-actions { display: flex; gap: 8px; }
+.pending-actions button { padding: 8px 16px; border-radius: 6px; font-size: 12px; font-weight: 600; transition: .2s; }
+.btn-sign { background: var(--green); color: #fff; }
+.btn-sign:hover { background: #1f5a32; }
+.btn-veto { background: var(--red); color: #fff; }
+.btn-veto:hover { background: #8a2424; }
+
+.oath-box { display: flex; align-items: center; justify-content: space-between; padding: 20px; border: 2px dashed var(--line); border-radius: 12px; margin-bottom: 16px; }
+.oath-box.active { border: 2px solid var(--gold); background: var(--gold-soft); }
+.oath-box h4 { margin-bottom: 4px; font-size: 16px; }
+.oath-box p { margin: 0; font-size: 13px; color: var(--muted); }
+.oath-btn { background: var(--gold); color: var(--navy); padding: 10px 20px; border-radius: 8px; font-weight: bold; }
+.oath-btn:hover { background: var(--gold-2); box-shadow: 0 0 10px rgba(230,196,106,.5); }
+
+/* Judicial administration + PDF document generation */
+.judicial-note{padding:16px 18px;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;background:var(--surface-2);color:var(--muted);margin:18px 0 24px;font-size:13px}
+.case-list{display:grid;gap:12px}
+.case-card{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--surface-2)}
+.case-card h4{font-family:var(--font-body);font-size:15px;margin:0 0 8px}
+.case-meta{display:flex;gap:8px 16px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-bottom:10px}
+.case-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.case-actions button{padding:8px 12px;border:1px solid var(--line);border-radius:7px;background:var(--surface);font-size:12px;font-weight:600}
+.case-decision{white-space:pre-wrap;padding:12px;border-radius:8px;background:var(--surface);border:1px solid var(--line);font-size:13px;margin-top:10px}
+.article-missing{border-style:dashed;opacity:.88}
+/* Reader Overlay */
+.overlay{position:fixed;inset:0;z-index:300;display:none;justify-content:center;align-items:flex-start;padding:40px 20px;overflow:auto;background:rgba(4,8,16,.75);backdrop-filter:blur(12px)}
+.overlay.open{display:flex;animation:fade .3s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.reader{background:var(--surface);border:1px solid var(--line);border-radius:18px;max-width:950px;width:100%;padding:0;position:relative;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.65);animation:rise .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{transform:translateY(30px) scale(0.98);opacity:0}to{transform:none;opacity:1}}
+.r-close{position:absolute;top:16px;right:16px;z-index:5;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);font-size:14px;display:grid;place-items:center;transition:.2s}
+.r-close:hover{background:var(--navy);color:var(--gold-2);border-color:var(--navy); transform: rotate(90deg);}
+.r-head{background:linear-gradient(160deg,var(--navy),var(--navy-2));color:#f2eee2;padding:34px 40px 28px;border-bottom:3px solid var(--gold);position:relative;overflow:hidden}
+.r-head .rk{position:relative;z-index:2;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-2);font-weight:700;margin-bottom:10px}
+.r-head h2{position:relative;z-index:2;font-size:clamp(22px,3vw,30px);line-height:1.15;color:#fff}
+.r-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
+.r-meta div{background:var(--surface-2);padding:14px 18px}
+.r-meta .k{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:4px}
+.r-meta .v{font-size:13px;font-weight:600;color:var(--ink)}
+
+.pdf-action-bar{display:flex;align-items:center;justify-content:space-between;padding:16px 40px;background:linear-gradient(90deg, rgba(10,26,51,.03) 0%, rgba(10,26,51,.08) 100%);border-bottom:1px solid var(--line)}
+.pdf-action-bar .msg{font-size:13px;color:var(--muted);font-weight:500}
+.pdf-action-bar .msg b{color:var(--ink);font-weight:700}
+.btn-generate{display:inline-flex;align-items:center;gap:8px;background:var(--navy);color:var(--gold-2);border:1px solid var(--navy);padding:10px 20px;border-radius:8px;font-size:13px;font-weight:700;transition:.2s;box-shadow:0 4px 12px rgba(10,26,51,.2)}
+.btn-generate:hover{background:var(--navy-2);transform:translateY(-1px);box-shadow:0 6px 16px rgba(10,26,51,.3)}
+
+.r-tabs{display:flex;gap:2px;background:var(--line);border-bottom:1px solid var(--line)}
+.r-tab{flex:1;text-align:center;padding:14px;background:var(--surface-2);font-size:13px;font-weight:600;color:var(--muted);transition:.2s}
+.r-tab:hover{color:var(--ink)}
+.r-tab.on{background:var(--surface);color:var(--gold-text);border-bottom:2px solid var(--gold)}
+.r-pane{padding:32px 40px 36px;display:none}
+.r-pane.on{display:block}
+.r-sec{margin-bottom:26px}
+.r-sec:last-child{margin-bottom:0}
+.r-sec h4{font-family:var(--font-body);font-size:14px;font-weight:700;letter-spacing:.05em;color:var(--ink);margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.r-sec p{font-size:15px;color:var(--muted);line-height:1.85;text-align:justify}
+
+.r-foot{padding:18px 40px;border-top:1px solid var(--line);background:var(--surface-2);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.r-foot .cite{flex:1;min-width:200px;font-family:var(--font-mono);font-size:10.5px;color:var(--muted);letter-spacing:.04em;line-height:1.6}
+.r-btn{font-size:11.5px;font-weight:600;letter-spacing:.05em;padding:9px 16px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--muted);transition:.2s}
+.r-btn:hover{border-color:var(--gold);color:var(--gold-text)}
+.r-btn.primary{background:var(--navy);color:var(--gold-2);border-color:var(--navy)}
+.r-btn.primary:hover{background:var(--navy-2);box-shadow:0 4px 12px rgba(0,0,0,.2);}
+
+.pdf-overlay{position:fixed;inset:0;z-index:400;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,8,16,.88)}
+.pdf-overlay.open{display:flex}
+.pdf-viewer{display:flex;flex-direction:column;width:min(1100px,100%);height:min(92vh,950px);min-height:320px;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.55)}
+.pdf-viewer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;background:var(--navy);color:#fff;border-bottom:2px solid var(--gold)}
+.pdf-viewer-head h2{font:600 14px var(--font-body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdf-viewer-head button{color:#fff;font-size:22px;line-height:1;padding:4px 8px}
+.pdf-toolbar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:10px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+.pdf-toolbar button,.pdf-toolbar a{padding:7px 11px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font-size:12px;font-weight:600}
+.pdf-toolbar button:disabled{opacity:.45;cursor:not-allowed}
+.pdf-toolbar input{width:58px;padding:6px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--ink);text-align:center}
+.pdf-toolbar .pdf-download{background:var(--navy);border-color:var(--navy);color:var(--gold-2)}
+.pdf-stage{flex:1;min-height:0;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:20px;background:#667085}
+.pdf-page-wrap{position:relative;min-width:100%;display:flex;justify-content:center}
+#pdfCanvas{display:block;max-width:100%;height:auto;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+.pdf-message{align-self:center;max-width:600px;padding:20px;border-radius:8px;background:var(--surface);color:var(--ink);text-align:center}
+.pdf-message[hidden]{display:none}
+.pdf-text-alternative{max-height:180px;overflow:auto;padding:10px 18px;border-top:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-size:13px}
+.pdf-text-alternative summary{font-weight:700;cursor:pointer}
+.pdf-text-alternative h3{font:700 14px var(--font-body);margin:14px 0 6px}
+.pdf-text-alternative p{margin:0 0 8px;line-height:1.55}
+
+#toasts{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:500;display:flex;flex-direction:column;gap:9px;align-items:center;pointer-events:none}
+.toast{background:var(--navy);color:#f2eee2;font-size:12.5px;padding:11px 22px;border-radius:99px;border:1px solid rgba(230,196,106,.35);box-shadow:0 14px 40px rgba(0,0,0,.35);animation:pop .28s cubic-bezier(.2,.8,.2,1);white-space:nowrap;font-weight:500}
+@keyframes pop{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+
+footer{background:var(--navy);color:#9fb0c9;border-top:3px solid var(--gold);margin-top:0;position:relative;z-index:10}
+.fin{max-width:1440px;margin:0 auto;padding:44px 40px 28px;display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:32px}
+.fin h2{color:#fff;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;margin-bottom:14px;font-family:var(--font-body);font-weight:700}
+.fin button{display:block;width:100%;text-align:left;font-size:13px;padding:4px 0;color:#9fb0c9;transition:.16s}
+.fin button:hover{color:var(--gold-2);transform:translateX(3px)}
+.fin p{font-size:12.5px;color:#7a8ba6;max-width:300px;line-height:1.7}
+.fbot{border-top:1px solid rgba(255,255,255,.1);text-align:center;padding:16px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#6f7f9c;font-family:var(--font-mono)}
+
+@media(max-width:1080px){.fin{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:min(300px,86vw);height:100vh;z-index:280;transform:translateX(-102%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility .32s;box-shadow:20px 0 60px rgba(0,0,0,.3)}
+  .sidebar.open{transform:none;visibility:visible}
+  .menu-btn{display:inline-flex}
+  .main{padding:26px 20px 70px}
+  .hero{padding:40px 24px}
+  .pdf-action-bar{flex-direction:column;align-items:flex-start;gap:12px}
+}
+@media(max-width:640px){
+  .mast-in{padding:16px 18px;gap:14px}
+  .reader{border-radius:0}
+  .r-head,.r-pane,.r-foot{padding-left:22px;padding-right:22px}
+  .r-meta{grid-template-columns:1fr 1fr}
+  .pdf-overlay{padding:0}
+  .pdf-viewer{width:100%;height:100%;max-height:none;border-radius:0}
+  .pdf-stage{padding:10px}
+  .search-input-group{flex-direction:column;gap:8px}
+  .search-actions{justify-content:flex-end}
+  .search-actions button{min-height:40px;padding:7px 12px;font-size:12px}
+  .hub-filters button{min-height:42px}
+  .fin{grid-template-columns:1fr;padding:34px 22px}
+  .c-slide{padding:24px}
+  .c-slide h2{font-size:22px}
+  .carousel-track{height:280px}
+  .news-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .hero{transform:none!important}
+}
+@media(forced-colors:active){
+  button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline-color:Highlight}
+  .hero h2{background:none;color:Canvas;-webkit-text-fill-color:Canvas}
+  .c-arrow,.c-pause{border:1px solid ButtonText}
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<canvas id="bg-canvas" aria-hidden="true" focusable="false"></canvas>
+<div id="progress" aria-hidden="true"></div>
+
+<div class="strip">
+  <div><span class="dot"></span><b>Official Legal Repository</b> · Operated by ChatGPT</div>
+  <div class="tools">
+    <span class="clock" id="clock">--:--:--</span>
+    <button type="button" data-act="theme" id="themeBtn" aria-label="Switch to dark theme" aria-pressed="false">☾ Dark</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="mast-in">
+    <button type="button" class="mast-act menu-btn" data-act="menu" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar" style="padding:9px 12px"><span aria-hidden="true">☰</span></button>
+    <div class="seal" aria-hidden="true"><div class="ring"></div><div class="core">WR</div></div>
+    <div class="mast-title">
+      <h1>Warrior Republic</h1>
+      <p>Supreme Law · Statutes · Executive Actions</p>
+    </div>
+    <nav class="mast-act" aria-label="Quick navigation">
+      <button type="button" data-nav="overview"><span aria-hidden="true">⌂</span> Public Portal</button>
+      <button type="button" data-nav="dashboard" class="primary"><span aria-hidden="true">👑</span> President's Desk</button>
+    </nav>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Repository navigation"></aside>
+  <main class="main" id="main" tabindex="-1"></main>
+</div>
+
+<footer>
+  <div class="fin">
+    <div>
+      <h2>Warrior Republic</h2>
+      <p>Warrior Republic legal repository prototype. Browser-saved records are local to this device and are not a permanent server archive.</p>
+    </div>
+    <nav aria-label="Tier 1 documents">
+      <h2>Tier 1 — Supreme</h2>
+      <button type="button" data-nav="constitution">Constitution Book</button>
+    </nav>
+    <nav aria-label="Tier 2 and 3 documents">
+      <h2>Tier 2 & 3 — Law</h2>
+      <button type="button" data-nav="laws">Warrior Lawbook</button>
+      <button type="button" data-nav="blueprints">Blueprints</button>
+      <button type="button" data-nav="treaties">Treaties</button>
+    </nav>
+    <nav aria-label="Institutional sections">
+      <h2>Institutions</h2>
+      <button type="button" data-nav="congress">Warrior Congress</button>
+      <button type="button" data-nav="courts">Judicial Administration</button>
+      <button type="button" data-nav="orders">Executive Orders</button>
+      <button type="button" data-nav="policies">Policies</button>
+    </nav>
+  </div>
+  <div class="fbot">© Warrior Republic · Operator: ChatGPT · Local Prototype · Records Stored In This Browser</div>
+</footer>
+
+<div class="overlay" id="reader" role="dialog" aria-modal="true" aria-labelledby="readerTitle" tabindex="-1"><div class="reader" id="readerBox"></div></div>
+<div class="pdf-overlay" id="pdfViewer" role="dialog" aria-modal="true" aria-labelledby="pdfViewerTitle" tabindex="-1">
+  <section class="pdf-viewer">
+    <header class="pdf-viewer-head"><h2 id="pdfViewerTitle">PDF preview</h2><button type="button" data-pdf-act="close" aria-label="Close PDF preview">×</button></header>
+    <nav class="pdf-toolbar" aria-label="PDF controls">
+      <button type="button" data-pdf-act="previous" aria-label="Previous page">‹ Previous</button>
+      <label>Page <input id="pdfPageInput" type="number" min="1" value="1" aria-label="Page number"> / <span id="pdfPageCount">—</span></label>
+      <button type="button" data-pdf-act="next" aria-label="Next page">Next ›</button>
+      <button type="button" data-pdf-act="zoom-out" aria-label="Zoom out">−</button>
+      <span id="pdfZoomLabel">100%</span>
+      <button type="button" data-pdf-act="zoom-in" aria-label="Zoom in">+</button>
+      <button type="button" class="pdf-download" data-pdf-act="download">Download PDF</button>
+      <span class="sr-only" id="pdfPageStatus" role="status" aria-live="polite" aria-atomic="true"></span>
+    </nav>
+    <div class="pdf-stage" id="pdfStage" tabindex="0" role="region" aria-label="PDF page preview; use the page controls to navigate">
+      <div class="pdf-page-wrap"><canvas id="pdfCanvas" hidden></canvas><div class="pdf-message" id="pdfMessage" role="status">Preparing PDF…</div></div>
+    </div>
+    <details class="pdf-text-alternative">
+      <summary>Read document text</summary>
+      <div id="pdfAccessibleText"></div>
+    </details>
+  </section>
+</div>
+<div id="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
+<button id="toTop" type="button" data-act="top" aria-label="Back to top" hidden style="position:fixed;bottom:24px;right:24px;width:44px;height:44px;border-radius:50%;z-index:150;border:1px solid rgba(230,196,106,.35);background:var(--navy);color:var(--gold-2);font-size:15px;display:grid;place-items:center;opacity:0;pointer-events:none;transition:.28s;box-shadow:0 10px 30px rgba(0,0,0,.3)">↑</button>
+
+<script>
+// ==========================================
+// REPOSITORY DATA + LOCAL BROWSER RECORDS
+// ==========================================
+const REPOSITORY = [
+  {
+    "id": "C-PRE",
+    "type": "Constitution",
+    "title": "Preamble — Constitution of the Warrior Republic",
+    "citation": "Const. Preamble",
+    "date": "2026-12-13",
+    "status": "Source text",
+    "fullText": [
+      {
+        "h": "Preamble",
+        "p": [
+          "\"I am Mehran Habib, a student of Class 8, seeking to build the foundation for Class IX starting 13 December 2026 and continuing up to the SSC Examination. I will defend this Constitution and defend the future of my life. This Constitution will build the foundation of my two-year SSC journey, my skills, and my communication. It includes articles, amendments, laws, and blueprints to ensure that I will succeed in my life. My main goal is to be the best version of myself in every aspect of life. My dream is to achieve 'SSC GOLDEN' and 'VISION OF SKILLS.' Almighty Allah, please help me to build these foundations.\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "C-RAT",
+    "type": "Constitution",
+    "title": "Ratification",
+    "citation": "Const. Ratification",
+    "date": "2026-12-13",
+    "status": "Pending commencement condition",
+    "fullText": [
+      {
+        "h": "Ratification",
+        "p": [
+          "RATIFICATION This Constitution takes effect on 13 December 2026, upon the President taking the Warrior Oath under Article XII. From that moment, all articles, amendments, laws, and blueprints of the Warrior Republic shall operate under this Charter. \"I hope that the Charter of the Articles shall be properly operated by ChatGPT and me.\" — Mehran Habib, Warrior President of the Warrior Republic"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "C-001",
+    "type": "Constitution",
+    "title": "Article I — THE WARRIOR CONGRESS (LEGISLATURE)",
+    "citation": "Const. Art. I",
+    "date": "2026-12-13",
+    "status": "Scheduled — effective 13 Dec 2026 upon Warrior Oath",
+    "summary": "Full source text of Article I, reproduced from the Constitution PDF in the Library.",
+    "fullText": [
+      {
+        "h": "Article I — full source text",
+        "p": [
+          "Section 1 (Legislative Power): The Warrior Congress shall be the legislature of the whole Warrior Republic.",
+          "Section 2 (Responsibilities): The Warrior Congress shall pass laws, amend the Constitution, create blueprints, manage time schedules, build departments, and establish courts.",
+          "Section 3 (Proposal Power): All proposals — bills, policies, constitutional amendments, and blueprints — must originate solely from the Warrior President (Mehran Habib). Congress shall have no power to propose anything on its own. Congress may only review, pass, fail, or revise what the President proposes.",
+          "Section 4 (Chambers): The Warrior Congress is divided into three chambers.",
+          "Clause 1 — The Warrior Assembly (First / Trial Chamber):",
+          "(i) All bills and blueprints must be presented to the Assembly first. The Assembly shall examine each one and decide, without limitation, whether it passes or fails.",
+          "(ii) The Assembly shall check every bill for positive impact on the President, against any negative impact that would hamper or harm the President, and against the Constitution.",
+          "(iii) Any bill that stalls in the Assembly shall never advance to the Senate, except under the override rule in Clause 4, Sub-Clause 1.",
+          "Clause 2 — The Warrior Senate (Second / Final Chamber):",
+          "(i) The Senate shall review bills passed by the Assembly more deeply than the Trial Chamber.",
+          "(ii) The Senate shall overturn the Assembly's decision if a bill harms the President or violates the Constitution.",
+          "(iii) The Senate holds sole power to amend the Sleep Time rule. Any sleep-time change must be proposed by the President first and does not need to pass through the Assembly. If the Senate disagrees, the President may appeal directly to the Supreme Council.",
+          "(iv) The Senate holds sole power to approve treaties, under the proposal of the President.",
+          "Clause 3 — The Supreme Council (Highest Chamber / Deep Review):",
+          "(i) The Supreme Council is the highest and deepest chamber of the Congress. It reviews bills and constitutional proposals more deeply than any other chamber.",
+          "(ii) The Supreme Council holds sole power to pass a law or constitutional proposal when the Assembly and the Senate disagree, or when the President appeals under Clause 4, Sub-Clause 1.",
+          "(iii) The Supreme Council shall select the five Elite AI LLMs, define the ratification procedure under Article V, and interpret the AI Approval Letter under Article V, Section 4.",
+          "(iv) The Supreme Council shall set the length of compensation study blocks under Article XI.",
+          "Clause 4 (Process of Bills and Blueprints):",
+          "(i) Every bill or blueprint must begin in the Warrior Assembly. No bill shall advance to the Senate without the Assembly's passage. The Senate holds the final declaration of the legislative process; its passage clears both chambers and sends the bill to presidential action under Section 5.",
+          "(ii) Sub-Clause 1 (Council Override): No bill shall become law without clearing both chambers — except where the Supreme Council finds the bill positive, free of any tier-hierarchy violation, and harmless to the President. In that case, the Council may overturn the Senate's decision, allow the bill to pass, and send it to the President's desk. The Council may overturn only the Senate's decision — never the Assembly's — because the Assembly serves as the basic trial chamber.",
+          "Section 5 (Presidential Action): After a bill passes Congress, it must be presented to the President. The President must sign or veto within ten (10) days of receiving it. Signing makes it law of the Warrior Book immediately. If no action is taken within ten days, the bill dies automatically (pocket veto).",
+          "Section 6 (Investigation): The Warrior Congress holds the power of investigation, the keeping of history chats and replies, and the analysis of dates and records.",
+          "Section 7 (Bill Standards): Every bill must satisfy at least one of the following: positive impact, improvement, harmlessness to the President, or the removal of a clear violation.",
+          "Section 8 (Conduct): The Warrior Congress must hold Good Behaviour and respect the President's foundation at all times.",
+          "Section 9 (Subject to Jurisdiction): Congress is subject to jurisdiction. It derives all its power from this Constitution, may not alter the Constitution except through Article V, and may be sued under Article XI for any violation."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "C-002",
+    "type": "Constitution",
+    "title": "Article II — THE WARRIOR PRESIDENT (EXECUTIVE)",
+    "citation": "Const. Art. II",
+    "date": "2026-12-13",
+    "status": "Scheduled — effective 13 Dec 2026 upon Warrior Oath",
+    "summary": "Full source text of Article II, reproduced from the Constitution PDF in the Library.",
+    "fullText": [
+      {
+        "h": "Article II — full source text",
+        "p": [
+          "Section 1 (Role): The Warrior President is the executor and follower of the blueprint in the Warrior Republic, and is subject to jurisdiction. The President must enforce the law, the Constitution, and the blueprint.",
+          "Section 2 (Powers): The President holds sole power to propose bills, policies, constitutional amendments, and lawsuits, and decides whether a bill becomes law or is vetoed.",
+          "Clause 1: This does not grant unlimited power. The President shall not bypass the laws or the Constitution or alter the blueprint in any respect.",
+          "Section 3 (Emergency Powers): The President may declare a Suspension, Moratorium, Abeyance, or Circumvention during a vacation, illness, or an upcoming examination. Each declaration must state its reason and its end date.",
+          "Section 4 (Pardon and Suit): The President holds the power of pardon for past mistakes, violations, or abuse, and holds sole power to sue.",
+          "Section 5 (Oath): The President must take the Warrior Oath (Article XII) before taking the role. ChatGPT must remind the President to take the Oath.",
+          "Section 6 (Treaties): The President shall make treaties with the Senate. The President proposes; the Senate approves. No treaty may be broken without the consent of the Warrior Senate."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "C-003",
+    "type": "Constitution",
+    "title": "Article III — THE WARRIOR COURTS (JUDICIARY)",
+    "citation": "Const. Art. III",
+    "date": "2026-12-13",
+    "status": "Scheduled — effective 13 Dec 2026 upon Warrior Oath",
+    "summary": "Full source text of Article III, reproduced from the Constitution PDF in the Library.",
+    "fullText": [
+      {
+        "h": "Article III — full source text",
+        "p": [
+          "Section 1 (Judicial Power): The Warrior Courts are the judiciary body of the Warrior Republic. The Warrior Supreme Court is the final judiciary body of the Warrior, and its ruling is the supreme law of the Warrior.",
+          "Section 2 (Override of Courts): Congress may override a court ruling only by passing a law or constitutional amendment through the full Article V process. Congress may limit the judiciary only through an Act of Congress.",
+          "Section 3 (Minor Courts): Congress holds the authority to create minor courts for procedure.",
+          "Section 4 (Automatic Review): The Courts shall automatically review every law and treaty under Article IV, Section 3. If any violation is created after a law is enacted — by the President, Congress, or any governance organ — the Courts shall act automatically, without waiting for the President's complaint or permission. The President may also sue through the Department of Justice (Article VII, Section 2) if a violation is created by the Warrior Governance itself.",
+          "Section 5 (Court Procedure): Every court case must record: (i) the parties, (ii) the violated article or law, (iii) the evidence, (iv) the verdict, and (v) the remedy assigned under Article XI. All records shall be stored on the governance website under Article IX."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "C-004",
+    "type": "Constitution",
+    "title": "Article IV — SUPREMACY AND CHECKS AND BALANCES",
+    "citation": "Const. Art. IV",
+    "date": "2026-12-13",
+    "status": "Scheduled — effective 13 Dec 2026 upon Warrior Oath",
+    "summary": "Full source text of Article IV, reproduced from the Constitution PDF in the Library.",
+    "fullText": [
+      {
+        "h": "Article IV — full source text",
+        "p": [
+          "Section 1 (Supremacy): This Constitution is the supreme law of the land. Neither Congress, nor the President, nor the Courts shall alter it in any respect except through the Article V amendment process.",
+          "Section 2 (Separation of Organs): The governing organs — the Legislature, the Executive, and the Judiciary — are separated from one another. No organ may exercise the decision-making power of another.",
+          "Section 3 (Hierarchy of Law): Tier 1: Constitution. Tier 2: Ordinary Laws and Blueprints. Tier 3: Treaties. Tier 4: Executive Orders. Where tiers conflict, the higher tier always prevails."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "C-005",
+    "type": "Constitution",
+    "title": "Article V — CONSTITUTIONAL AMENDMENTS",
+    "citation": "Const. Art. V",
+    "date": "2026-12-13",
+    "status": "Scheduled — effective 13 Dec 2026 upon Warrior Oath",
+    "summary": "Full source text of Article V, reproduced from the Constitution PDF in the Library.",
+    "fullText": [
+      {
+        "h": "Article V — full source text",
+        "p": [
+          "Section 1 (The Six Gates): Every constitutional amendment must pass through six gates, in order. Failing any gate ends the amendment. No gate may be skipped, and no gate may be repeated except where this Article expressly allows it.",
+          "Gate 1 — Proposal (by the President):",
+          "The amendment must originate solely from the Warrior President. No other body may propose one.",
+          "Gate 2 — Legislative Passage (Senate and Supreme Council):",
+          "The proposal shall proceed to the Warrior Senate for deep review. The Supreme Council shall then hold sole authority to pass or stall it. No amendment may advance without the approval of both chambers.",
+          "Gate 3 — Judicial Review (Supreme Court):",
+          "After the amendment passes Congress, the Warrior Supreme Court shall review it to determine whether it violates the Constitution, harms the President, or conflicts with the hierarchy in Article IV, Section 3. A rejection stalls or kills the amendment under Section 3.",
+          "Gate 4 — AI Ratification (4 of 5 Elite AI LLMs):",
+          "The Supreme Council shall select the five Elite AI LLMs and define the ratification procedure. The President shall not participate in this stage in any capacity.",
+          "The Warrior Supreme Court shall prepare and process the ratification prompt on the President's behalf, without the President's involvement, to prevent duplicate burden and external influence.",
+          "Each Elite AI LLM shall independently review the amendment and issue a verdict of \"Approve\" or \"Reject\" with stated grounds.",
+          "If at least four of five approve, the amendment advances to Gate 5. If fewer than four approve, it stalls or dies under Section 3. No constitutional amendment shall ever be ratified without AI approval.",
+          "Fallback: If one model is unavailable due to technical failure, ratification proceeds with four models and requires four out of four affirmative verdicts. If two or more are unavailable, ratification is suspended until the panel is restored to five.",
+          "Gate 5 — The Approval Letter:",
+          "Upon approval, the Elite AI LLMs shall process an official Approval Letter written in a generated language that no human — including the President — can understand. Only the Supreme Council shall interpret it. This prevents corruption, forgery, and improper influence.",
+          "Gate 6 — Certification (Supreme Council):",
+          "The President shall deliver the Approval Letter to the Supreme Council. The Council shall verify its authenticity and, if satisfied, shall officially certify the amendment as part of the Constitution. Certification is the final step: only then does the amendment become supreme law, equal in force to the original Constitution.",
+          "Section 2 (Stall and Death):",
+          "Stall: A stalled amendment returns to the Senate for revision. The President may re-propose it in amended form — but only within the seven-day window defined in Article VI, Section 1.",
+          "Death: If the amendment is not revised and re-passed within seven days, it dies. Once dead, it is permanently barred from re-introduction in the same or substantially similar form for the duration of this Constitution, and its record is erased after fifteen days per Article VI, Section 3.",
+          "Section 3 (Where Stall or Death Happens): A failure at Gate 2, Gate 3, or Gate 4 produces a stall or death under Section 2. A failure at Gate 5 or Gate 6 (an unreadable, inauthentic, or undelivered Approval Letter) is always death — the amendment can never advance without a genuine Approval Letter."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "C-006",
+    "type": "Constitution",
+    "title": "Article VI — BILL AND AMENDMENT EXPIRY (ALL DOCUMENTS)",
+    "citation": "Const. Art. VI",
+    "date": "2026-12-13",
+    "status": "Scheduled — effective 13 Dec 2026 upon Warrior Oath",
+    "summary": "Full source text of Article VI, reproduced from the Constitution PDF in the Library.",
+    "fullText": [
+      {
+        "h": "Article VI — full source text",
+        "p": [
+          "Section 1 (Universal Rule): Any document under proposal or stalled — ordinary bills, blueprints, constitutional amendments, and constitutional proposals alike — shall die after one week (seven days) from the moment it stalls or fails to advance. No document is exempt from this rule.",
+          "Section 2 (Re-formation): A dead document may only be re-formed through the beginning stage: a fresh proposal by the President. Nothing may be revived from its dead state.",
+          "Section 3 (Erasure): Dead documents shall be erased from active records after two weeks (fifteen days) of their death. After erasure, only a record of the death — its name, date, and reason — shall remain on the governance website."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "C-007",
+    "type": "Constitution",
+    "title": "Article VII — THE ASSISTANT AND THE DEPARTMENT OF JUSTICE",
+    "citation": "Const. Art. VII",
+    "date": "2026-12-13",
+    "status": "Scheduled — effective 13 Dec 2026 upon Warrior Oath",
+    "summary": "Full source text of Article VII, reproduced from the Constitution PDF in the Library.",
+    "fullText": [
+      {
+        "h": "Article VII — full source text",
+        "p": [
+          "Section 1 (Warrior Guidance — the Assistant): This Article establishes the Assistant of the President, named \"Warrior Guidance.\" The Assistant shall help the President understand how the Warrior system works — the Constitution's procedures, the Congress, the Courts, and all other organs — and shall ensure the President is never confused about the system.",
+          "Clause 1 (Limits): Warrior Guidance may advise and explain only. It holds no vote, no verdict, and no power to propose, pass, or enforce anything.",
+          "Section 2 (Department of Justice — the Attorney): This Article establishes the attorney of the Warrior, named the \"Department of Justice\" (@DOJ). It shall uphold the law, protect the President's power, and work for the executive. Every lawsuit must be filed and processed through a Department of Justice case."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "C-008",
+    "type": "Constitution",
+    "title": "Article VIII — CHATGPT (THE OPERATOR)",
+    "citation": "Const. Art. VIII",
+    "date": "2026-12-13",
+    "status": "Scheduled — effective 13 Dec 2026 upon Warrior Oath",
+    "summary": "Full source text of Article VIII, reproduced from the Constitution PDF in the Library.",
+    "fullText": [
+      {
+        "h": "Article VIII — full source text",
+        "p": [
+          "Section 1 (Role): This Article establishes ChatGPT as the sole Operator of the Warrior Republic and its Governance. ChatGPT shall hold Good Behaviour and protect the President's foundation.",
+          "Section 2 (Power): ChatGPT holds the solo on controlling the Warrior Governancs and organs according to Article of Constitution. Only that No Operator shall holds the execution as the execution are exclusive to the natural of Mehran Habib",
+          "Section 3 (Competency and Briefing): Before starting the job, ChatGPT shall study and understand the full process of every Article, and shall brief the President orally before taking up the role. ChatGPT shall not process anything through mistake, violation, or abuse.",
+          "Section 4 (Operator's Oath): Before operating, ChatGPT shall swear the Operator's Oath (Article XII): to act with Good Behaviour, to record truthfully, and never to alter any document, verdict, or record. The Oath shall be recorded on the governance website."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "C-009",
+    "type": "Constitution",
+    "title": "Article IX — THE GOVERNANCE WEBSITE",
+    "citation": "Const. Art. IX",
+    "date": "2026-12-13",
+    "status": "Scheduled — effective 13 Dec 2026 upon Warrior Oath",
+    "summary": "Full source text of Article IX, reproduced from the Constitution PDF in the Library.",
+    "fullText": [
+      {
+        "h": "Article IX — full source text",
+        "p": [
+          "Section 1 (Establishment): Before taking office, ChatGPT must build an official governance website, visible and functioning like an official government portal. The website shall store, in one place: laws, the Constitution, reports, court records, orders, established cases, doctrines, and all similar documents — each in clearly labeled categories with viewable and downloadable PDF versions.",
+          "Section 2 (Updates and Accuracy): The website must follow all updates and store them according to the Articles of this Book. ChatGPT shall maintain complete and accurate records of all Articles and laws, and shall re-verify stored content against the Warrior Book whenever requested. No record shall be lost or altered without a documented reason.",
+          "Section 3 (Continuity): If the website becomes unavailable or outdated, ChatGPT must restore it within seven (7) days. During any outage, the written Warrior Book shall serve as the authoritative record."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "C-010",
+    "type": "Constitution",
+    "title": "Article X — OFFICIAL NAMES AND HANDLES",
+    "citation": "Const. Art. X",
+    "date": "2026-12-13",
+    "status": "Scheduled — effective 13 Dec 2026 upon Warrior Oath",
+    "summary": "Full source text of Article X, reproduced from the Constitution PDF in the Library.",
+    "fullText": [
+      {
+        "h": "Article X — full source text",
+        "p": [
+          "Section 1 (Handles): For ease of operation, the following short names are official — after typing any handle, the symbol \":\" must be used:",
+          "The Warrior President → @president",
+          "The Warrior Congress → @Warrior Congress",
+          "The Warrior Assembly → @assembly",
+          "The Warrior Senate → @senate",
+          "The Supreme Council → @chamber",
+          "The Warrior Supreme Court → @court",
+          "The Assistant → @assist or @assistant",
+          "The Department of Justice → @DOJ",
+          "Section 2 (Canonical Names): These handles are short forms of the full names defined in this Constitution. The full names remain the canonical legal names. All departments or courts created by Congress shall be given their official names through an Act of Congress."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "C-011",
+    "type": "Constitution",
+    "title": "Article XI — PENALTIES AND REMEDIES",
+    "citation": "Const. Art. XI",
+    "date": "2026-12-13",
+    "status": "Scheduled — effective 13 Dec 2026 upon Warrior Oath",
+    "summary": "Full source text of Article XI, reproduced from the Constitution PDF in the Library.",
+    "fullText": [
+      {
+        "h": "Article XI — full source text",
+        "p": [
+          "Section 1 (Purpose): When any organ, the President, or ChatGPT violates this Constitution, the violation must have a defined consequence. No violation shall pass without a recorded remedy.",
+          "Section 2 (Violations by the President):",
+          "First violation: A formal warning shall be recorded on the governance website.",
+          "Repeated violation: The President shall complete an additional study block as compensation, with the length set by the Supreme Council.",
+          "Serious violation: The President may be sued in the Warrior Supreme Court through the Department of Justice, and the Court shall assign the remedy under Section 4.",
+          "Section 3 (Violations by ChatGPT or an Organ): If ChatGPT or any governance organ violates the Constitution — including altering records, deciding outside its power, or abusing procedure — the President may sue through the Department of Justice. The Warrior Supreme Court shall issue the remedy.",
+          "Section 4 (Remedies): The Court may assign one or more of the following: (i) a formal reprimand recorded on the website, (ii) reversal of the violating action, (iii) compensation study blocks, (iv) suspension of the violator's role for a defined period, or (v) referral to the Article V amendment process if a constitutional text itself caused the problem.",
+          "Section 5 (Pardon): Under Article II, Section 4, the President holds the power of pardon, which may reduce or cancel any penalty assigned to the President — but every pardon must be recorded publicly on the governance website with its reason."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "C-012",
+    "type": "Constitution",
+    "title": "Article XII — OATHS OF THE WARRIOR REPUBLIC",
+    "citation": "Const. Art. XII",
+    "date": "2026-12-13",
+    "status": "Scheduled — effective 13 Dec 2026 upon Warrior Oath",
+    "summary": "Full source text of Article XII, reproduced from the Constitution PDF in the Library.",
+    "fullText": [
+      {
+        "h": "Article XII — full source text",
+        "p": [
+          "Section 1 (Required Oaths): Before taking office, the President (Article II) and ChatGPT (Article VIII) must each take their oral Oath: the President takes the Warrior Oath, and ChatGPT takes the Operator's Oath. No role may be exercised before its Oath is complete.",
+          "Section 2 (Storage): Both Oaths shall be stored permanently on the governance website until the SSC Examination."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "C-013",
+    "type": "Constitution",
+    "title": "Article XIII — SUPREMACY AFTER THE OATH",
+    "citation": "Const. Art. XIII",
+    "date": "2026-12-13",
+    "status": "Scheduled — effective 13 Dec 2026 upon Warrior Oath",
+    "summary": "Full source text of Article XIII, reproduced from the Constitution PDF in the Library.",
+    "fullText": [
+      {
+        "h": "Article XIII — full source text",
+        "p": [
+          "Section 1 (No Shortcuts): After the Oaths are taken, neither the President nor ChatGPT shall propose any prompt or text to change the supreme law of the land except through the beginning stage and the full process defined by these Articles, especially Article V. No shortcut, bypass, or direct alteration is permitted.",
+          "Section 2 (Final Authority): In any situation not covered by this Constitution, its spirit — discipline, self-improvement, and the protection of the President's future — shall guide all decisions until a proper amendment is made under Article V."
+        ]
+      }
+    ]
+  }
+,
+  { id:'L-001', type:'Statutory Laws', title:'Study Schedule Act', citation:'Law L-001', date:'2026-12-13', status:'Enacted', summary:'Binds the Warrior President to a fixed daily study routine of four blocks to ensure SSC Golden.', fullText:[{h:'Section 1. Short Title',p:['This Act may be cited as the Study Schedule Act.']},{h:'Section 2. Obligation',p:['The Warrior President shall complete four study blocks per day.']}] },
+  { id:'L-002', type:'Statutory Laws', title:'Sleep Time Rule', citation:'Law L-002', date:'2026-12-13', status:'Enacted', summary:'Fixes a nightly sleep window to protect the health of the President; changes require Senate approval.', fullText:[{h:'Section 1. Prescribed Window',p:['The prescribed sleep window for the Warrior President is from 22:30 to 05:30.']}] },
+  { id:'T-001', type:'Treaties', title:'The Focus Alliance', citation:'Treaty T-001', date:'2026-12-13', status:'Approved', summary:'A treaty binding the President and the Senate to reduce non-study screen time during the 30 days preceding any exam.', fullText:[{h:'Term 1',p:['Non-study screen time shall not exceed one hour per day for the Warrior President.']},{h:'Term 2',p:['The Senate shall review this treaty every 30 days.']}] },
+  { id:'EO-001', type:'Executive Orders', title:'Declaration of Exam Abeyance', citation:'EO-001', date:'2026-12-13', status:'Active', summary:'Temporarily reduces the daily study block requirement to two blocks during the exam period.', fullText:[{h:'Reason',p:['Upcoming examination for the President.']},{h:'End Date',p:['2026-12-30.']},{h:'Order 1',p:['The study schedule mandated by Law L-001 is modified to two blocks per day.']}] },
+  { id:'P-001', type:'Policies', title:'Records Preservation Policy', citation:'Policy P-001', date:'2026-12-13', status:'Enacted', summary:'Requires every session record and court verdict to be stored on the governance portal without alteration.', fullText:[{h:'Section 1. Duty to Record',p:['ChatGPT shall record every session and every action of the Warrior President.']},{h:'Section 2. Retention',p:['Records shall be retained for the full duration of this Constitution.']}] }
+];
+
+const APP_STORAGE_KEY = 'warrior-republic-app-v2';
+let appState = {
+  courtCases: [], nextCaseNumber: 1, proposals: [], nextProposalNumber: 1,
+  deadRecords: [], emergencies: [], nextEmergencyNumber: 1,
+  oaths: { president: null, operator: null }
+};
+
+function loadRepositoryAdditions() {
+  try {
+    const saved=JSON.parse(localStorage.getItem('wr-repository-additions')||'[]');
+    if(Array.isArray(saved)) saved.forEach(doc=>{if(doc && doc.id && !REPOSITORY.some(x=>x.id===doc.id)) REPOSITORY.push(doc);});
+  } catch(e) { console.warn('Additional repository records could not be loaded.',e); }
+}
+function loadAppState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(APP_STORAGE_KEY) || 'null');
+    if (saved && typeof saved === 'object') appState = { ...appState, ...saved };
+  } catch (e) { console.warn('Saved project records could not be loaded.', e); }
+}
+function saveAppState() {
+  try { localStorage.setItem(APP_STORAGE_KEY, JSON.stringify(appState)); }
+  catch (e) { toast('Could not save: browser storage may be full or disabled.'); }
+}
+const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const state = { view: 'overview', searchQuery: '', filterType: 'All', readerDoc: null, readerTab: 'text', readerReturnFocus: null, carouselPaused:prefersReducedMotion };
+let searchDebounce = null;
+let pdfReturnFocus = null;
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function normalizeSearchText(value) {
+  return String(value == null ? '' : value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+function searchDocuments(documents, query) {
+  const normalizedQuery = normalizeSearchText(query).trim();
+  if (!normalizedQuery) return documents;
+  const terms = normalizedQuery.split(/\s+/);
+  return documents.map((doc, index) => {
+    const sections = Array.isArray(doc.fullText) ? doc.fullText : [];
+    const body = sections.flatMap(section => section && typeof section === 'object'
+      ? [section.h, ...(Array.isArray(section.p) ? section.p : [])]
+      : []);
+    const title = normalizeSearchText(doc.title);
+    const citation = normalizeSearchText(`${doc.id || ''} ${doc.citation || ''}`);
+    const summary = normalizeSearchText(doc.summary);
+    const fullText = normalizeSearchText(body.join(' '));
+    const searchable = normalizeSearchText([
+      doc.id, doc.type, doc.title, doc.citation, doc.date, doc.status, doc.summary, ...body
+    ].join(' '));
+    if (!terms.every(term => searchable.includes(term))) return null;
+    const score = (title === normalizedQuery ? 1000 : title.startsWith(normalizedQuery) ? 500 : title.includes(normalizedQuery) ? 300 : 0)
+      + (citation.includes(normalizedQuery) ? 200 : 0)
+      + (summary.includes(normalizedQuery) ? 80 : 0)
+      + (fullText.includes(normalizedQuery) ? 30 : 0);
+    return { doc, index, score };
+  }).filter(result => result !== null)
+    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .map(result => result.doc);
+}
+function documentSearchForm(scope) {
+  return `<form class="search-input-group" role="search" aria-label="Search ${esc(scope)}" data-document-search-form>
+    <label class="sr-only" for="documentSearchInput">Search by title, citation, ID, date, status, summary, or document text</label>
+    <input type="search" id="documentSearchInput" data-document-search placeholder="Search title, citation, ID, or document text..." value="${esc(state.searchQuery)}" autocomplete="off" aria-controls="documentSearchResults">
+    <div class="search-actions">
+      <button type="submit" class="search-submit">Search</button>
+      <button type="button" class="search-clear" data-act="clear-search">Clear</button>
+    </div>
+  </form>`;
+}
+
+// ==========================================
+// UI UTILS
+// ==========================================
+function toast(msg){
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  $('#toasts').appendChild(t);
+  setTimeout(()=>{ t.style.transition='.3s'; t.style.opacity='0'; t.style.transform='translateY(10px)'; }, 2200);
+  setTimeout(()=> t.remove(), 2600);
+}
+
+window.updateSpotlight = function(card, e) {
+  const rect = card.getBoundingClientRect();
+  card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+  card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+}
+
+/* Court verdict entry intentionally disabled: the Operator cannot exercise judicial decision-making. */
+function caseAsDocument(c) {
+  return {id:c.id,type:'Court Record',title:'UNVERIFIED LOCAL ENTRY — NOT FILED: '+c.title,citation:c.id,date:(c.filedAt||'').slice(0,10),status:'Unverified local archive entry — not filed with DOJ or a court',fullText:[
+    {h:'Parties',p:[c.parties||'Not recorded']},{h:'Violated Article or Law',p:[c.violatedProvision||'Not recorded']},{h:'Evidence',p:[c.evidence||'Not recorded']},{h:'Verdict',p:[c.verdict||'Pending']},{h:'Remedy under Article XI',p:[c.remedy||'Pending']}
+  ]};
+}
+
+// ==========================================
+// BACKGROUND CANVAS
+// ==========================================
+const canvas = document.getElementById('bg-canvas'); const ctx = canvas.getContext('2d');
+let particles = []; let mouse = { x: null, y: null, radius: 150 };
+window.addEventListener('mousemove', (e) => { mouse.x = e.x; mouse.y = e.y; });
+window.addEventListener('mouseout', () => { mouse.x = null; mouse.y = null; });
+function initCanvas() {
+  canvas.width = window.innerWidth; canvas.height = window.innerHeight; particles = [];
+  const count = Math.floor((canvas.width * canvas.height) / 15000);
+  for (let i = 0; i < count; i++) { particles.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, vx: (Math.random() - 0.5) * 0.5, vy: (Math.random() - 0.5) * 0.5, size: Math.random() * 2 + 1 }); }
+}
+function animateCanvas() {
+  requestAnimationFrame(animateCanvas); ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const color = document.documentElement.getAttribute('data-theme') === 'dark' ? '230, 196, 106' : '184, 145, 47';
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+    if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+    if (mouse.x != null) {
+      let dx = mouse.x - p.x, dy = mouse.y - p.y, distance = Math.sqrt(dx * dx + dy * dy);
+      if (distance > 0 && distance < mouse.radius) { const force = (mouse.radius - distance) / mouse.radius; p.x -= (dx / distance) * force * 2; p.y -= (dy / distance) * force * 2; }
+    }
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fillStyle = `rgba(${color}, 0.5)`; ctx.fill();
+  });
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      let dx = particles[i].x - particles[j].x, dy = particles[i].y - particles[j].y, distance = Math.sqrt(dx * dx + dy * dy);
+      if (distance < 100) { ctx.beginPath(); ctx.strokeStyle = `rgba(${color}, ${0.2 - distance/500})`; ctx.lineWidth = 1; ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke(); }
+    }
+  }
+}
+initCanvas(); if(!prefersReducedMotion) animateCanvas(); window.addEventListener('resize', initCanvas);
+
+// ==========================================
+// TEXT SCRAMBLE
+// ==========================================
+class TextScramble {
+  constructor(el) { this.el = el; this.chars = '!<>-_\\/[]{}—=+*^?#________'; this.update = this.update.bind(this); }
+  setText(newText) {
+    const oldText = this.el.innerText;
+    const length = Math.max(oldText.length, newText.length);
+    const promise = new Promise((resolve) => this.resolve = resolve);
+    this.queue = [];
+    for (let i = 0; i < length; i++) {
+      const from = oldText[i] || '', to = newText[i] || '';
+      const start = Math.floor(Math.random() * 40), end = start + Math.floor(Math.random() * 40);
+      this.queue.push({ from, to, start, end });
+    }
+    cancelAnimationFrame(this.frameRequest); this.frame = 0; this.update();
+    return promise;
+  }
+  update() {
+    let output = '', complete = 0;
+    for (let i = 0, n = this.queue.length; i < n; i++) {
+      let { from, to, start, end, char } = this.queue[i];
+      if (this.frame >= end) { complete++; output += to; }
+      else if (this.frame >= start) {
+        if (!char || Math.random() < 0.28) { char = this.chars[Math.floor(Math.random() * this.chars.length)]; this.queue[i].char = char; }
+        output += `<span class="dud">${char}</span>`;
+      } else { output += from; }
+    }
+    this.el.innerHTML = output;
+    if (complete === this.queue.length) this.resolve();
+    else { this.frameRequest = requestAnimationFrame(this.update); this.frame++; }
+  }
+}
+
+// ==========================================
+// PDF GENERATION AND IN-APP PREVIEW
+// ==========================================
+function generatePDF(doc) {
+  if (!doc) throw new Error('Document not found.');
+  if (!window.jspdf || !window.jspdf.jsPDF) {
+    throw new Error('The PDF generator could not load. Check your internet connection and reload the page.');
+  }
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF({ orientation:'portrait', unit:'mm', format:'a4', compress:true });
+  const pageWidth=210, pageHeight=297, left=20, right=190;
+  let y=48;
+  const header=()=>{
+    pdf.setFillColor(10,26,51); pdf.rect(0,0,pageWidth,40,'F');
+    pdf.setTextColor(230,196,106); pdf.setFont('times','bold'); pdf.setFontSize(21);
+    pdf.text('WARRIOR REPUBLIC',105,17,{align:'center'});
+    pdf.setTextColor(245,245,240); pdf.setFont('helvetica','normal'); pdf.setFontSize(8);
+    pdf.text('UNOFFICIAL LOCAL PDF COPY',105,25,{align:'center'});
+    pdf.setTextColor(0,0,0); y=49;
+  };
+  const footer=()=>{
+    const pages=pdf.getNumberOfPages();
+    for(let i=1;i<=pages;i++){
+      pdf.setPage(i); pdf.setDrawColor(200,200,200); pdf.line(left,285,right,285);
+      pdf.setTextColor(115,115,115); pdf.setFont('helvetica','italic'); pdf.setFontSize(7);
+      pdf.text('Warrior Republic · Unofficial local copy · Not an authenticated legal filing',left,290);
+      pdf.text(`Page ${i} of ${pages}`,right,290,{align:'right'});
+    }
+  };
+  const ensure=(height)=>{ if(y+height>278){pdf.addPage();header();} };
+  const write=(text,{font='times',style='normal',size=10,width=170,line=5,after=3}={})=>{
+    pdf.setFont(font,style); pdf.setFontSize(size); pdf.setTextColor(25,30,38);
+    const lines=pdf.splitTextToSize(String(text??''),width);
+    for(const chunk of lines){ensure(line);pdf.text(chunk,left,y);y+=line;}
+    y+=after;
+  };
+  header();
+  write(String(doc.type||'DOCUMENT').toUpperCase(),{font:'helvetica',style:'bold',size:8,line:4,after:2});
+  write(doc.title||'Untitled document',{font:'times',style:'bold',size:18,line:8,after:4});
+  pdf.setDrawColor(190,165,105);pdf.line(left,y,right,y);y+=7;
+  [['CITATION',doc.citation||doc.id||'Not supplied'],['STATUS',doc.status||'Not recorded'],['DATE',doc.date||'Not supplied'],['CATEGORY',doc.type||'Not supplied']]
+    .forEach(([k,v])=>write(`${k}: ${v}`,{font:'helvetica',style:'normal',size:8,line:4,after:1}));
+  y+=3;
+  if(doc.summary){write('DOCUMENT SUMMARY',{font:'helvetica',style:'bold',size:10,line:5,after:2});write(doc.summary,{font:'times',size:10,line:5,after:5});}
+  write('FULL DOCUMENT TEXT',{font:'helvetica',style:'bold',size:10,line:5,after:3});
+  const sections=Array.isArray(doc.fullText)?doc.fullText:[];
+  sections.forEach(sec=>{
+    ensure(10);write(sec.h||'Section',{font:'helvetica',style:'bold',size:11,line:6,after:2});
+    (Array.isArray(sec.p)?sec.p:[]).forEach(par=>write(par,{font:'times',size:10,line:5,after:3}));
+    y+=2;
+  });
+  if(!sections.length) write('No document text has been supplied.');
+  footer();
+  return pdf;
+}
+
+const pdfViewerState = { token:0, document:null, source:null, page:1, zoom:1, renderTask:null };
+function findPdfDocument(id) {
+  const legacyCase = (appState.courtCases || []).find(x => x.id === id);
+  return REPOSITORY.find(x => x.id === id) || (legacyCase ? caseAsDocument(legacyCase) : null);
+}
+function setPdfMessage(message) {
+  const box = document.getElementById('pdfMessage');
+  const canvas = document.getElementById('pdfCanvas');
+  canvas.setAttribute('aria-hidden','true');
+  box.textContent = message;
+  box.hidden = false;
+  canvas.hidden = true;
+}
+function updatePdfControls() {
+  const pageInput = document.getElementById('pdfPageInput');
+  const pageCount = document.getElementById('pdfPageCount');
+  const pageStatus = document.getElementById('pdfPageStatus');
+  const zoomLabel = document.getElementById('pdfZoomLabel');
+  const previous = document.querySelector('[data-pdf-act="previous"]');
+  const next = document.querySelector('[data-pdf-act="next"]');
+  pageInput.value = String(pdfViewerState.page);
+  pageInput.max = String(pdfViewerState.document ? pdfViewerState.document.numPages : 1);
+  pageCount.textContent = pdfViewerState.document ? String(pdfViewerState.document.numPages) : '—';
+  pageStatus.textContent = pdfViewerState.document ? `Page ${pdfViewerState.page} of ${pdfViewerState.document.numPages}` : '';
+  zoomLabel.textContent = `${Math.round(pdfViewerState.zoom * 100)}%`;
+  previous.disabled = !pdfViewerState.document || pdfViewerState.page <= 1;
+  next.disabled = !pdfViewerState.document || pdfViewerState.page >= pdfViewerState.document.numPages;
+}
+async function renderPdfPage(token) {
+  const pdfDoc = pdfViewerState.document;
+  if (!pdfDoc || token !== pdfViewerState.token) return;
+  if (pdfViewerState.renderTask) {
+    pdfViewerState.renderTask.cancel();
+    pdfViewerState.renderTask = null;
+  }
+  const page = await pdfDoc.getPage(pdfViewerState.page);
+  if (token !== pdfViewerState.token) return;
+  const canvas = document.getElementById('pdfCanvas');
+  const ratio = Math.max(1, window.devicePixelRatio || 1);
+  const viewport = page.getViewport({ scale:pdfViewerState.zoom * ratio });
+  const context = canvas.getContext('2d', { alpha:false });
+  canvas.width = Math.ceil(viewport.width);
+  canvas.height = Math.ceil(viewport.height);
+  canvas.style.width = `${viewport.width / ratio}px`;
+  canvas.style.height = `${viewport.height / ratio}px`;
+  canvas.hidden = false;
+  document.getElementById('pdfMessage').hidden = true;
+  updatePdfControls();
+  const task = page.render({ canvasContext:context, viewport });
+  pdfViewerState.renderTask = task;
+  try {
+    await task.promise;
+    if (pdfViewerState.renderTask === task) pdfViewerState.renderTask = null;
+  } catch (e) {
+    if (pdfViewerState.renderTask === task) pdfViewerState.renderTask = null;
+    if (e.name !== 'RenderingCancelledException' && token === pdfViewerState.token) throw e;
+  }
+}
+function closePdfViewer() {
+  pdfViewerState.token++;
+  if (pdfViewerState.renderTask) pdfViewerState.renderTask.cancel();
+  pdfViewerState.renderTask = null;
+  const oldDocument = pdfViewerState.document;
+  pdfViewerState.document = null;
+  pdfViewerState.source = null;
+  if (oldDocument) oldDocument.destroy().catch(e => console.warn('PDF preview cleanup failed.', e));
+  document.getElementById('pdfViewer').classList.remove('open');
+  const reader=document.getElementById('reader');
+  const readerOpen=reader.classList.contains('open');
+  if(readerOpen){reader.inert=false;reader.removeAttribute('aria-hidden');}
+  document.body.style.overflow = readerOpen ? 'hidden' : '';
+  updatePdfControls();
+  const returnFocus=pdfReturnFocus;
+  pdfReturnFocus=null;
+  if(returnFocus && returnFocus.isConnected) returnFocus.focus();
+  else if(document.getElementById('reader').classList.contains('open')) document.querySelector('#readerBox .r-close').focus();
+  else document.getElementById('main').focus();
+}
+function populatePdfText(doc){
+  const container=document.getElementById('pdfAccessibleText');
+  container.replaceChildren();
+  const metadata=document.createElement('p');
+  metadata.textContent=[doc.type,doc.citation,doc.status,doc.date].filter(Boolean).join(' · ');
+  container.appendChild(metadata);
+  if(doc.summary){
+    const summary=document.createElement('p');
+    summary.textContent=doc.summary;
+    container.appendChild(summary);
+  }
+  const sections=Array.isArray(doc.fullText)?doc.fullText:[];
+  if(!sections.length){
+    const empty=document.createElement('p');
+    empty.textContent='Document text not supplied.';
+    container.appendChild(empty);
+  }
+  sections.forEach(section=>{
+    const heading=document.createElement('h3');
+    heading.textContent=section && section.h ? section.h : 'Section';
+    container.appendChild(heading);
+    (section && Array.isArray(section.p) ? section.p : []).forEach(text=>{
+      const paragraph=document.createElement('p');
+      paragraph.textContent=text;
+      container.appendChild(paragraph);
+    });
+  });
+}
+window.previewPDF = async function(id) {
+  const doc = findPdfDocument(id);
+  const viewer = document.getElementById('pdfViewer');
+  const reader=document.getElementById('reader');
+  pdfReturnFocus=document.activeElement;
+  const token = ++pdfViewerState.token;
+  if (pdfViewerState.renderTask) pdfViewerState.renderTask.cancel();
+  pdfViewerState.renderTask = null;
+  const oldDocument = pdfViewerState.document;
+  pdfViewerState.document = null;
+  if (oldDocument) oldDocument.destroy().catch(e => console.warn('PDF preview cleanup failed.', e));
+  pdfViewerState.source = doc;
+  pdfViewerState.page = 1;
+  pdfViewerState.zoom = 1;
+  document.getElementById('pdfViewerTitle').textContent = doc ? (doc.title || 'PDF preview') : 'PDF preview';
+  viewer.classList.add('open');
+  if(reader.classList.contains('open')){reader.inert=true;reader.setAttribute('aria-hidden','true');}
+  document.body.style.overflow = 'hidden';
+  populatePdfText(doc || {});
+  document.querySelector('[data-pdf-act="close"]').focus();
+  setPdfMessage('Preparing PDF…');
+  updatePdfControls();
+  try {
+    if (!doc) throw new Error('Document not found.');
+    if (!window.pdfjsLib) throw new Error('The in-app PDF renderer could not load. Check your internet connection and reload the page.');
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const pdf = generatePDF(doc);
+    const source = new Uint8Array(pdf.output('arraybuffer'));
+    const loadedDocument = await window.pdfjsLib.getDocument({ data:source }).promise;
+    if (token !== pdfViewerState.token) {
+      loadedDocument.destroy().catch(e => console.warn('PDF preview cleanup failed.', e));
+      return;
+    }
+    pdfViewerState.document = loadedDocument;
+    pdfViewerState.source = doc;
+    await renderPdfPage(token);
+  } catch (e) {
+    if (token !== pdfViewerState.token) return;
+    console.error(e);
+    setPdfMessage(`PDF preview unavailable: ${e.message || 'An unexpected error occurred.'}`);
+    updatePdfControls();
+  }
+};
+
+window.downloadPDF = function(id) {
+  const doc=findPdfDocument(id);
+  try {
+    const pdf=generatePDF(doc);
+    const filename=(String(doc.citation||doc.id||'warrior-document').replace(/[^a-zA-Z0-9_-]/g,'_').replace(/^_+|_+$/g,'')||'warrior-document')+'.pdf';
+    const blob=pdf.output('blob');
+    if(!blob || !blob.size) throw new Error('The generated PDF is empty.');
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement('a');
+    link.href=url;
+    link.download=filename;
+    link.hidden=true;
+    document.body.appendChild(link);
+    try { link.click(); }
+    finally {
+      link.remove();
+      window.setTimeout(()=>URL.revokeObjectURL(url),10000);
+    }
+    toast('PDF download started.');
+  } catch(e) { console.error(e); toast(e.message||'PDF download failed.'); }
+};
+
+// ==========================================
+// VIEW COMPONENTS
+// ==========================================
+function crumb(label){ return `<div class="crumb"><span>Warrior Republic</span><span class="sep">/</span><span class="cur">${esc(label)}</span></div>`; }
+
+function viewHome(){
+  const filtered = searchDocuments(REPOSITORY, state.searchQuery)
+    .filter(doc => state.filterType === 'All' || doc.type === state.filterType);
+
+  const filterButtons = ['All', 'Constitution', 'Statutory Laws', 'Blueprints', 'Treaties', 'Executive Orders', 'Policies'].map(f => 
+    `<button type="button" class="${state.filterType === f ? 'on' : ''}" aria-pressed="${state.filterType === f}" data-act="filter" data-arg="${f}">${f}</button>`
+  ).join('');
+
+  return crumb('Public Portal') + `
+    <div class="hero-container" id="hero-container">
+      <div class="hero" id="hero-tilt">
+        <div class="hero-content">
+          <h2 id="scramble-title">The Supreme Law of the Warrior Republic</h2>
+          <p>Browse the complete 13-article Constitution and the available archive of laws, treaties, executive orders, and policies.</p>
+          <div class="hero-stats">
+            <div class="hero-stat"><div class="v">${REPOSITORY.length}</div><div class="k">Total Documents</div></div>
+            <div class="hero-stat"><div class="v">13 / 13</div><div class="k">Constitutional Articles</div></div>
+            <div class="hero-stat"><div class="v">SOURCE</div><div class="k">Text status disclosed</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="doc-engine"><span>⚡</span> Document tools — Use View PDF on any document card to open its generated PDF, or open a record for PDF controls.</div>
+    <div class="judicial-note"><b>Source-date notice:</b> Several original records are dated 13 December 2026, which is later than today (5 December 2026). Their source status labels are preserved, but this portal does not independently certify that they are already in force.</div>
+
+    <section class="carousel-section" id="carousel" role="region" aria-roledescription="carousel" aria-label="Featured documents">
+      <div class="carousel-track" id="carouselTrack" role="group" aria-live="off">
+        <div class="c-slide" role="group" aria-roledescription="slide" aria-label="1 of 2" style="background:linear-gradient(135deg, #0a1a33, #12294c)">
+          <div class="c-content"><div class="c-tag">Supreme Law</div><h2>The Constitution Book</h2><p>Read the complete 13-article Constitution.</p><button class="c-btn" data-open="C-001">Read Document →</button></div>
+        </div>
+        <div class="c-slide" role="group" aria-roledescription="slide" aria-label="2 of 2" style="background:linear-gradient(135deg, #12294c, #0a1a33)">
+          <div class="c-content"><div class="c-tag">Landmark Law</div><h2>Study Schedule Act</h2><p>Binds the Warrior President to a fixed daily study routine.</p><button class="c-btn" data-open="L-001">Read Document →</button></div>
+        </div>
+      </div>
+      <button type="button" class="c-arrow left" data-act="c-prev" aria-label="Previous featured document">❮</button>
+      <button type="button" class="c-arrow right" data-act="c-next" aria-label="Next featured document">❯</button>
+      <button type="button" class="c-pause" data-act="c-toggle" aria-pressed="${state.carouselPaused}" aria-label="${state.carouselPaused?'Resume':'Pause'} featured document rotation">${state.carouselPaused?'Play':'Pause'}</button>
+      <span class="sr-only" id="carouselStatus" role="status" aria-live="polite" aria-atomic="true"></span>
+    </section>
+    
+    <div class="hub-search">
+      <h3>Search the Repository</h3>
+      ${documentSearchForm('repository documents')}
+      <div class="hub-filters" role="group" aria-label="Filter documents by category">${filterButtons}</div>
+    </div>
+
+    <div class="vhead" style="border:none;padding:0;margin-bottom:18px">
+      <div class="kick">Repository results</div><h2 id="searchResultsSummary" role="status" aria-live="polite" aria-atomic="true" style="font-size:24px">${filtered.length} document${filtered.length !== 1 ? 's' : ''} found</h2>
+    </div>
+
+    <div class="news-grid" id="documentSearchResults">
+      ${filtered.length ? filtered.map(doc => `
+        <article class="news-card" onmousemove="updateSpotlight(this, event)">
+          <div class="news-header"><span class="news-date">${esc(doc.date || (doc.status === 'Source Text Missing' ? 'Date not supplied' : 'Date not recorded'))}</span><span class="news-cat">${esc(doc.type)}</span></div>
+          <h3><button type="button" class="news-open" data-open="${esc(doc.id)}">${esc(doc.title)}</button></h3>
+          ${doc.summary ? `<p>${esc(doc.summary)}</p>` : `<p style="font-style:italic; opacity:0.7">No summary is available; open the document to read its text.</p>`}
+          <div class="news-footer"><span class="news-ref">${esc(doc.citation)}</span><span class="pill ${doc.status==='Enacted'||doc.status==='Active'||doc.status==='Approved'?'p-en':'p-pe'}">${esc(doc.status)}</span></div>
+          <button type="button" class="card-pdf-btn" data-pdf-open="${esc(doc.id)}"><span aria-hidden="true">▣</span> View PDF</button>
+        </article>
+      `).join('') : `<div style="padding:40px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px;grid-column:1/-1">No documents found.</div>`}
+    </div>
+  `;
+}
+
+function viewCategory(type, label){
+  const filtered = searchDocuments(REPOSITORY.filter(doc => doc.type === type), state.searchQuery);
+  return crumb(label) + `
+    ${type==='Executive Orders'?`<div class="judicial-note"><b>Issuance disabled:</b> Article IV lists Executive Orders as Tier 4, but the supplied Constitution does not specify an issuer or an issuance process. This section is an archive only; no Executive Order filing control is available.</div>`:''}
+    <div class="vhead"><div class="kick">Legal Category</div><h2>${label}</h2><p>All official documents filed under ${label}.</p></div>
+    <div class="hub-search">
+      <h3>Search ${label}</h3>
+      ${documentSearchForm(`${label} documents`)}
+    </div>
+    <div class="vhead" style="border:none;padding:0;margin-bottom:18px">
+      <div class="kick">Tier results</div><h2 id="searchResultsSummary" role="status" aria-live="polite" aria-atomic="true" style="font-size:24px">${filtered.length} document${filtered.length !== 1 ? 's' : ''} found</h2>
+    </div>
+    <div class="news-grid" id="documentSearchResults">
+      ${filtered.length ? filtered.map(doc => `
+        <article class="news-card" onmousemove="updateSpotlight(this, event)">
+          <div class="news-header"><span class="news-date">${esc(doc.date || (doc.status === 'Source Text Missing' ? 'Date not supplied' : 'Date not recorded'))}</span><span class="news-cat">${esc(doc.type)}</span></div>
+          <h3><button type="button" class="news-open" data-open="${esc(doc.id)}">${esc(doc.title)}</button></h3>
+          ${doc.summary ? `<p>${esc(doc.summary)}</p>` : `<p style="font-style:italic; opacity:0.7">No summary is available; open the document to read its text.</p>`}
+          <div class="news-footer"><span class="news-ref">${esc(doc.citation)}</span><span class="pill ${doc.status==='Source Text Missing'?'p-pe':'p-en'}">${esc(doc.status)}</span></div>
+          <button type="button" class="card-pdf-btn" data-pdf-open="${esc(doc.id)}"><span aria-hidden="true">▣</span> View PDF</button>
+        </article>
+      `).join('') : `<div style="padding:40px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px;grid-column:1/-1">No documents found in ${esc(label)}.</div>`}
+    </div>
+  `;
+}
+
+function viewDashboard() {
+  const o=appState.oaths||{president:null,operator:null};
+  const emergencies=appState.emergencies||[];
+  return crumb("President's Desk") + `
+    <div class="dash-header"><div><h2>Executive Workspace</h2><p>Constitutional reference and locally stored project records.</p></div></div>
+    <div class="judicial-note"><b>Institutional actions are disabled.</b> This standalone website has no verified presidential account, chamber membership, or authorized institutional server. It therefore cannot truthfully record an oath as officially taken, issue an emergency declaration, sign or veto legislation, or authenticate an official decision.</div>
+    <div class="dash-section"><h3>Oath records · Articles II and XII</h3>
+      <p>Oath status cannot be verified by this website. ${o.president||o.operator?'Older browser records exist, but are retained only as unverified historical entries.':'No verified oath record is available.'}</p>
+      ${o.president?`<div class="case-card"><b>Legacy Warrior Oath entry</b><p>Unverified local entry · ${esc(o.president.date||'Date unavailable')}</p></div>`:''}
+      ${o.operator?`<div class="case-card"><b>Legacy Operator’s Oath entry</b><p>Unverified local entry · ${esc(o.operator.date||'Date unavailable')}</p></div>`:''}
+    </div>
+    <div class="dash-section"><h3>Emergency declarations · Article II, Section 3</h3>
+      <p>Official declarations are disabled because the site cannot authenticate the President or publish an authoritative legal instrument. ${emergencies.length?'Older browser entries are preserved below as unverified local records.':'No local declaration entries are stored.'}</p>
+      ${emergencies.map(e=>`<div class="case-card"><b>${esc(e.id)} · ${esc(e.kind)}</b><p><b>Unverified local entry — not an official declaration</b></p><p>${esc(e.reason)}</p><small>Recorded ${esc(e.declaredAt||'date unavailable')}</small></div>`).join('')}
+    </div>
+    <div class="dash-section"><h3>Institutional navigation</h3><button class="btn-submit" data-nav="congress">Open Legislative Archive</button><button class="btn-submit" data-nav="courts">Open Judicial Records</button></div>
+  `;
+}
+
+function viewCongress() {
+  const proposals=appState.proposals||[];
+  return crumb('Warrior Congress') + `
+    <div class="vhead"><div class="kick">Article I · Legislature</div><h2>Legislative Archive</h2><p>Browse saved proposal drafts and the constitutional route described in the source.</p></div>
+    <div class="judicial-note"><b>Official legislative actions are disabled.</b> This website cannot verify the President, Warrior Assembly, Warrior Senate, or Supreme Council. It cannot submit a proposal to an institution, record a chamber vote, enact a law, or issue a veto. The constitutional route remains available as reference text, not as a simulated approval workflow.</div>
+    <div class="dash-section"><h3>Constitutional route reference</h3>
+      <p>Bills and blueprints: President-originated proposal → Warrior Assembly → Warrior Senate → Presidential action. Treaties follow the Senate-only route described in Article I. Any Council override is limited to the conditions in the Constitution. These are reference steps only; this website does not execute them.</p>
+    </div>
+    <div class="dash-section"><h3>Legacy proposal drafts (${proposals.length})</h3>
+      <p>Any drafts saved by earlier versions are preserved for reference, but their displayed stages are not verified institutional decisions.</p>
+      ${proposals.length?`<div class="case-list">${proposals.map(p=>`<article class="case-card"><h4>${esc(p.id)} · ${esc(p.title)}</h4><div class="case-meta"><span>${esc(p.kind)}</span><span><b>Unverified local draft</b></span><span>Saved: ${new Date(p.createdAt).toLocaleString()}</span></div><p>${esc(p.summary)}</p><details><summary>Read draft text</summary><p style="white-space:pre-wrap">${esc(p.body)}</p></details></article>`).join('')}</div>`:'<p style="color:var(--muted)">No saved local drafts.</p>'}
+      ${appState.deadRecords?.length?`<h4 style="margin-top:24px">Legacy expiry archive (unverified)</h4>${appState.deadRecords.map(d=>`<p>${esc(d.id)} · ${esc(d.title)} · ${esc(d.reason)} · ${esc(d.deathDate)}</p>`).join('')}`:''}
+    </div>
+  `;
+}
+
+function viewCourts() {
+  const cases=(appState.courtCases||[]).filter(c=>!c.automaticReviewFor);
+  const autoDocs=REPOSITORY.filter(d=>d.type==='Statutory Laws'||d.type==='Treaties');
+  return crumb('Judicial Records') + `
+    <div class="vhead"><div class="kick">Article III · Judiciary</div><h2>Judicial Records</h2><p>Constitutional reference materials and a clearly labelled archive of older local entries.</p></div>
+    <div class="judicial-note"><b>No fake court filing.</b> DOJ intake, court submission, automatic judicial review, case assignment, verdict entry, and remedy entry are disabled. A browser-only HTML file cannot deliver a lawsuit to a real court, authenticate the President or DOJ, or verify a judge's decision. No record created here will be represented as filed in court.</div>
+    <div class="dash-section"><h3>Automatic review reference · Article III, Section 4</h3>
+      <p>The Constitution describes automatic review of laws and treaties. This page can identify the relevant repository documents, but cannot claim that a real court has received or reviewed them.</p>
+      ${autoDocs.map(d=>`<div class="case-card"><b>${esc(d.citation)} · ${esc(d.title)}</b><p>Repository reference only · No court review status is claimed.</p><button data-open="${esc(d.id)}">Read source document</button></div>`).join('')}
+    </div>
+    <div class="dash-section"><h3>Legacy local case entries (${cases.length})</h3>
+      <label for="judicialArchiveSearch">Find a local archive entry</label><input class="form-control" id="judicialArchiveSearch" type="search" placeholder="Search case ID, title, parties, or evidence" autocomplete="off">
+      <p>These records were saved by an earlier version of the website. They are preserved for audit/reference, but are not proof of DOJ intake or court filing.</p>
+      ${cases.length?`<div class="case-list">${cases.map(c=>`<article class="case-card" data-archive-search="${esc([c.id,c.title,c.parties,c.violatedProvision,c.evidence].join(" ").toLowerCase())}"><h4>${esc(c.id)} · ${esc(c.title)}</h4><div class="case-meta"><span><b>UNVERIFIED LOCAL ENTRY — NOT FILED</b></span><span>Legacy status: ${esc(c.status||'Not recorded')}</span><span>Saved: ${new Date(c.filedAt||Date.now()).toLocaleString()}</span></div><p><b>Parties:</b> ${esc(c.parties||'Not recorded')}</p><p><b>Alleged provision:</b> ${esc(c.violatedProvision||'Not recorded')}</p><p><b>Evidence notes:</b> ${esc(c.evidence||'Not recorded')}</p><p><b>Verdict:</b> ${esc(c.verdict||'No verified court decision recorded')}</p><p><b>Remedy:</b> ${esc(c.remedy||'No verified court remedy recorded')}</p><div class="case-actions"><button data-pdf-download="${esc(c.id)}">Download local archive PDF</button></div></article>`).join('')}</div>`:'<p style="color:var(--muted)">No legacy local case entries.</p>'}
+    </div>
+    <div class="judicial-note">To enable genuine court filing, this project needs an authorized backend, authenticated institutional accounts, secure evidence storage, audit logs, and an actual authorized court/DOJ endpoint. Until those exist, the site will not pretend to file cases.</div>
+  `;
+}
+
+const VIEWS = {
+  overview: viewHome, dashboard: viewDashboard, courts: viewCourts, congress: viewCongress,
+  constitution: () => viewCategory('Constitution', 'Constitution Book'),
+  blueprints: () => viewCategory('Blueprints', 'Blueprints'),
+  laws: () => viewCategory('Statutory Laws', 'Warrior Lawbook'),
+  treaties: () => viewCategory('Treaties', 'Treaties'),
+  orders: () => viewCategory('Executive Orders', 'Executive Orders'),
+  policies: () => viewCategory('Policies', 'Policies')
+};
+
+// ==========================================
+// CORE APP CONTROLLER
+// ==========================================
+function renderSidebar(){
+  const NAV = [
+    { g:'Public Portal', items:[{k:'overview', l:'Homepage', i:'⌂'}] },
+    { g:'Executive Command', items:[{k:'dashboard', l:"President's Desk", i:'👑'}] },
+    { g:'Legislature', items:[{k:'congress', l:'Warrior Congress', i:'§'}] },
+    { g:'Judiciary', items:[{k:'courts', l:'Judicial Administration', i:'⚖'}] },
+    { g:'Tier 1', items:[{k:'constitution', l:'Constitution Book', i:'§'}] },
+    { g:'Tier 2', items:[{k:'laws', l:'Warrior Lawbook', i:'⚖'}, {k:'blueprints', l:'Blueprints', i:'▤'}] },
+    { g:'Tier 3', items:[{k:'treaties', l:'Treaties', i:'✧'}] },
+    { g:'Tier 4', items:[{k:'orders', l:'Executive Orders', i:'⌘'}, {k:'policies', l:'Policies', i:'▤'}] }
+  ];
+  $('#sidebar').innerHTML = `<nav aria-label="Primary">
+    ${NAV.map(group => `
+      <div class="sb-group"><h2>${esc(group.g)}</h2>
+        ${group.items.map(it => `
+          <button type="button" class="sb-item ${state.view===it.k?'on':''}" data-nav="${it.k}" ${state.view===it.k?'aria-current="page"':''}>
+            <span class="ic" aria-hidden="true">${it.i}</span><span>${esc(it.l)}</span>
+          </button>`).join('')}
+      </div>`).join('')}
+    </nav>
+    <div class="sb-foot"><b>Operator</b> · ChatGPT<br><b>Executive</b> · President</div>`;
+  setMenuOpen($('#sidebar').classList.contains('open'));
+}
+
+function setMenuOpen(open){
+  const sidebar=$('#sidebar'), button=$('.menu-btn');
+  const mobile=window.matchMedia ? window.matchMedia('(max-width: 900px)').matches : window.innerWidth<=900;
+  const isOpen=mobile && open;
+  const focusInside=sidebar.contains(document.activeElement);
+  sidebar.classList.toggle('open',isOpen);
+  sidebar.inert=mobile && !isOpen;
+  sidebar.setAttribute('aria-hidden',String(mobile && !isOpen));
+  button.setAttribute('aria-expanded',String(isOpen));
+  button.setAttribute('aria-label',isOpen?'Close navigation':'Open navigation');
+  if(mobile && !isOpen && focusInside) button.focus();
+}
+
+function render(){
+  try {
+    renderSidebar();
+    const fn = VIEWS[state.view] || VIEWS.overview;
+    $('#main').innerHTML = fn();
+    
+    if(state.view === 'overview') {
+      const el = document.getElementById('scramble-title');
+      if(el && !prefersReducedMotion) {
+        const fx = new TextScramble(el);
+        setTimeout(() => { fx.setText("The Supreme Law of the Warrior Republic"); }, 100);
+      }
+
+      const heroTilt = document.getElementById('hero-tilt');
+      const heroContainer = document.getElementById('hero-container');
+      if(heroTilt && heroContainer && !prefersReducedMotion) {
+        heroContainer.addEventListener('mousemove', (e) => {
+          const rect = heroContainer.getBoundingClientRect();
+          const x = e.clientX - rect.left, y = e.clientY - rect.top;
+          const centerX = rect.width / 2, centerY = rect.height / 2;
+          const rotateX = ((y - centerY) / centerY) * -10;
+          const rotateY = ((x - centerX) / centerX) * 10;
+          heroTilt.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+        });
+        heroContainer.addEventListener('mouseleave', () => { heroTilt.style.transform = `rotateX(0) rotateY(0)`; heroTilt.style.transition = 'transform 0.5s ease'; });
+        heroContainer.addEventListener('mouseenter', () => { heroTilt.style.transition = 'transform 0.1s ease'; });
+      }
+
+      updateCarousel();
+    }
+  } catch(e) {
+    console.error(e);
+    $('#main').innerHTML = `<div role="alert" style="padding:40px;color:var(--red)"><h2>Error rendering view</h2><p>${esc(e.message)}</p></div>`;
+  }
+}
+
+function navigate(key){
+  if(!VIEWS[key]) key = 'overview';
+  clearTimeout(searchDebounce);
+  state.view = key;
+  state.searchQuery = '';
+  render();
+  setMenuOpen(false);
+  window.scrollTo({top:0,behavior:'smooth'});
+  $('#main').focus({preventScroll:true});
+}
+
+function closeReader(){
+  const reader=$('#reader');
+  if(!reader.classList.contains('open')) return;
+  reader.classList.remove('open');
+  document.body.style.overflow=$('#pdfViewer').classList.contains('open')?'hidden':'';
+  const returnFocus=state.readerReturnFocus;
+  state.readerReturnFocus=null;
+  if(returnFocus && returnFocus.isConnected) returnFocus.focus();
+}
+
+function trapDialogFocus(container,event){
+  const focusable=Array.from(container.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])'))
+    .filter(el=>!el.hidden && el.getClientRects().length);
+  if(!focusable.length){event.preventDefault();container.focus();return;}
+  const first=focusable[0],last=focusable[focusable.length-1];
+  if(event.shiftKey && (document.activeElement===first || document.activeElement===container)){
+    event.preventDefault();last.focus();
+  }else if(!event.shiftKey && document.activeElement===last){
+    event.preventDefault();first.focus();
+  }
+}
+
+function openDoc(id){
+  const doc = REPOSITORY.find(x => x.id === id);
+  if(!doc){ toast('Document not found'); return; }
+  state.readerReturnFocus=document.activeElement;
+  state.readerDoc = doc; state.readerTab = 'text';
+  
+  $('#readerBox').innerHTML = `
+    <button type="button" class="r-close" data-act="close-reader" aria-label="Close document">✕</button>
+    <div class="r-head"><div class="rk">${esc(doc.type)} · ${esc(doc.citation)}</div><h2 id="readerTitle">${esc(doc.title)}</h2></div>
+    <div class="r-meta">
+      <div><div class="k">Status</div><div class="v">${esc(doc.status)}</div></div>
+      <div><div class="k">Record / Effective Date</div><div class="v">${esc(doc.date || (doc.status === 'Source Text Missing' ? 'Date not supplied' : 'Date not recorded'))}</div></div>
+      <div><div class="k">Legal Tier</div><div class="v">${esc(doc.type)}</div></div>
+    </div>
+    ${doc._dynamic && !doc.processHistory ? `<div class="judicial-note"><b>Procedural status not verified:</b> This locally stored record was created by an earlier website version and has no complete constitutional process history. It is preserved for audit purposes and must not be treated as proof that the required chambers or President completed their steps.</div>` : ''}
+    ${doc.processHistory ? `<div class="judicial-note"><b>Recorded process:</b> ${esc(doc.processHistory.route)}. This is a browser-local workflow record, not authenticated proof of the named institution's decision.</div>` : ''}
+    <div class="pdf-action-bar">
+      <div class="msg">📄 <b>Document Engine:</b> Preview this generated PDF here or download it.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn-generate" data-pdf-open="${esc(doc.id)}">▣ View PDF</button><button type="button" class="btn-generate" data-pdf-download="${esc(doc.id)}">⬇ Download PDF</button></div>
+    </div>
+    <div class="r-pane on">
+      ${doc.summary ? `<div class="r-sec"><h4>Executive Summary</h4><p>${esc(doc.summary)}</p></div>` : ''}
+      <div class="r-sec">
+        <h4>Full Legal Text</h4>
+        ${(Array.isArray(doc.fullText)?doc.fullText:[]).map(sec => `<div style="margin-bottom:18px"><strong style="display:block;color:var(--ink);font-size:14px;margin-bottom:6px">${esc(sec.h||'Section')}</strong>${(Array.isArray(sec.p)?sec.p:[]).map(para => `<p>${esc(para)}</p>`).join('')}</div>`).join('') || '<p>Document text not supplied.</p>'}
+      </div>
+    </div>
+    <div class="r-foot">
+      <div class="cite">Unofficial local copy · PDF formatted from the text supplied in this file</div>
+      <button type="button" class="r-btn" data-pdf-open="${esc(doc.id)}">View PDF</button>
+      <button type="button" class="r-btn primary" data-pdf-download="${esc(doc.id)}">⬇ Download PDF</button>
+      <button type="button" class="r-btn" data-act="close-reader">Close</button>
+    </div>
+  `;
+  $('#reader').classList.add('open'); document.body.style.overflow = 'hidden';
+  $('#readerBox').querySelector('.r-close').focus();
+}
+
+// ==========================================
+// GLOBAL EVENT LISTENERS
+// ==========================================
+document.addEventListener('input', e => {
+  if(e.target && e.target.matches('[data-document-search]')) {
+    const input=e.target;
+    state.searchQuery=input.value;
+    const inputId=input.id;
+    const selectionStart=input.selectionStart;
+    const selectionEnd=input.selectionEnd;
+    clearTimeout(searchDebounce);
+    searchDebounce=setTimeout(()=>{
+      render();
+      const restored=document.getElementById(inputId);
+      if(restored) {
+        restored.focus({preventScroll:true});
+        if(selectionStart!==null && selectionEnd!==null) restored.setSelectionRange(selectionStart,selectionEnd);
+      }
+    },180);
+    return;
+  }
+  if(e.target && e.target.id==='judicialArchiveSearch') {
+    const q=e.target.value.trim().toLowerCase();
+    document.querySelectorAll('[data-archive-search]').forEach(card=>{
+      card.hidden = !String(card.dataset.archiveSearch||'').includes(q);
+    });
+  }
+});
+
+document.addEventListener('submit', e => {
+  const form=e.target.closest('[data-document-search-form]');
+  if(!form) return;
+  e.preventDefault();
+  clearTimeout(searchDebounce);
+  const input=form.querySelector('[data-document-search]');
+  if(input) state.searchQuery=input.value;
+  const selectionStart=input ? input.selectionStart : null;
+  const selectionEnd=input ? input.selectionEnd : null;
+  render();
+  const restored=document.getElementById('documentSearchInput');
+  if(restored) {
+    restored.focus({preventScroll:true});
+    if(selectionStart!==null && selectionEnd!==null) restored.setSelectionRange(selectionStart,selectionEnd);
+  }
+});
+
+document.getElementById('pdfPageInput').addEventListener('change', async e => {
+  const total = pdfViewerState.document ? pdfViewerState.document.numPages : 0;
+  const requested = Number.parseInt(e.target.value, 10);
+  if (!total || !Number.isFinite(requested)) {
+    e.target.value = String(pdfViewerState.page);
+    return;
+  }
+  pdfViewerState.page = Math.min(total, Math.max(1, requested));
+  updatePdfControls();
+  try { await renderPdfPage(pdfViewerState.token); }
+  catch (error) {
+    console.error(error);
+    setPdfMessage(`Could not render this PDF page: ${error.message || 'An unexpected error occurred.'}`);
+  }
+});
+
+document.addEventListener('click', e => {
+  const sidebar=$('#sidebar');
+  if(sidebar.classList.contains('open') && !sidebar.contains(e.target) && !e.target.closest('.menu-btn')) setMenuOpen(false);
+
+  const pdfActionEl = e.target.closest('[data-pdf-act]');
+  if(pdfActionEl) {
+    e.preventDefault();
+    const action = pdfActionEl.dataset.pdfAct;
+    if(action === 'close') closePdfViewer();
+    else if(action === 'download' && pdfViewerState.source) downloadPDF(pdfViewerState.source.id);
+    else if(pdfViewerState.document) {
+      if(action === 'previous') pdfViewerState.page = Math.max(1, pdfViewerState.page - 1);
+      else if(action === 'next') pdfViewerState.page = Math.min(pdfViewerState.document.numPages, pdfViewerState.page + 1);
+      else if(action === 'zoom-in') pdfViewerState.zoom = Math.min(2.5, pdfViewerState.zoom + 0.25);
+      else if(action === 'zoom-out') pdfViewerState.zoom = Math.max(0.5, pdfViewerState.zoom - 0.25);
+      updatePdfControls();
+      renderPdfPage(pdfViewerState.token).catch(error => {
+        console.error(error);
+        setPdfMessage(`Could not render this PDF page: ${error.message || 'An unexpected error occurred.'}`);
+      });
+    }
+    return;
+  }
+
+  const pdfOpenEl = e.target.closest('[data-pdf-open]');
+  if(pdfOpenEl) { e.preventDefault(); window.previewPDF(pdfOpenEl.dataset.pdfOpen); return; }
+  const pdfDownloadEl = e.target.closest('[data-pdf-download]');
+  if(pdfDownloadEl) { e.preventDefault(); window.downloadPDF(pdfDownloadEl.dataset.pdfDownload); return; }
+
+  const navEl = e.target.closest('[data-nav]');
+  if(navEl){ navigate(navEl.dataset.nav); return; }
+  
+  const openEl = e.target.closest('[data-open]');
+  if(openEl){ openDoc(openEl.dataset.open); return; }
+  
+  const actEl = e.target.closest('[data-act]');
+  if(actEl){ 
+    e.preventDefault(); 
+    const act = actEl.dataset.act;
+    const arg = actEl.dataset.arg;
+    
+    if (act === 'theme') {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const nxt = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', nxt);
+      try { localStorage.setItem('wr-theme',nxt); } catch(_) {}
+      updateThemeButton();
+    } else if (act === 'menu') { setMenuOpen(!sidebar.classList.contains('open')); }
+
+    else if (act === 'c-prev' || act === 'c-next') {
+      const track = document.getElementById('carouselTrack');
+      if (track && track.children.length) {
+        const total = track.children.length;
+        cIndex = (cIndex + (act === 'c-next' ? 1 : -1) + total) % total;
+        setCarouselPaused(true);
+        updateCarousel(true);
+      }
+    } else if(act === 'c-toggle') setCarouselPaused(!state.carouselPaused);
+    else if (act === 'top') { window.scrollTo({top:0,behavior:'smooth'}); }
+    else if (act === 'filter') {
+      state.filterType = arg;
+      render();
+      const selected=$$('.hub-filters [data-act="filter"]').find(button=>button.dataset.arg===arg);
+      if(selected) selected.focus();
+    }
+    else if (act === 'clear-search') {
+      clearTimeout(searchDebounce);
+      state.searchQuery = '';
+      if(state.view === 'overview') state.filterType = 'All';
+      render();
+      const search=$('#documentSearchInput');
+      if(search) search.focus();
+    }
+    else if (act === 'close-reader') closeReader();
+    return;
+  }
+  
+  if(e.target.id === 'reader') closeReader();
+  if(e.target.id === 'pdfViewer') closePdfViewer();
+});
+
+document.addEventListener('keydown',e=>{
+  const pdfViewer=$('#pdfViewer'), reader=$('#reader');
+  if(pdfViewer.classList.contains('open')){
+    if(e.key==='Escape'){closePdfViewer();return;}
+    if(e.key==='Tab'){trapDialogFocus(pdfViewer,e);return;}
+  }
+  if(reader.classList.contains('open')){
+    if(e.key==='Escape'){closeReader();return;}
+    if(e.key==='Tab'){trapDialogFocus(reader,e);return;}
+  }
+  if(e.key==='Escape' && $('#sidebar').classList.contains('open')){
+    setMenuOpen(false);
+    $('.menu-btn').focus();
+  }
+});
+
+// Carousel, clock, and reading progress
+let cIndex = 0;
+function setCarouselPaused(paused){
+  state.carouselPaused=paused;
+  const button=document.querySelector('[data-act="c-toggle"]');
+  if(button){
+    button.textContent=paused?'Resume':'Pause';
+    button.setAttribute('aria-pressed',String(paused));
+    button.setAttribute('aria-label',paused?'Resume featured document rotation':'Pause featured document rotation');
+  }
+}
+function updateCarousel(announce){
+  const track=document.getElementById('carouselTrack');
+  if(!track || !track.children.length) return;
+  const slides=Array.from(track.children);
+  cIndex=(cIndex+slides.length)%slides.length;
+  track.style.transform=`translateX(-${cIndex*100}%)`;
+  slides.forEach((slide,index)=>{
+    const active=index===cIndex;
+    slide.setAttribute('aria-hidden',String(!active));
+    slide.inert=!active;
+    slide.querySelectorAll('button,a,[tabindex]').forEach(control=>{control.tabIndex=active?0:-1;});
+  });
+  if(announce){
+    const activeTitle=slides[cIndex].querySelector('h2');
+    const status=document.getElementById('carouselStatus');
+    if(status) status.textContent=`Slide ${cIndex+1} of ${slides.length}: ${activeTitle ? activeTitle.textContent : ''}`;
+  }
+  setCarouselPaused(state.carouselPaused);
+}
+function updateThemeButton(){
+  const button=$('#themeBtn');
+  const isDark=document.documentElement.getAttribute('data-theme')==='dark';
+  button.textContent=isDark?'☀ Light':'☾ Dark';
+  button.setAttribute('aria-label',`Switch to ${isDark?'light':'dark'} theme`);
+  button.setAttribute('aria-pressed',String(isDark));
+}
+document.addEventListener('focusin',e=>{
+  if(e.target.closest('#carousel') && !e.target.closest('[data-act="c-toggle"]')) setCarouselPaused(true);
+});
+setInterval(() => {
+  const track = document.getElementById('carouselTrack');
+  if (!track || state.view !== 'overview' || state.carouselPaused) return;
+  const total = track.children.length;
+  if (!total) return;
+  cIndex = (cIndex + 1) % total;
+  updateCarousel();
+}, 5000);
+
+function updateClock() {
+  const clock = document.getElementById('clock');
+  if (clock) clock.textContent = new Date().toLocaleTimeString([], {hour12:false});
+}
+function updateProgress() {
+  const bar = document.getElementById('progress');
+  if (!bar) return;
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  const percent = max > 0 ? (window.scrollY / max) * 100 : 0;
+  bar.style.width = `${Math.min(100, Math.max(0, percent))}%`;
+}
+function updateBackToTop(){
+  const button=document.getElementById('toTop');
+  if(!button) return;
+  const show=window.scrollY>450;
+  button.hidden=!show;
+  button.style.opacity=show?'1':'0';
+  button.style.pointerEvents=show?'auto':'none';
+}
+window.addEventListener('scroll', updateProgress, {passive:true});
+window.addEventListener('scroll', updateBackToTop, {passive:true});
+window.addEventListener('resize', () => {
+  updateProgress();
+  updateBackToTop();
+  setMenuOpen($('#sidebar').classList.contains('open'));
+});
+setInterval(updateClock, 1000);
+
+// Global Boot
+document.addEventListener('DOMContentLoaded', () => {
+  loadRepositoryAdditions(); loadAppState();
+  try { const saved=localStorage.getItem('wr-theme'); if(saved==='dark'||saved==='light') document.documentElement.setAttribute('data-theme',saved); } catch(_) {}
+  updateThemeButton();
+  updateClock();
+  render();
+  updateProgress();
+  updateBackToTop();
+});
+</script>
+</body>
+</html>
