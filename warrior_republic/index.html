@@ -812,16 +812,34 @@ let appState = {
   oaths: { president: null, operator: null }
 };
 
+// Exact IDs of sample entries the President directed the site to remove.
+const REMOVED_SAMPLE_IDS = new Set(['L-001', 'L-002', 'T-001', 'EO-001', 'P-001']);
+function withoutRemovedSamples(records) {
+  return Array.isArray(records)
+    ? records.filter(record => !record || !record.id || !REMOVED_SAMPLE_IDS.has(record.id))
+    : records;
+}
+
 function loadRepositoryAdditions() {
   try {
     const saved=JSON.parse(localStorage.getItem('wr-repository-additions')||'[]');
-    if(Array.isArray(saved)) saved.forEach(doc=>{if(doc && doc.id && !REPOSITORY.some(x=>x.id===doc.id)) REPOSITORY.push(doc);});
+    if(Array.isArray(saved)) {
+      const retained=withoutRemovedSamples(saved);
+      if(retained.length!==saved.length) localStorage.setItem('wr-repository-additions',JSON.stringify(retained));
+      retained.forEach(doc=>{if(doc && doc.id && !REPOSITORY.some(x=>x.id===doc.id)) REPOSITORY.push(doc);});
+    }
   } catch(e) { console.warn('Additional repository records could not be loaded.',e); }
 }
 function loadAppState() {
   try {
     const saved = JSON.parse(localStorage.getItem(APP_STORAGE_KEY) || 'null');
-    if (saved && typeof saved === 'object') appState = { ...appState, ...saved };
+    if (saved && typeof saved === 'object') {
+      appState = { ...appState, ...saved };
+      ['courtCases','proposals','deadRecords','emergencies'].forEach(key => {
+        if(Array.isArray(appState[key])) appState[key]=withoutRemovedSamples(appState[key]);
+      });
+      saveAppState();
+    }
   } catch (e) { console.warn('Saved project records could not be loaded.', e); }
 }
 function saveAppState() {
@@ -1231,7 +1249,7 @@ function viewHome(){
           <div class="c-content"><div class="c-tag">Supreme Law</div><h2>The Constitution Book</h2><p>Read the complete 13-article Constitution.</p><button class="c-btn" data-open="C-001">Read Document →</button></div>
         </div>
         <div class="c-slide" role="group" aria-roledescription="slide" aria-label="2 of 2" style="background:linear-gradient(135deg, #12294c, #0a1a33)">
-          <div class="c-content"><div class="c-tag">Landmark Law</div><h2>Study Schedule Act</h2><p>Binds the Warrior President to a fixed daily study routine.</p><button class="c-btn" data-open="L-001">Read Document →</button></div>
+          <div class="c-content"><div class="c-tag">Constitutional Record</div><h2>Ratification &amp; Commencement</h2><p>Review the Constitution's ratification terms and commencement condition.</p><button class="c-btn" data-open="C-RAT">Read Document →</button></div>
         </div>
       </div>
       <button type="button" class="c-arrow left" data-act="c-prev" aria-label="Previous featured document">❮</button>
