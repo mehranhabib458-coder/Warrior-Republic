@@ -207,6 +207,24 @@ p:last-child{margin-bottom:0}
 [data-theme="dark"] .news-footer,
 [data-theme="dark"] .r-sec p{color:var(--ink)}
 
+/* CONSTITUTION BOOK: separate article and amendment collections */
+.constitution-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0 18px}
+.constitution-tab{display:flex;align-items:center;justify-content:center;gap:12px;min-height:76px;padding:16px 20px;border:1px solid var(--line-strong);border-radius:13px;background:var(--surface);color:var(--ink);text-align:left;transition:background .18s,border-color .18s,box-shadow .18s,transform .18s}
+.constitution-tab:hover{border-color:var(--gold);transform:translateY(-1px);box-shadow:var(--shadow-sm)}
+.constitution-tab[aria-pressed="true"]{background:var(--navy);border-color:var(--gold);color:#fff;box-shadow:var(--shadow-sm)}
+.constitution-tab .tab-icon{font-size:25px;line-height:1;color:var(--gold-text)}
+.constitution-tab[aria-pressed="true"] .tab-icon{color:var(--gold-2)}
+.constitution-tab .tab-copy{display:flex;flex-direction:column;gap:2px}
+.constitution-tab .tab-title{font-weight:800;font-size:14px;letter-spacing:.08em}
+.constitution-tab .tab-subtitle{font-size:11px;color:var(--muted);letter-spacing:.02em}
+.constitution-tab[aria-pressed="true"] .tab-subtitle{color:#d4dced}
+.constitution-opening-pages{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 18px;padding:12px 15px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
+.constitution-opening-pages strong{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.constitution-opening-pages button{font-size:12px;font-weight:650;color:var(--gold-text);text-decoration:underline;text-underline-offset:3px}
+.constitution-empty{grid-column:1/-1;padding:34px 24px;text-align:center;border:1px dashed var(--line-strong);border-radius:12px;background:var(--surface);color:var(--muted)}
+.constitution-empty strong{display:block;margin-bottom:5px;color:var(--ink);font-family:var(--font-display);font-size:20px}
+@media(max-width:600px){.constitution-switch{gap:8px}.constitution-tab{min-height:70px;padding:12px 9px;gap:8px}.constitution-tab .tab-icon{font-size:21px}.constitution-tab .tab-title{font-size:11px}.constitution-tab .tab-subtitle{font-size:10px}}
+ 
 /* DASHBOARD */
 .dash-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
 .dash-header h2 { font-size: clamp(28px, 4vw, 42px); color: var(--navy); }
@@ -847,7 +865,7 @@ function saveAppState() {
   catch (e) { toast('Could not save: browser storage may be full or disabled.'); }
 }
 const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const state = { view: 'overview', searchQuery: '', filterType: 'All', readerDoc: null, readerTab: 'text', readerReturnFocus: null, carouselPaused:prefersReducedMotion };
+const state = { view: 'overview', searchQuery: '', filterType: 'All', constitutionTab: 'articles', readerDoc: null, readerTab: 'text', readerReturnFocus: null, carouselPaused:prefersReducedMotion };
 let searchDebounce = null;
 let pdfReturnFocus = null;
 const $ = s => document.querySelector(s);
@@ -1282,6 +1300,68 @@ function viewHome(){
   `;
 }
 
+function isConstitutionArticle(doc){
+  return /^article\\s+(?:[ivxlcdm]+|\\d+)\\b/i.test(String(doc && doc.title || '').trim())
+    && !/amendment/i.test(String(doc && doc.type || ''));
+}
+function isConstitutionAmendment(doc){
+  if(!doc || typeof doc!=='object') return false;
+  const exactType=/^(?:constitutional\\s+)?amendments?$/i;
+  const type=String(doc.type||'').trim();
+  const explicitCategory=[doc.category,doc.recordKind,doc.documentType,doc.kind]
+    .some(value=>exactType.test(String(value||'').trim()));
+  const title=/^(?:constitutional\\s+)?amendments?\\b/i.test(String(doc.title||'').trim());
+  const citation=/^(?:const(?:itution)?\\.?\\s*)?amend(?:ment)?\\b/i.test(String(doc.citation||'').trim());
+  return exactType.test(type) || explicitCategory || title || citation;
+}
+function viewConstitution(){
+  const constitutionRecords=REPOSITORY.filter(doc=>
+    doc && (doc.type==='Constitution' || /^(?:constitutional\\s+article|constitutional\\s+amendment)$/i.test(String(doc.type||'')))
+  );
+  const articles=constitutionRecords.filter(isConstitutionArticle);
+  const amendments=REPOSITORY.filter(isConstitutionAmendment);
+  const openingPages=constitutionRecords.filter(doc=>!isConstitutionArticle(doc)&&!isConstitutionAmendment(doc));
+  const activeTab=state.constitutionTab==='amendments'?'amendments':'articles';
+  const activeRecords=activeTab==='articles'?articles:amendments;
+  const filtered=searchDocuments(activeRecords,state.searchQuery);
+  const sectionTitle=activeTab==='articles'?'Constitutional Articles':'Constitutional Amendments';
+  const sectionDescription=activeTab==='articles'
+    ?'The Constitution’s articles, displayed independently from amendment records.'
+    :'Official amendment records, kept separately from the original articles.';
+  return crumb('Constitution Book')+`
+    <div class="vhead"><div class="kick">Tier 1 · Supreme Law</div><h2>Constitution Book</h2><p>Browse the original constitutional articles and amendment records in separate collections.</p></div>
+    ${openingPages.length?`<div class="constitution-opening-pages"><strong>Opening pages</strong>${openingPages.map(doc=>`<button type="button" data-open="${esc(doc.id)}">${esc(doc.title)}</button>`).join('')}</div>`:''}
+    <div class="constitution-switch" role="group" aria-label="Constitution Book sections">
+      <button type="button" class="constitution-tab" data-constitution-tab="articles" aria-pressed="${activeTab==='articles'}">
+        <span class="tab-icon" aria-hidden="true">§</span><span class="tab-copy"><span class="tab-title">ARTICLES</span><span class="tab-subtitle">Original constitutional text · ${articles.length}</span></span>
+      </button>
+      <button type="button" class="constitution-tab" data-constitution-tab="amendments" aria-pressed="${activeTab==='amendments'}">
+        <span class="tab-icon" aria-hidden="true">✎</span><span class="tab-copy"><span class="tab-title">AMENDMENTS</span><span class="tab-subtitle">Separate amendment records · ${amendments.length}</span></span>
+      </button>
+    </div>
+    <div class="vhead" style="border:none;padding:0;margin:0 0 18px">
+      <div class="kick">${activeTab==='articles'?'Original Charter':'Amendment Register'}</div><h2 style="font-size:24px">${sectionTitle}</h2><p>${sectionDescription}</p>
+    </div>
+    <div class="hub-search"><h3>Search ${sectionTitle}</h3>${documentSearchForm(sectionTitle)}</div>
+    <div class="vhead" style="border:none;padding:0;margin-bottom:18px">
+      <div class="kick">Collection results</div><h2 id="searchResultsSummary" role="status" aria-live="polite" aria-atomic="true" style="font-size:24px">${filtered.length} ${activeTab==='articles'?'article':'amendment record'}${filtered.length===1?'':'s'} found</h2>
+    </div>
+    <div class="news-grid" id="documentSearchResults">
+      ${filtered.length?filtered.map(doc=>{
+        const affected=doc.affectedArticle||doc.articleReference||doc.amends||doc.relatedArticle;
+        return `<article class="news-card" onmousemove="updateSpotlight(this, event)">
+          <div class="news-header"><span class="news-date">${esc(doc.date||(doc.status==='Source Text Missing'?'Date not supplied':'Date not recorded'))}</span><span class="news-cat">${esc(doc.type||'Constitutional Amendment')}</span></div>
+          <h3><button type="button" class="news-open" data-open="${esc(doc.id)}">${esc(doc.title)}</button></h3>
+          ${doc.summary?`<p>${esc(doc.summary)}</p>`:`<p style="font-style:italic;opacity:.7">No summary is available; open the record to read its text.</p>`}
+          ${affected?`<p style="font-size:12px;color:var(--gold-text);font-weight:650">Affects: ${esc(affected)}</p>`:''}
+          <div class="news-footer"><span class="news-ref">${esc(doc.citation||doc.id)}</span><span class="pill ${doc.status==='Enacted'||doc.status==='Active'||doc.status==='Approved'||doc.status==='Certified'?'p-en':'p-pe'}">${esc(doc.status||'Status not recorded')}</span></div>
+          <button type="button" class="card-pdf-btn" data-pdf-open="${esc(doc.id)}"><span aria-hidden="true">▣</span> View PDF</button>
+        </article>`;
+      }).join(''):`<div class="constitution-empty"><strong>${activeTab==='articles'?'No articles found':'No amendment records published yet'}</strong>${activeTab==='articles'?'No constitutional article records are currently available in the website repository.':'When an amendment is formally recorded, it will appear here without being mixed into the Articles collection.'}</div>`}
+    </div>
+  `;
+}
+
 function viewCategory(type, label){
   const filtered = searchDocuments(REPOSITORY.filter(doc => doc.type === type), state.searchQuery);
   return crumb(label) + `
@@ -1364,7 +1444,7 @@ function viewCourts() {
 
 const VIEWS = {
   overview: viewHome, dashboard: viewDashboard, courts: viewCourts, congress: viewCongress,
-  constitution: () => viewCategory('Constitution', 'Constitution Book'),
+  constitution: viewConstitution,
   blueprints: () => viewCategory('Blueprints', 'Blueprints'),
   laws: () => viewCategory('Statutory Laws', 'Warrior Lawbook'),
   treaties: () => viewCategory('Treaties', 'Treaties'),
@@ -1609,6 +1689,19 @@ document.addEventListener('click', e => {
   if(pdfOpenEl) { e.preventDefault(); window.previewPDF(pdfOpenEl.dataset.pdfOpen); return; }
   const pdfDownloadEl = e.target.closest('[data-pdf-download]');
   if(pdfDownloadEl) { e.preventDefault(); window.downloadPDF(pdfDownloadEl.dataset.pdfDownload); return; }
+
+  const constitutionTabEl=e.target.closest('[data-constitution-tab]');
+  if(constitutionTabEl){
+    const nextTab=constitutionTabEl.dataset.constitutionTab;
+    if(nextTab==='articles'||nextTab==='amendments'){
+      state.constitutionTab=nextTab;
+      state.searchQuery='';
+      render();
+      const activeButton=document.querySelector('[data-constitution-tab="'+nextTab+'"]');
+      if(activeButton) activeButton.focus();
+    }
+    return;
+  }
 
   const navEl = e.target.closest('[data-nav]');
   if(navEl){ navigate(navEl.dataset.nav); return; }
