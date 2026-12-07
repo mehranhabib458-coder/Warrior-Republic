@@ -1301,22 +1301,22 @@ function viewHome(){
 }
 
 function isConstitutionArticle(doc){
-  return /^article\\s+(?:[ivxlcdm]+|\\d+)\\b/i.test(String(doc && doc.title || '').trim())
+  return /^article\s+(?:[ivxlcdm]+|\d+)\b/i.test(String(doc && doc.title || '').trim())
     && !/amendment/i.test(String(doc && doc.type || ''));
 }
 function isConstitutionAmendment(doc){
   if(!doc || typeof doc!=='object') return false;
-  const exactType=/^(?:constitutional\\s+)?amendments?$/i;
+  const exactType=/^(?:constitutional\s+)?amendments?$/i;
   const type=String(doc.type||'').trim();
   const explicitCategory=[doc.category,doc.recordKind,doc.documentType,doc.kind]
     .some(value=>exactType.test(String(value||'').trim()));
-  const title=/^(?:constitutional\\s+)?amendments?\\b/i.test(String(doc.title||'').trim());
-  const citation=/^(?:const(?:itution)?\\.?\\s*)?amend(?:ment)?\\b/i.test(String(doc.citation||'').trim());
+  const title=/^(?:constitutional\s+)?amendments?\b/i.test(String(doc.title||'').trim());
+  const citation=/^(?:const(?:itution)?\\.?\s*)?amend(?:ment)?\b/i.test(String(doc.citation||'').trim());
   return exactType.test(type) || explicitCategory || title || citation;
 }
 function viewConstitution(){
   const constitutionRecords=REPOSITORY.filter(doc=>
-    doc && (doc.type==='Constitution' || /^(?:constitutional\\s+article|constitutional\\s+amendment)$/i.test(String(doc.type||'')))
+    doc && (doc.type==='Constitution' || /^(?:constitutional\s+article|constitutional\s+amendment)$/i.test(String(doc.type||'')))
   );
   const articles=constitutionRecords.filter(isConstitutionArticle);
   const amendments=REPOSITORY.filter(isConstitutionAmendment);
