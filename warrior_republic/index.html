@@ -341,8 +341,9 @@ textarea.form-control { resize: vertical; min-height: 100px; }
 .r-tab{flex:1;text-align:center;padding:14px;background:var(--surface-2);font-size:13px;font-weight:600;color:var(--muted);transition:.2s}
 .r-tab:hover{color:var(--ink)}
 .r-tab.on{background:var(--surface);color:var(--gold-text);border-bottom:2px solid var(--gold)}
-.r-pane{padding:32px 40px 36px;display:none}
+.r-pane{padding:30px 40px 34px;display:none}
 .r-pane.on{display:block}
+@media(max-width:700px){.r-pane{padding:20px 14px 24px}}
 .r-sec{margin-bottom:26px}
 .r-sec:last-child{margin-bottom:0}
 .r-sec h4{font-family:var(--font-body);font-size:14px;font-weight:700;letter-spacing:.05em;color:var(--ink);margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
@@ -453,8 +454,44 @@ footer{background:var(--navy);color:#9fb0c9;border-top:3px solid var(--gold);mar
 .constitution-article-card .article-pdf:hover{background:var(--navy-2);box-shadow:0 4px 12px rgba(10,26,51,.16)}
 .constitution-empty{grid-column:1/-1;padding:30px 24px;text-align:center;border:1px dashed var(--line-strong);border-radius:12px;background:var(--surface);color:var(--muted)}
 .constitution-empty strong{display:block;margin-bottom:5px;color:var(--ink);font-family:var(--font-display);font-size:19px}
-.constitution-article-source{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);font:400 14px/1.85 var(--font-body)}
-.constitution-reader-source-note{padding:11px 14px;border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:8px;background:var(--surface-2);color:var(--muted);font-size:12px;line-height:1.6;margin-bottom:18px}
+
+/* Professional legal-text presentation inside the existing document reader */
+.wr-article-document{max-width:820px;margin:0 auto;color:var(--ink);font-family:var(--font-body)}
+.wr-article-document-head{padding:0 0 20px;margin:0 0 22px;border-bottom:1px solid var(--line)}
+.wr-article-document-kicker{margin:0 0 8px;color:var(--gold-text);font:700 10px/1.4 var(--font-mono);letter-spacing:.13em;text-transform:uppercase}
+.wr-article-document-title{margin:0;color:var(--ink);font:700 clamp(20px,2.7vw,27px)/1.25 var(--font-display)}
+.wr-article-document-subtitle{margin:7px 0 0;color:var(--muted);font:500 12px/1.6 var(--font-body)}
+.wr-article-contents{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:13px 15px;margin:0 0 24px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2)}
+.wr-article-contents-label{width:100%;margin:0 0 2px;color:var(--muted);font:700 9px/1.4 var(--font-mono);letter-spacing:.12em;text-transform:uppercase}
+.wr-article-contents a{display:inline-flex;align-items:center;justify-content:center;padding:5px 9px;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);color:var(--gold-text);font:600 10px/1.3 var(--font-mono);text-decoration:none}
+.wr-article-contents a:hover{border-color:var(--gold);background:var(--gold-soft)}
+.wr-article-section{margin:0 0 23px;padding:18px 20px 19px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:var(--shadow-sm);scroll-margin-top:24px}
+.wr-article-section:last-child{margin-bottom:0}
+.wr-article-section-head{display:flex;align-items:flex-start;gap:12px;margin:0 0 13px;padding:0 0 12px;border-bottom:1px solid var(--line)}
+.wr-article-section-number{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:52px;min-height:29px;padding:5px 8px;border-radius:6px;background:var(--navy);color:var(--gold-2);font:700 10px/1.2 var(--font-mono)}
+.wr-article-section-title{margin:2px 0 0;color:var(--ink);font:700 17px/1.35 var(--font-display)}
+.wr-article-section-body{color:var(--ink);font:400 14px/1.85 var(--font-body);overflow-wrap:anywhere}
+.wr-article-paragraph{margin:0 0 12px;color:var(--ink);font-size:14px;line-height:1.85}
+.wr-article-paragraph:last-child{margin-bottom:0}
+.wr-article-clauses{display:flex;flex-direction:column;gap:9px;margin:14px 0 0;padding:0;list-style:none}
+.wr-article-clause{display:grid;grid-template-columns:35px minmax(0,1fr);align-items:start;gap:9px;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
+.wr-article-clause-marker{display:inline-flex;align-items:center;justify-content:center;min-height:23px;padding:3px 5px;border-radius:5px;background:var(--gold-soft);color:var(--gold-text);font:700 10px/1.2 var(--font-mono)}
+.wr-article-clause-text{min-width:0;color:var(--ink);font:400 13px/1.8 var(--font-body)}
+.wr-article-subclauses{display:flex;flex-direction:column;gap:7px;margin:9px 0 0 6px;padding:0 0 0 10px;border-left:2px solid var(--line-strong);list-style:none}
+.wr-article-subclause{display:grid;grid-template-columns:25px minmax(0,1fr);gap:8px;align-items:start;padding:7px 9px;border-radius:6px;background:var(--surface)}
+.wr-article-subclause .wr-article-clause-marker{min-height:20px;background:var(--surface-2);border:1px solid var(--line);font-size:9px}
+.wr-article-source-note{display:flex;align-items:flex-start;gap:9px;padding:12px 14px;margin:0 0 22px;border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:8px;background:var(--gold-soft);color:var(--muted);font:500 11px/1.7 var(--font-body)}
+.wr-article-source-note strong{color:var(--gold-text);font-weight:750}
+@media(max-width:700px){
+ .wr-article-section{padding:14px 12px 15px;margin-bottom:15px}
+ .wr-article-section-title{font-size:15px}
+ .wr-article-section-body,.wr-article-paragraph{font-size:13px}
+ .wr-article-clause{grid-template-columns:30px minmax(0,1fr);gap:7px;padding:9px}
+ .wr-article-clause-text{font-size:12.5px}
+ .wr-article-subclauses{margin-left:2px;padding-left:7px}
+ .wr-article-contents{padding:11px}
+}
+
 @media(max-width:700px){
  .constitution-main-panel{padding:19px 16px}
  .constitution-main-actions{width:100%}
@@ -1180,6 +1217,132 @@ async function getConstitutionSourceText() {
   return constitutionSourceTextPromise;
 }
 
+
+function renderConstitutionArticleText(rawText, article) {
+  const lines = String(rawText || '').split(/\r?\n/)
+    .map(line => line.replace(/\s+/g, ' ').trim())
+    .filter(Boolean)
+    .filter(line => !/^ARTICLE\s+(?:I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII|XIII)\s*:/i.test(line));
+
+  const sections = [];
+  let currentSection = null;
+  let currentClause = null;
+  let currentSubclause = null;
+
+  const appendText = (target, value) => {
+    const clean = String(value || '').trim();
+    if (!clean) return;
+    target.text = target.text ? target.text + ' ' + clean : clean;
+  };
+
+  lines.forEach(line => {
+    const sectionMatch = line.match(/^§\s*(\d+\.\d+)\s*(.*)$/);
+    if (sectionMatch) {
+      const rest = sectionMatch[2].trim();
+      const splitAt = rest.indexOf('.');
+      let title = rest;
+      let lead = '';
+      if (splitAt > 0 && splitAt <= 120) {
+        title = rest.slice(0, splitAt).trim();
+        lead = rest.slice(splitAt + 1).trim();
+      }
+      currentSection = {
+        number: sectionMatch[1],
+        title: title.replace(/\.$/, ''),
+        paragraphs: lead ? [{ text: lead }] : [],
+        clauses: []
+      };
+      sections.push(currentSection);
+      currentClause = null;
+      currentSubclause = null;
+      return;
+    }
+
+    if (!currentSection) return;
+
+    const clauseMatch = line.match(/^\((\d+|[a-z])\)\s*(.*)$/i);
+    if (clauseMatch) {
+      const marker = clauseMatch[1];
+      const text = clauseMatch[2].trim();
+      const isLetter = /^[a-z]$/i.test(marker);
+      if (isLetter && currentClause && /^\d+$/.test(currentClause.marker)) {
+        const child = { marker, text };
+        currentClause.children.push(child);
+        currentSubclause = child;
+      } else {
+        const clause = { marker, text, children: [] };
+        currentSection.clauses.push(clause);
+        currentClause = clause;
+        currentSubclause = null;
+      }
+      return;
+    }
+
+    if (currentSubclause) {
+      appendText(currentSubclause, line);
+    } else if (currentClause) {
+      appendText(currentClause, line);
+    } else if (currentSection.paragraphs.length) {
+      appendText(currentSection.paragraphs[currentSection.paragraphs.length - 1], line);
+    } else {
+      currentSection.paragraphs.push({ text: line });
+    }
+  });
+
+  const renderClause = (clause, nested) => {
+    const children = clause.children && clause.children.length
+      ? '<ol class="wr-article-subclauses">' + clause.children.map(child =>
+          '<li class="wr-article-subclause">' +
+            '<span class="wr-article-clause-marker">(' + esc(child.marker) + ')</span>' +
+            '<div class="wr-article-clause-text">' + esc(child.text) + '</div>' +
+          '</li>'
+        ).join('') + '</ol>'
+      : '';
+    return '<li class="wr-article-clause">' +
+      '<span class="wr-article-clause-marker">(' + esc(clause.marker) + ')</span>' +
+      '<div class="wr-article-clause-text">' + esc(clause.text) + children + '</div>' +
+      '</li>';
+  };
+
+  if (!sections.length) {
+    return '<div class="constitution-empty"><strong>Article text unavailable</strong>The PDF text could not be organised into Article sections. Please use the official PDF link.</div>';
+  }
+
+  const contents = '<nav class="wr-article-contents" aria-label="Article section contents">' +
+    '<p class="wr-article-contents-label">On this page · ' + sections.length + ' sections</p>' +
+    sections.map(section =>
+      '<a href="#wr-article-section-' + esc(article.roman) + '-' + esc(section.number.replace('.', '-')) + '">§ ' + esc(section.number) + '</a>'
+    ).join('') +
+    '</nav>';
+
+  const sectionHtml = sections.map(section => {
+    const anchor = 'wr-article-section-' + article.roman + '-' + section.number.replace('.', '-');
+    const paragraphs = section.paragraphs.map(p =>
+      '<p class="wr-article-paragraph">' + esc(p.text) + '</p>'
+    ).join('');
+    const clauses = section.clauses.length
+      ? '<ol class="wr-article-clauses">' + section.clauses.map(clause => renderClause(clause, false)).join('') + '</ol>'
+      : '';
+    return '<section class="wr-article-section" id="' + anchor + '" aria-labelledby="' + anchor + '-title">' +
+      '<header class="wr-article-section-head">' +
+        '<span class="wr-article-section-number">§ ' + esc(section.number) + '</span>' +
+        '<h4 class="wr-article-section-title" id="' + anchor + '-title">' + esc(section.title || 'Section ' + section.number) + '</h4>' +
+      '</header>' +
+      '<div class="wr-article-section-body">' + paragraphs + clauses + '</div>' +
+    '</section>';
+  }).join('');
+
+  return '<div class="wr-article-document">' +
+    '<header class="wr-article-document-head">' +
+      '<p class="wr-article-document-kicker">Warrior Republic · Supreme Charter</p>' +
+      '<h3 class="wr-article-document-title">' + esc(article.title) + '</h3>' +
+      '<p class="wr-article-document-subtitle">Official source text · Const. Art. ' + esc(article.roman) + ' · ' + esc(article.sections) + '</p>' +
+    '</header>' +
+    '<div class="wr-article-source-note"><span aria-hidden="true">◆</span><span><strong>Source-integrity notice.</strong> The wording below is extracted from the original official Constitution PDF. This reader only improves its on-screen layout; it does not amend or replace the official text.</span></div>' +
+    contents + sectionHtml +
+  '</div>';
+}
+
 async function getConstitutionArticleText(roman) {
   const sourceText = await getConstitutionSourceText();
   const headingPattern = /ARTICLE\s+(I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII|XIII)\s*:/gi;
@@ -1223,7 +1386,10 @@ async function openConstitutionArticle(roman, trigger) {
   const content = document.getElementById('constitutionArticleSourceText');
   try {
     const text = await getConstitutionArticleText(roman);
-    if (content && $('#reader').classList.contains('open')) content.textContent = text || 'No selectable text was returned for this Article. Open the official PDF to read it.';
+    if (content && $('#reader').classList.contains('open')) {
+      content.innerHTML = text ? renderConstitutionArticleText(text, article) :
+        '<div class="constitution-empty"><strong>No selectable text was returned</strong>Open the official PDF to read this Article.</div>';
+    }
   } catch (error) {
     if (content && $('#reader').classList.contains('open')) content.textContent =
       'The Article text could not be extracted in this browser. The complete official PDF remains available using the button below. ' +
@@ -1255,7 +1421,7 @@ function viewConstitution(){
       '<h3>' + esc(article.label) + '</h3>' +
       '<p class="article-name">' + esc(article.title) + '<br><span class="article-section-range">' + esc(article.sections) + '</span></p>' +
       '<div class="news-footer"><span class="news-ref">Const. Art. ' + article.roman + '</span><span>Official text</span></div>' +
-      '<div class="article-actions"><button type="button" class="article-read" data-constitution-read="' + article.roman + '">Read AI text</button>' +
+      '<div class="article-actions"><button type="button" class="article-read" data-constitution-read="' + article.roman + '">Read Text</button>' +
       '<a class="article-pdf" href="' + OFFICIAL_CONSTITUTION_PDF_URL + '#page=' + article.startPage + '&amp;zoom=page-fit" target="_blank" rel="noopener noreferrer">Open PDF</a></div></article>';
   }).join('');
   const empty=activeTab==='articles'
