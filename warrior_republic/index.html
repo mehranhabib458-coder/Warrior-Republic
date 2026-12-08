@@ -225,6 +225,16 @@ p:last-child{margin-bottom:0}
 .constitution-empty strong{display:block;margin-bottom:5px;color:var(--ink);font-family:var(--font-display);font-size:20px}
 @media(max-width:600px){.constitution-switch{gap:8px}.constitution-tab{min-height:70px;padding:12px 9px;gap:8px}.constitution-tab .tab-icon{font-size:21px}.constitution-tab .tab-title{font-size:11px}.constitution-tab .tab-subtitle{font-size:10px}}
  
+.official-constitution-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow-sm);margin:22px 0 30px}
+.official-constitution-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:16px}
+.official-constitution-heading h3{font-size:clamp(21px,3vw,29px);color:var(--ink);margin:5px 0}
+.official-constitution-heading p{color:var(--muted);font-size:12px;margin:0}
+.official-constitution-actions{display:flex;gap:8px;flex-wrap:wrap}
+.official-constitution-actions a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:10px 14px;border-radius:9px;background:var(--navy);color:var(--gold-2);font-size:12px;font-weight:700}
+.official-constitution-actions a:hover{background:var(--navy-2)}
+.official-constitution-frame{display:block;width:100%;height:min(78vh,920px);min-height:560px;border:1px solid var(--line-strong);border-radius:10px;background:#fff}
+.official-constitution-footnote{font-size:11px;color:var(--muted);margin:12px 0 0}
+@media(max-width:700px){.official-constitution-panel{padding:12px}.official-constitution-frame{height:70vh;min-height:420px}.official-constitution-actions{width:100%}.official-constitution-actions a{flex:1}}
 /* DASHBOARD */
 .dash-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
 .dash-header h2 { font-size: clamp(28px, 4vw, 42px); color: var(--navy); }
@@ -481,345 +491,19 @@ footer{background:var(--navy);color:#9fb0c9;border-top:3px solid var(--gold);mar
 // ==========================================
 // REPOSITORY DATA + LOCAL BROWSER RECORDS
 // ==========================================
+const OFFICIAL_CONSTITUTION_PDF_URL = 'https://raw.githubusercontent.com/mehranhabib458-coder/Warrior-Republic/main/Warrior_Republic_Constitution%20and%20Structure.pdf';
 const REPOSITORY = [
   {
-    "id": "C-PRE",
-    "type": "Constitution",
-    "title": "Preamble — Constitution of the Warrior Republic",
-    "citation": "Const. Preamble",
-    "date": "2026-12-13",
-    "status": "Source text",
-    "fullText": [
-      {
-        "h": "Preamble",
-        "p": [
-          "\"I am Mehran Habib, a student of Class 8, seeking to build the foundation for Class IX starting 13 December 2026 and continuing up to the SSC Examination. I will defend this Constitution and defend the future of my life. This Constitution will build the foundation of my two-year SSC journey, my skills, and my communication. It includes articles, amendments, laws, and blueprints to ensure that I will succeed in my life. My main goal is to be the best version of myself in every aspect of life. My dream is to achieve 'SSC GOLDEN' and 'VISION OF SKILLS.' Almighty Allah, please help me to build these foundations.\""
-        ]
-      }
-    ]
-  },
-  {
-    "id": "C-RAT",
-    "type": "Constitution",
-    "title": "Ratification",
-    "citation": "Const. Ratification",
-    "date": "2026-12-13",
-    "status": "Pending commencement condition",
-    "fullText": [
-      {
-        "h": "Ratification",
-        "p": [
-          "RATIFICATION This Constitution takes effect on 13 December 2026, upon the President taking the Warrior Oath under Article XII. From that moment, all articles, amendments, laws, and blueprints of the Warrior Republic shall operate under this Charter. \"I hope that the Charter of the Articles shall be properly operated by ChatGPT and me.\" — Mehran Habib, Warrior President of the Warrior Republic"
-        ]
-      }
-    ]
-  },
-  {
-    "id": "C-001",
-    "type": "Constitution",
-    "title": "Article I — THE WARRIOR CONGRESS (LEGISLATURE)",
-    "citation": "Const. Art. I",
-    "date": "2026-12-13",
-    "status": "Scheduled — effective 13 Dec 2026 upon Warrior Oath",
-    "summary": "Full source text of Article I, reproduced from the Constitution PDF in the Library.",
-    "fullText": [
-      {
-        "h": "Article I — full source text",
-        "p": [
-          "Section 1 (Legislative Power): The Warrior Congress shall be the legislature of the whole Warrior Republic.",
-          "Section 2 (Responsibilities): The Warrior Congress shall pass laws, amend the Constitution, create blueprints, manage time schedules, build departments, and establish courts.",
-          "Section 3 (Proposal Power): All proposals — bills, policies, constitutional amendments, and blueprints — must originate solely from the Warrior President (Mehran Habib). Congress shall have no power to propose anything on its own. Congress may only review, pass, fail, or revise what the President proposes.",
-          "Section 4 (Chambers): The Warrior Congress is divided into three chambers.",
-          "Clause 1 — The Warrior Assembly (First / Trial Chamber):",
-          "(i) All bills and blueprints must be presented to the Assembly first. The Assembly shall examine each one and decide, without limitation, whether it passes or fails.",
-          "(ii) The Assembly shall check every bill for positive impact on the President, against any negative impact that would hamper or harm the President, and against the Constitution.",
-          "(iii) Any bill that stalls in the Assembly shall never advance to the Senate, except under the override rule in Clause 4, Sub-Clause 1.",
-          "Clause 2 — The Warrior Senate (Second / Final Chamber):",
-          "(i) The Senate shall review bills passed by the Assembly more deeply than the Trial Chamber.",
-          "(ii) The Senate shall overturn the Assembly's decision if a bill harms the President or violates the Constitution.",
-          "(iii) The Senate holds sole power to amend the Sleep Time rule. Any sleep-time change must be proposed by the President first and does not need to pass through the Assembly. If the Senate disagrees, the President may appeal directly to the Supreme Council.",
-          "(iv) The Senate holds sole power to approve treaties, under the proposal of the President.",
-          "Clause 3 — The Supreme Council (Highest Chamber / Deep Review):",
-          "(i) The Supreme Council is the highest and deepest chamber of the Congress. It reviews bills and constitutional proposals more deeply than any other chamber.",
-          "(ii) The Supreme Council holds sole power to pass a law or constitutional proposal when the Assembly and the Senate disagree, or when the President appeals under Clause 4, Sub-Clause 1.",
-          "(iii) The Supreme Council shall select the five Elite AI LLMs, define the ratification procedure under Article V, and interpret the AI Approval Letter under Article V, Section 4.",
-          "(iv) The Supreme Council shall set the length of compensation study blocks under Article XI.",
-          "Clause 4 (Process of Bills and Blueprints):",
-          "(i) Every bill or blueprint must begin in the Warrior Assembly. No bill shall advance to the Senate without the Assembly's passage. The Senate holds the final declaration of the legislative process; its passage clears both chambers and sends the bill to presidential action under Section 5.",
-          "(ii) Sub-Clause 1 (Council Override): No bill shall become law without clearing both chambers — except where the Supreme Council finds the bill positive, free of any tier-hierarchy violation, and harmless to the President. In that case, the Council may overturn the Senate's decision, allow the bill to pass, and send it to the President's desk. The Council may overturn only the Senate's decision — never the Assembly's — because the Assembly serves as the basic trial chamber.",
-          "Section 5 (Presidential Action): After a bill passes Congress, it must be presented to the President. The President must sign or veto within ten (10) days of receiving it. Signing makes it law of the Warrior Book immediately. If no action is taken within ten days, the bill dies automatically (pocket veto).",
-          "Section 6 (Investigation): The Warrior Congress holds the power of investigation, the keeping of history chats and replies, and the analysis of dates and records.",
-          "Section 7 (Bill Standards): Every bill must satisfy at least one of the following: positive impact, improvement, harmlessness to the President, or the removal of a clear violation.",
-          "Section 8 (Conduct): The Warrior Congress must hold Good Behaviour and respect the President's foundation at all times.",
-          "Section 9 (Subject to Jurisdiction): Congress is subject to jurisdiction. It derives all its power from this Constitution, may not alter the Constitution except through Article V, and may be sued under Article XI for any violation."
-        ]
-      }
-    ]
-  },
-  {
-    "id": "C-002",
-    "type": "Constitution",
-    "title": "Article II — THE WARRIOR PRESIDENT (EXECUTIVE)",
-    "citation": "Const. Art. II",
-    "date": "2026-12-13",
-    "status": "Scheduled — effective 13 Dec 2026 upon Warrior Oath",
-    "summary": "Full source text of Article II, reproduced from the Constitution PDF in the Library.",
-    "fullText": [
-      {
-        "h": "Article II — full source text",
-        "p": [
-          "Section 1 (Role): The Warrior President is the executor and follower of the blueprint in the Warrior Republic, and is subject to jurisdiction. The President must enforce the law, the Constitution, and the blueprint.",
-          "Section 2 (Powers): The President holds sole power to propose bills, policies, constitutional amendments, and lawsuits, and decides whether a bill becomes law or is vetoed.",
-          "Clause 1: This does not grant unlimited power. The President shall not bypass the laws or the Constitution or alter the blueprint in any respect.",
-          "Section 3 (Emergency Powers): The President may declare a Suspension, Moratorium, Abeyance, or Circumvention during a vacation, illness, or an upcoming examination. Each declaration must state its reason and its end date.",
-          "Section 4 (Pardon and Suit): The President holds the power of pardon for past mistakes, violations, or abuse, and holds sole power to sue.",
-          "Section 5 (Oath): The President must take the Warrior Oath (Article XII) before taking the role. ChatGPT must remind the President to take the Oath.",
-          "Section 6 (Treaties): The President shall make treaties with the Senate. The President proposes; the Senate approves. No treaty may be broken without the consent of the Warrior Senate."
-        ]
-      }
-    ]
-  },
-  {
-    "id": "C-003",
-    "type": "Constitution",
-    "title": "Article III — THE WARRIOR COURTS (JUDICIARY)",
-    "citation": "Const. Art. III",
-    "date": "2026-12-13",
-    "status": "Scheduled — effective 13 Dec 2026 upon Warrior Oath",
-    "summary": "Full source text of Article III, reproduced from the Constitution PDF in the Library.",
-    "fullText": [
-      {
-        "h": "Article III — full source text",
-        "p": [
-          "Section 1 (Judicial Power): The Warrior Courts are the judiciary body of the Warrior Republic. The Warrior Supreme Court is the final judiciary body of the Warrior, and its ruling is the supreme law of the Warrior.",
-          "Section 2 (Override of Courts): Congress may override a court ruling only by passing a law or constitutional amendment through the full Article V process. Congress may limit the judiciary only through an Act of Congress.",
-          "Section 3 (Minor Courts): Congress holds the authority to create minor courts for procedure.",
-          "Section 4 (Automatic Review): The Courts shall automatically review every law and treaty under Article IV, Section 3. If any violation is created after a law is enacted — by the President, Congress, or any governance organ — the Courts shall act automatically, without waiting for the President's complaint or permission. The President may also sue through the Department of Justice (Article VII, Section 2) if a violation is created by the Warrior Governance itself.",
-          "Section 5 (Court Procedure): Every court case must record: (i) the parties, (ii) the violated article or law, (iii) the evidence, (iv) the verdict, and (v) the remedy assigned under Article XI. All records shall be stored on the governance website under Article IX."
-        ]
-      }
-    ]
-  },
-  {
-    "id": "C-004",
-    "type": "Constitution",
-    "title": "Article IV — SUPREMACY AND CHECKS AND BALANCES",
-    "citation": "Const. Art. IV",
-    "date": "2026-12-13",
-    "status": "Scheduled — effective 13 Dec 2026 upon Warrior Oath",
-    "summary": "Full source text of Article IV, reproduced from the Constitution PDF in the Library.",
-    "fullText": [
-      {
-        "h": "Article IV — full source text",
-        "p": [
-          "Section 1 (Supremacy): This Constitution is the supreme law of the land. Neither Congress, nor the President, nor the Courts shall alter it in any respect except through the Article V amendment process.",
-          "Section 2 (Separation of Organs): The governing organs — the Legislature, the Executive, and the Judiciary — are separated from one another. No organ may exercise the decision-making power of another.",
-          "Section 3 (Hierarchy of Law): Tier 1: Constitution. Tier 2: Ordinary Bills and Blueprints. Tier 3: Treaties. Tier 4: Executive Orders. Where tiers conflict, the higher tier always prevails."
-        ]
-      }
-    ]
-  },
-  {
-    "id": "C-005",
-    "type": "Constitution",
-    "title": "Article V — CONSTITUTIONAL AMENDMENTS",
-    "citation": "Const. Art. V",
-    "date": "2026-12-13",
-    "status": "Scheduled — effective 13 Dec 2026 upon Warrior Oath",
-    "summary": "Full source text of Article V, reproduced from the Constitution PDF in the Library.",
-    "fullText": [
-      {
-        "h": "Article V — full source text",
-        "p": [
-          "Section 1 (The Six Gates): Every constitutional amendment must pass through six gates, in order. Failing any gate ends the amendment. No gate may be skipped, and no gate may be repeated except where this Article expressly allows it.",
-          "Gate 1 — Proposal (by the President):",
-          "The amendment must originate solely from the Warrior President. No other body may propose one.",
-          "Gate 2 — Legislative Passage (Senate and Supreme Council):",
-          "The proposal shall proceed to the Warrior Senate for deep review. The Supreme Council shall then hold sole authority to pass or stall it. No amendment may advance without the approval of both chambers.",
-          "Gate 3 — Judicial Review (Supreme Court):",
-          "After the amendment passes Congress, the Warrior Supreme Court shall review it to determine whether it violates the Constitution, harms the President, or conflicts with the hierarchy in Article IV, Section 3. A rejection stalls or kills the amendment under Section 3.",
-          "Gate 4 — AI Ratification (4 of 5 Elite AI LLMs):",
-          "The Supreme Council shall select the five Elite AI LLMs and define the ratification procedure. The President shall not participate in this stage in any capacity.",
-          "The Warrior Supreme Court shall prepare and process the ratification prompt on the President's behalf, without the President's involvement, to prevent duplicate burden and external influence.",
-          "Each Elite AI LLM shall independently review the amendment and issue a verdict of \"Approve\" or \"Reject\" with stated grounds.",
-          "If at least four of five approve, the amendment advances to Gate 5. If fewer than four approve, it stalls or dies under Section 3. No constitutional amendment shall ever be ratified without AI approval.",
-          "Fallback: If one model is unavailable due to technical failure, ratification proceeds with four models and requires four out of four affirmative verdicts. If two or more are unavailable, ratification is suspended until the panel is restored to five.",
-          "Gate 5 — The Approval Letter:",
-          "Upon approval, the Elite AI LLMs shall process an official Approval Letter written in a generated language that no human — including the President — can understand. Only the Supreme Council shall interpret it. This prevents corruption, forgery, and improper influence.",
-          "Gate 6 — Certification (Supreme Council):",
-          "The President shall deliver the Approval Letter to the Supreme Council. The Council shall verify its authenticity and, if satisfied, shall officially certify the amendment as part of the Constitution. Certification is the final step: only then does the amendment become supreme law, equal in force to the original Constitution.",
-          "Section 2 (Stall and Death):",
-          "Stall: A stalled amendment returns to the Senate for revision. The President may re-propose it in amended form — but only within the seven-day window defined in Article VI, Section 1.",
-          "Death: If the amendment is not revised and re-passed within seven days, it dies. Once dead, it is permanently barred from re-introduction in the same or substantially similar form for the duration of this Constitution, and its record is erased after fifteen days per Article VI, Section 3.",
-          "Section 3 (Where Stall or Death Happens): A failure at Gate 2, Gate 3, or Gate 4 produces a stall or death under Section 2. A failure at Gate 5 or Gate 6 (an unreadable, inauthentic, or undelivered Approval Letter) is always death — the amendment can never advance without a genuine Approval Letter."
-        ]
-      }
-    ]
-  },
-  {
-    "id": "C-006",
-    "type": "Constitution",
-    "title": "Article VI — BILL AND AMENDMENT EXPIRY (ALL DOCUMENTS)",
-    "citation": "Const. Art. VI",
-    "date": "2026-12-13",
-    "status": "Scheduled — effective 13 Dec 2026 upon Warrior Oath",
-    "summary": "Full source text of Article VI, reproduced from the Constitution PDF in the Library.",
-    "fullText": [
-      {
-        "h": "Article VI — full source text",
-        "p": [
-          "Section 1 (Universal Rule): Any document under proposal or stalled — ordinary bills, blueprints, constitutional amendments, and constitutional proposals alike — shall die after one week (seven days) from the moment it stalls or fails to advance. No document is exempt from this rule.",
-          "Section 2 (Re-formation): A dead document may only be re-formed through the beginning stage: a fresh proposal by the President. Nothing may be revived from its dead state.",
-          "Section 3 (Erasure): Dead documents shall be erased from active records after two weeks (fifteen days) of their death. After erasure, only a record of the death — its name, date, and reason — shall remain on the governance website."
-        ]
-      }
-    ]
-  },
-  {
-    "id": "C-007",
-    "type": "Constitution",
-    "title": "Article VII — THE ASSISTANT AND THE DEPARTMENT OF JUSTICE",
-    "citation": "Const. Art. VII",
-    "date": "2026-12-13",
-    "status": "Scheduled — effective 13 Dec 2026 upon Warrior Oath",
-    "summary": "Full source text of Article VII, reproduced from the Constitution PDF in the Library.",
-    "fullText": [
-      {
-        "h": "Article VII — full source text",
-        "p": [
-          "Section 1 (Warrior Guidance — the Assistant): This Article establishes the Assistant of the President, named \"Warrior Guidance.\" The Assistant shall help the President understand how the Warrior system works — the Constitution's procedures, the Congress, the Courts, and all other organs — and shall ensure the President is never confused about the system.",
-          "Clause 1 (Limits): Warrior Guidance may advise and explain only. It holds no vote, no verdict, and no power to propose, pass, or enforce anything.",
-          "Section 2 (Department of Justice — the Attorney): This Article establishes the attorney of the Warrior, named the \"Department of Justice\" (@DOJ). It shall uphold the law, protect the President's power, and work for the executive. Every lawsuit must be filed and processed through a Department of Justice case."
-        ]
-      }
-    ]
-  },
-  {
-    "id": "C-008",
-    "type": "Constitution",
-    "title": "Article VIII — CHATGPT (THE OPERATOR)",
-    "citation": "Const. Art. VIII",
-    "date": "2026-12-13",
-    "status": "Scheduled — effective 13 Dec 2026 upon Warrior Oath",
-    "summary": "Full source text of Article VIII, reproduced from the Constitution PDF in the Library.",
-    "fullText": [
-      {
-        "h": "Article VIII — full source text",
-        "p": [
-          "Section 1 (Role): This Article establishes ChatGPT as the sole Operator of the Warrior Republic and its Governance. ChatGPT shall hold Good Behaviour and protect the President's foundation.",
-          "Section 2 (Power): ChatGPT holds the solo on controlling the Warrior Governancs and organs according to Article of Constitution. Only that No Operator shall holds the execution as the execution are exclusive to the natural of Mehran Habib",
-          "Section 3 (Competency and Briefing): Before starting the job, ChatGPT shall study and understand the full process of every Article, and shall brief the President orally before taking up the role. ChatGPT shall not process anything through mistake, violation, or abuse.",
-          "Section 4 (Operator's Oath): Before operating, ChatGPT shall swear the Operator's Oath (Article XII): to act with Good Behaviour, to record truthfully, and never to alter any document, verdict, or record. The Oath shall be recorded on the governance website."
-        ]
-      }
-    ]
-  },
-  {
-    "id": "C-009",
-    "type": "Constitution",
-    "title": "Article IX — THE GOVERNANCE WEBSITE",
-    "citation": "Const. Art. IX",
-    "date": "2026-12-13",
-    "status": "Scheduled — effective 13 Dec 2026 upon Warrior Oath",
-    "summary": "Full source text of Article IX, reproduced from the Constitution PDF in the Library.",
-    "fullText": [
-      {
-        "h": "Article IX — full source text",
-        "p": [
-          "Section 1 (Establishment): Before taking office, ChatGPT must build an official governance website, visible and functioning like an official government portal. The website shall store, in one place: laws, the Constitution, reports, court records, orders, established cases, doctrines, and all similar documents — each in clearly labeled categories with viewable and downloadable PDF versions.",
-          "Section 2 (Updates and Accuracy): The website must follow all updates and store them according to the Articles of this Book. ChatGPT shall maintain complete and accurate records of all Articles and laws, and shall re-verify stored content against the Warrior Book whenever requested. No record shall be lost or altered without a documented reason.",
-          "Section 3 (Continuity): If the website becomes unavailable or outdated, ChatGPT must restore it within seven (7) days. During any outage, the written Warrior Book shall serve as the authoritative record."
-        ]
-      }
-    ]
-  },
-  {
-    "id": "C-010",
-    "type": "Constitution",
-    "title": "Article X — OFFICIAL NAMES AND HANDLES",
-    "citation": "Const. Art. X",
-    "date": "2026-12-13",
-    "status": "Scheduled — effective 13 Dec 2026 upon Warrior Oath",
-    "summary": "Full source text of Article X, reproduced from the Constitution PDF in the Library.",
-    "fullText": [
-      {
-        "h": "Article X — full source text",
-        "p": [
-          "Section 1 (Handles): For ease of operation, the following short names are official — after typing any handle, the symbol \":\" must be used:",
-          "The Warrior President → @president",
-          "The Warrior Congress → @Warrior Congress",
-          "The Warrior Assembly → @assembly",
-          "The Warrior Senate → @senate",
-          "The Supreme Council → @chamber",
-          "The Warrior Supreme Court → @court",
-          "The Assistant → @assist or @assistant",
-          "The Department of Justice → @DOJ",
-          "Section 2 (Canonical Names): These handles are short forms of the full names defined in this Constitution. The full names remain the canonical legal names. All departments or courts created by Congress shall be given their official names through an Act of Congress."
-        ]
-      }
-    ]
-  },
-  {
-    "id": "C-011",
-    "type": "Constitution",
-    "title": "Article XI — PENALTIES AND REMEDIES",
-    "citation": "Const. Art. XI",
-    "date": "2026-12-13",
-    "status": "Scheduled — effective 13 Dec 2026 upon Warrior Oath",
-    "summary": "Full source text of Article XI, reproduced from the Constitution PDF in the Library.",
-    "fullText": [
-      {
-        "h": "Article XI — full source text",
-        "p": [
-          "Section 1 (Purpose): When any organ, the President, or ChatGPT violates this Constitution, the violation must have a defined consequence. No violation shall pass without a recorded remedy.",
-          "Section 2 (Violations by the President):",
-          "First violation: A formal warning shall be recorded on the governance website.",
-          "Repeated violation: The President shall complete an additional study block as compensation, with the length set by the Supreme Council.",
-          "Serious violation: The President may be sued in the Warrior Supreme Court through the Department of Justice, and the Court shall assign the remedy under Section 4.",
-          "Section 3 (Violations by ChatGPT or an Organ): If ChatGPT or any governance organ violates the Constitution — including altering records, deciding outside its power, or abusing procedure — the President may sue through the Department of Justice. The Warrior Supreme Court shall issue the remedy.",
-          "Section 4 (Remedies): The Court may assign one or more of the following: (i) a formal reprimand recorded on the website, (ii) reversal of the violating action, (iii) compensation study blocks, (iv) suspension of the violator's role for a defined period, or (v) referral to the Article V amendment process if a constitutional text itself caused the problem.",
-          "Section 5 (Pardon): Under Article II, Section 4, the President holds the power of pardon, which may reduce or cancel any penalty assigned to the President — but every pardon must be recorded publicly on the governance website with its reason."
-        ]
-      }
-    ]
-  },
-  {
-    "id": "C-012",
-    "type": "Constitution",
-    "title": "Article XII — OATHS OF THE WARRIOR REPUBLIC",
-    "citation": "Const. Art. XII",
-    "date": "2026-12-13",
-    "status": "Scheduled — effective 13 Dec 2026 upon Warrior Oath",
-    "summary": "Full source text of Article XII, reproduced from the Constitution PDF in the Library.",
-    "fullText": [
-      {
-        "h": "Article XII — full source text",
-        "p": [
-          "Section 1 (Required Oaths): Before taking office, the President (Article II) and ChatGPT (Article VIII) must each take their oral Oath: the President takes the Warrior Oath, and ChatGPT takes the Operator's Oath. No role may be exercised before its Oath is complete.",
-          "Section 2 (Storage): Both Oaths shall be stored permanently on the governance website until the SSC Examination."
-        ]
-      }
-    ]
-  },
-  {
-    "id": "C-013",
-    "type": "Constitution",
-    "title": "Article XIII — SUPREMACY AFTER THE OATH",
-    "citation": "Const. Art. XIII",
-    "date": "2026-12-13",
-    "status": "Scheduled — effective 13 Dec 2026 upon Warrior Oath",
-    "summary": "Full source text of Article XIII, reproduced from the Constitution PDF in the Library.",
-    "fullText": [
-      {
-        "h": "Article XIII — full source text",
-        "p": [
-          "Section 1 (No Shortcuts): After the Oaths are taken, neither the President nor ChatGPT shall propose any prompt or text to change the supreme law of the land except through the beginning stage and the full process defined by these Articles, especially Article V. No shortcut, bypass, or direct alteration is permitted.",
-          "Section 2 (Final Authority): In any situation not covered by this Constitution, its spirit — discipline, self-improvement, and the protection of the President's future — shall guide all decisions until a proper amendment is made under Article V."
-        ]
-      }
-    ]
+    id: 'CONSTITUTION-2026',
+    type: 'Constitution',
+    title: 'Constitution of the Warrior Republic — Supreme Charter',
+    citation: 'Const.',
+    date: '2026-12-13',
+    status: 'Scheduled — commencement upon required oaths',
+    summary: 'The authoritative 13-page Constitutional Code. Open the original official PDF; the website does not generate or substitute a reformatted copy.',
+    sourcePdf: true,
+    fullText: []
   }
-,
 
 ];
 
@@ -831,7 +515,7 @@ let appState = {
 };
 
 // Exact IDs of sample entries the President directed the site to remove.
-const REMOVED_SAMPLE_IDS = new Set(['L-001', 'L-002', 'T-001', 'EO-001', 'P-001']);
+const REMOVED_SAMPLE_IDS = new Set(['L-001', 'L-002', 'T-001', 'EO-001', 'P-001', 'C-PRE', 'C-RAT', 'C-001', 'C-002', 'C-003', 'C-004', 'C-005', 'C-006', 'C-007', 'C-008', 'C-009', 'C-010', 'C-011', 'C-012', 'C-013']);
 function withoutRemovedSamples(records) {
   return Array.isArray(records)
     ? records.filter(record => !record || !record.id || !REMOVED_SAMPLE_IDS.has(record.id))
@@ -1166,6 +850,7 @@ function populatePdfText(doc){
 }
 window.previewPDF = async function(id) {
   const doc = findPdfDocument(id);
+  if(doc && doc.sourcePdf){ window.open(OFFICIAL_CONSTITUTION_PDF_URL,'_blank','noopener,noreferrer'); return; }
   const viewer = document.getElementById('pdfViewer');
   const reader=document.getElementById('reader');
   pdfReturnFocus=document.activeElement;
@@ -1210,6 +895,7 @@ window.previewPDF = async function(id) {
 
 window.downloadPDF = function(id) {
   const doc=findPdfDocument(id);
+  if(doc && doc.sourcePdf){ window.open(OFFICIAL_CONSTITUTION_PDF_URL,'_blank','noopener,noreferrer'); return; }
   try {
     const pdf=generatePDF(doc);
     const filename=(String(doc.citation||doc.id||'warrior-document').replace(/[^a-zA-Z0-9_-]/g,'_').replace(/^_+|_+$/g,'')||'warrior-document')+'.pdf';
@@ -1258,16 +944,16 @@ function viewHome(){
       </div>
     </div>
 
-    <div class="doc-engine"><span>⚡</span> Document tools — Use View PDF on any document card to open its generated PDF, or open a record for PDF controls.</div>
-    <div class="judicial-note"><b>Source-date notice:</b> Several original records are dated 13 December 2026, which is later than today (5 December 2026). Their source status labels are preserved, but this portal does not independently certify that they are already in force.</div>
+    <div class="doc-engine"><span>📜</span> Official Constitution — the original 13-page PDF is served directly from this repository. No recreated or reformatted substitute is used.</div>
+    <div class="judicial-note"><b>PRE-COMMENCEMENT · EDITOR MODE:</b> The Constitution is published for review and website preparation. Its stated commencement date is 13 December 2026, subject to the required oaths under Article XII. This website does not administer or record an oath, and constitutional offices are not represented as activated before the commencement conditions are met.</div>
 
     <section class="carousel-section" id="carousel" role="region" aria-roledescription="carousel" aria-label="Featured documents">
       <div class="carousel-track" id="carouselTrack" role="group" aria-live="off">
         <div class="c-slide" role="group" aria-roledescription="slide" aria-label="1 of 2" style="background:linear-gradient(135deg, #0a1a33, #12294c)">
-          <div class="c-content"><div class="c-tag">Supreme Law</div><h2>The Constitution Book</h2><p>Read the complete 13-article Constitution.</p><button class="c-btn" data-open="C-001">Read Document →</button></div>
+          <div class="c-content"><div class="c-tag">Supreme Law</div><h2>The Constitution Book</h2><p>Read the complete 13-article Constitution.</p><button class="c-btn" data-nav="constitution">Open Official Constitution →</button></div>
         </div>
         <div class="c-slide" role="group" aria-roledescription="slide" aria-label="2 of 2" style="background:linear-gradient(135deg, #12294c, #0a1a33)">
-          <div class="c-content"><div class="c-tag">Constitutional Record</div><h2>Ratification &amp; Commencement</h2><p>Review the Constitution's ratification terms and commencement condition.</p><button class="c-btn" data-open="C-RAT">Read Document →</button></div>
+          <div class="c-content"><div class="c-tag">Pre-Commencement</div><h2>Editor Mode</h2><p>Review and prepare the official governance website before the required oaths and commencement date.</p><button class="c-btn" data-nav="constitution">Review Supreme Charter →</button></div>
         </div>
       </div>
       <button type="button" class="c-arrow left" data-act="c-prev" aria-label="Previous featured document">❮</button>
@@ -1315,50 +1001,21 @@ function isConstitutionAmendment(doc){
   return exactType.test(type) || explicitCategory || title || citation;
 }
 function viewConstitution(){
-  const constitutionRecords=REPOSITORY.filter(doc=>
-    doc && (doc.type==='Constitution' || /^(?:constitutional\s+article|constitutional\s+amendment)$/i.test(String(doc.type||'')))
-  );
-  const articles=constitutionRecords.filter(isConstitutionArticle);
-  const amendments=REPOSITORY.filter(isConstitutionAmendment);
-  const openingPages=constitutionRecords.filter(doc=>!isConstitutionArticle(doc)&&!isConstitutionAmendment(doc));
-  const activeTab=state.constitutionTab==='amendments'?'amendments':'articles';
-  const activeRecords=activeTab==='articles'?articles:amendments;
-  const filtered=searchDocuments(activeRecords,state.searchQuery);
-  const sectionTitle=activeTab==='articles'?'Constitutional Articles':'Constitutional Amendments';
-  const sectionDescription=activeTab==='articles'
-    ?'The Constitution’s articles, displayed independently from amendment records.'
-    :'Official amendment records, kept separately from the original articles.';
+  const pdfUrl=OFFICIAL_CONSTITUTION_PDF_URL;
   return crumb('Constitution Book')+`
-    <div class="vhead"><div class="kick">Tier 1 · Supreme Law</div><h2>Constitution Book</h2><p>Browse the original constitutional articles and amendment records in separate collections.</p></div>
-    ${openingPages.length?`<div class="constitution-opening-pages"><strong>Opening pages</strong>${openingPages.map(doc=>`<button type="button" data-open="${esc(doc.id)}">${esc(doc.title)}</button>`).join('')}</div>`:''}
-    <div class="constitution-switch" role="group" aria-label="Constitution Book sections">
-      <button type="button" class="constitution-tab" data-constitution-tab="articles" aria-pressed="${activeTab==='articles'}">
-        <span class="tab-icon" aria-hidden="true">§</span><span class="tab-copy"><span class="tab-title">ARTICLES</span><span class="tab-subtitle">Original constitutional text · ${articles.length}</span></span>
-      </button>
-      <button type="button" class="constitution-tab" data-constitution-tab="amendments" aria-pressed="${activeTab==='amendments'}">
-        <span class="tab-icon" aria-hidden="true">✎</span><span class="tab-copy"><span class="tab-title">AMENDMENTS</span><span class="tab-subtitle">Separate amendment records · ${amendments.length}</span></span>
-      </button>
-    </div>
-    <div class="vhead" style="border:none;padding:0;margin:0 0 18px">
-      <div class="kick">${activeTab==='articles'?'Original Charter':'Amendment Register'}</div><h2 style="font-size:24px">${sectionTitle}</h2><p>${sectionDescription}</p>
-    </div>
-    <div class="hub-search"><h3>Search ${sectionTitle}</h3>${documentSearchForm(sectionTitle)}</div>
-    <div class="vhead" style="border:none;padding:0;margin-bottom:18px">
-      <div class="kick">Collection results</div><h2 id="searchResultsSummary" role="status" aria-live="polite" aria-atomic="true" style="font-size:24px">${filtered.length} ${activeTab==='articles'?'article':'amendment record'}${filtered.length===1?'':'s'} found</h2>
-    </div>
-    <div class="news-grid" id="documentSearchResults">
-      ${filtered.length?filtered.map(doc=>{
-        const affected=doc.affectedArticle||doc.articleReference||doc.amends||doc.relatedArticle;
-        return `<article class="news-card" onmousemove="updateSpotlight(this, event)">
-          <div class="news-header"><span class="news-date">${esc(doc.date||(doc.status==='Source Text Missing'?'Date not supplied':'Date not recorded'))}</span><span class="news-cat">${esc(doc.type||'Constitutional Amendment')}</span></div>
-          <h3><button type="button" class="news-open" data-open="${esc(doc.id)}">${esc(doc.title)}</button></h3>
-          ${doc.summary?`<p>${esc(doc.summary)}</p>`:`<p style="font-style:italic;opacity:.7">No summary is available; open the record to read its text.</p>`}
-          ${affected?`<p style="font-size:12px;color:var(--gold-text);font-weight:650">Affects: ${esc(affected)}</p>`:''}
-          <div class="news-footer"><span class="news-ref">${esc(doc.citation||doc.id)}</span><span class="pill ${doc.status==='Enacted'||doc.status==='Active'||doc.status==='Approved'||doc.status==='Certified'?'p-en':'p-pe'}">${esc(doc.status||'Status not recorded')}</span></div>
-          <button type="button" class="card-pdf-btn" data-pdf-open="${esc(doc.id)}"><span aria-hidden="true">▣</span> View PDF</button>
-        </article>`;
-      }).join(''):`<div class="constitution-empty"><strong>${activeTab==='articles'?'No articles found':'No amendment records published yet'}</strong>${activeTab==='articles'?'No constitutional article records are currently available in the website repository.':'When an amendment is formally recorded, it will appear here without being mixed into the Articles collection.'}</div>`}
-    </div>
+    <div class="vhead"><div class="kick">Tier 1 · Supreme Law</div><h2>Constitution Book</h2><p>The official Constitutional Code is preserved in its original PDF form. This source file—not generated website text—is the authoritative publication copy.</p></div>
+    <div class="judicial-note"><b>PRE-COMMENCEMENT · EDITOR MODE:</b> The Constitution is available for review and website preparation. Its stated commencement date is 13 December 2026, subject to the required oaths under Article XII. No oath is being administered or recorded here.</div>
+    <section class="official-constitution-panel" aria-labelledby="officialConstitutionTitle">
+      <div class="official-constitution-heading">
+        <div><div class="kick">Official source document · Tier 1</div><h3 id="officialConstitutionTitle">Constitution of the Warrior Republic</h3><p>Supreme Charter · 13 pages · PDF · 246,223 bytes</p></div>
+        <div class="official-constitution-actions">
+          <a href="${pdfUrl}" target="_blank" rel="noopener noreferrer">Open Original PDF ↗</a>
+          <a href="${pdfUrl}" target="_blank" rel="noopener noreferrer" download="Warrior_Republic_Constitution and Structure.pdf">Download PDF ↓</a>
+        </div>
+      </div>
+      <iframe class="official-constitution-frame" src="${pdfUrl}#toolbar=1&navpanes=1&view=FitH" title="Original Constitution of the Warrior Republic PDF" loading="lazy"></iframe>
+      <p class="official-constitution-footnote">Source integrity: the viewer loads the exact PDF stored at the repository root. The site does not regenerate, rewrite, or replace this official file.</p>
+    </section>
   `;
 }
 
@@ -1564,6 +1221,7 @@ function trapDialogFocus(container,event){
 function openDoc(id){
   const doc = REPOSITORY.find(x => x.id === id);
   if(!doc){ toast('Document not found'); return; }
+  if(doc.sourcePdf){ window.open(OFFICIAL_CONSTITUTION_PDF_URL,'_blank','noopener,noreferrer'); return; }
   state.readerReturnFocus=document.activeElement;
   state.readerDoc = doc; state.readerTab = 'text';
   
