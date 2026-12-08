@@ -1256,6 +1256,33 @@ function viewConstitution(){
 }
 
 
+function viewCategory(type, label){
+  const filtered = searchDocuments(REPOSITORY.filter(doc => doc.type === type), state.searchQuery);
+  return crumb(label) + `
+    ${type==='Executive Orders'?`<div class="judicial-note"><b>Issuance disabled:</b> Article IV lists Executive Orders as Tier 4, but the supplied Constitution does not specify an issuer or an issuance process. This section is an archive only; no Executive Order filing control is available.</div>`:''}
+    <div class="vhead"><div class="kick">Legal Category</div><h2>${label}</h2><p>All official documents filed under ${label}.</p></div>
+    <div class="hub-search">
+      <h3>Search ${label}</h3>
+      ${documentSearchForm(`${label} documents`)}
+    </div>
+    <div class="vhead" style="border:none;padding:0;margin-bottom:18px">
+      <div class="kick">Tier results</div><h2 id="searchResultsSummary" role="status" aria-live="polite" aria-atomic="true" style="font-size:24px">${filtered.length} document${filtered.length !== 1 ? 's' : ''} found</h2>
+    </div>
+    <div class="news-grid" id="documentSearchResults">
+      ${filtered.length ? filtered.map(doc => `
+        <article class="news-card" onmousemove="updateSpotlight(this, event)">
+          <div class="news-header"><span class="news-date">${esc(doc.date || (doc.status === 'Source Text Missing' ? 'Date not supplied' : 'Date not recorded'))}</span><span class="news-cat">${esc(doc.type)}</span></div>
+          <h3><button type="button" class="news-open" data-open="${esc(doc.id)}">${esc(doc.title)}</button></h3>
+          ${doc.summary ? `<p>${esc(doc.summary)}</p>` : `<p style="font-style:italic; opacity:0.7">No summary is available; open the document to read its text.</p>`}
+          <div class="news-footer"><span class="news-ref">${esc(doc.citation)}</span><span class="pill ${doc.status==='Source Text Missing'?'p-pe':'p-en'}">${esc(doc.status)}</span></div>
+          <button type="button" class="card-pdf-btn" data-pdf-open="${esc(doc.id)}"><span aria-hidden="true">▣</span> View PDF</button>
+        </article>
+      `).join('') : `<div style="padding:40px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px;grid-column:1/-1">No documents found in ${esc(label)}.</div>`}
+    </div>
+  `;
+}
+
+
 function viewDashboard() {
   const o=appState.oaths||{president:null,operator:null};
   const emergencies=appState.emergencies||[];
