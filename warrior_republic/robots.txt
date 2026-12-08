@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mehranhabib458-coder.github.io/Warrior-Republic/sitemap.xml
