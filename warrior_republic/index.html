@@ -1631,6 +1631,7 @@ document.addEventListener('click', e => {
     if(nextTab==='articles'||nextTab==='amendments'){
       state.constitutionTab=nextTab;
       state.searchQuery='';
+      syncRepositorySearchUrl();
       render();
       const activeButton=document.querySelector('[data-constitution-tab="'+nextTab+'"]');
       if(activeButton) activeButton.focus();
