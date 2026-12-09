@@ -87,3 +87,8 @@ test("announcement input is validated before delivery", () => {
   assert.throws(() => normalizeAnnouncement({ ...base, department: "unknown" }), /Unknown department/);
   assert.throws(() => normalizeAnnouncement({ ...base, eventId: "NOT VALID" }), /lowercase identifier/);
 });
+
+test("a new major-law tracking topic must not begin at the enhanced stage", () => {
+  assert.throws(() => assertStatusAdvance("major_law", null, "enhanced"), /must be recorded as passed/);
+  assert.throws(() => assertStatusAdvance("court_case", null, "final_ruling"), /requires a prior ruling/);
+});
