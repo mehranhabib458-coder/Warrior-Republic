@@ -3,3 +3,7 @@ android/
 www/
 .DS_Store
 *.log
+
+# Firebase project-specific configuration (never commit real credentials)
+firebase/firebase-config.json
+firebase/google-services.json
