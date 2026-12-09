@@ -41,6 +41,42 @@ import { Capacitor } from "@capacitor/core";
     })[character]);
   }
 
+  const APP_SETTING_DEFAULTS = {
+    reduceMotion: false,
+    dataSaver: false,
+    compactLayout: false,
+    textSize: "normal"
+  };
+
+  function loadAppSettings() {
+    try {
+      const stored = JSON.parse(localStorage.getItem("wr-app-settings") || "{}");
+      return {
+        ...APP_SETTING_DEFAULTS,
+        ...stored,
+        textSize: ["small", "normal", "large"].includes(stored.textSize) ? stored.textSize : "normal"
+      };
+    } catch {
+      return { ...APP_SETTING_DEFAULTS };
+    }
+  }
+
+  function applyAppSettings(settings = loadAppSettings()) {
+    document.body.classList.toggle("wr-reduce-motion", Boolean(settings.reduceMotion));
+    document.body.classList.toggle("wr-data-saver", Boolean(settings.dataSaver));
+    document.body.classList.toggle("wr-compact-layout", Boolean(settings.compactLayout));
+    document.documentElement.dataset.wrAppTextSize = settings.textSize;
+  }
+
+  function saveAppSettings(settings) {
+    try {
+      localStorage.setItem("wr-app-settings", JSON.stringify(settings));
+    } catch (error) {
+      console.warn("Could not save application settings:", error);
+    }
+    applyAppSettings(settings);
+  }
+
   function loadPreferences() {
     const defaults = Object.fromEntries(DEPARTMENTS.map(department => [department.key, false]));
     try {
@@ -214,6 +250,50 @@ import { Capacitor } from "@capacitor/core";
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
+  function showAppSettings(push = true) {
+    closeSheet();
+    if (push) routeStack.push({ ...currentState });
+    currentState = { type: "app-page", key: "settings", tab: "more" };
+    setActiveTab("more");
+    const main = $("#main");
+    if (!main) return;
+    const settings = loadAppSettings();
+
+    main.innerHTML = `
+      <section class="wr-app-page" aria-labelledby="wr-app-settings-title">
+        <p class="wr-app-page-kicker">Application controls</p>
+        <h2 id="wr-app-settings-title">App Optimization</h2>
+        <p class="wr-app-page-intro">Adjust the mobile experience on this device. These settings do not change official records or the website's source content.</p>
+        <div class="wr-app-settings-group">
+          <label class="wr-app-setting-row">
+            <span><strong>Reduce motion</strong><small>Minimize transitions and animated effects.</small></span>
+            <input type="checkbox" data-wr-setting="reduceMotion" ${settings.reduceMotion ? "checked" : ""}>
+          </label>
+          <label class="wr-app-setting-row">
+            <span><strong>Data saver</strong><small>Reduce decorative visual effects and background motion.</small></span>
+            <input type="checkbox" data-wr-setting="dataSaver" ${settings.dataSaver ? "checked" : ""}>
+          </label>
+          <label class="wr-app-setting-row">
+            <span><strong>Compact layout</strong><small>Use tighter spacing to fit more content on screen.</small></span>
+            <input type="checkbox" data-wr-setting="compactLayout" ${settings.compactLayout ? "checked" : ""}>
+          </label>
+          <label class="wr-app-setting-row wr-app-setting-select">
+            <span><strong>Text size</strong><small>Choose a comfortable reading size.</small></span>
+            <select data-wr-setting="textSize" aria-label="Application text size">
+              <option value="small" ${settings.textSize === "small" ? "selected" : ""}>Small</option>
+              <option value="normal" ${settings.textSize === "normal" ? "selected" : ""}>Normal</option>
+              <option value="large" ${settings.textSize === "large" ? "selected" : ""}>Large</option>
+            </select>
+          </label>
+        </div>
+        <p class="wr-app-page-note">Your choices are stored on this device. They do not affect another user's app or modify the official website.</p>
+        <button type="button" class="wr-app-secondary-action" data-wr-action="back-to-more">← Back to More</button>
+      </section>
+    `;
+    main.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
   function showMorePage(push = true) {
     closeSheet();
     if (push) routeStack.push({ ...currentState });
@@ -249,6 +329,11 @@ import { Capacitor } from "@capacitor/core";
             <strong>Policies</strong>
             <span>Government policies and administrative records.</span>
           </button>
+          <button type="button" class="wr-app-page-card" data-wr-route="overview">
+            <span class="symbol" aria-hidden="true">⌂</span>
+            <strong>Website Homepage</strong>
+            <span>Open the original Warrior Republic website homepage.</span>
+          </button>
         </div>
         <div class="wr-app-page-section-title">Application controls</div>
         <div class="wr-app-page-grid">
@@ -267,6 +352,11 @@ import { Capacitor } from "@capacitor/core";
             <strong>Appearance</strong>
             <span>Switch between the existing light and dark themes.</span>
           </button>
+          <button type="button" class="wr-app-page-card" data-wr-action="app-settings">
+            <span class="symbol" aria-hidden="true">⚙</span>
+            <strong>App Optimization</strong>
+            <span>Manage motion, data saver, compact layout and text size.</span>
+          </button>
         </div>
         <p class="wr-app-page-note">The website remains the source of truth for official text and documents. The app changes the navigation experience, not the underlying legal records.</p>
       </section>
@@ -278,9 +368,7 @@ import { Capacitor } from "@capacitor/core";
   function goHome() {
     closeSheet();
     routeStack.length = 0;
-    currentState = { type: "route", key: "overview", tab: "home" };
-    setActiveTab("home");
-    if (typeof window.navigate === "function") window.navigate("overview");
+    showHub("governance", false);
   }
 
   function insertChrome() {
@@ -461,6 +549,7 @@ import { Capacitor } from "@capacitor/core";
       else if (previous.type === "app-page" && previous.key === "welcome") showWelcome();
       else if (previous.type === "app-page" && previous.key === "chats") showChats(false);
       else if (previous.type === "app-page" && previous.key === "more") showMorePage(false);
+      else if (previous.type === "app-page" && previous.key === "settings") showAppSettings(false);
       else {
         setActiveTab(previous.tab || "home");
         if (typeof window.navigate === "function") window.navigate(previous.key || "overview");
@@ -527,6 +616,8 @@ import { Capacitor } from "@capacitor/core";
           showHub("governance", false);
         }
         else if (name === "notifications") openNotifications();
+        else if (name === "app-settings") showAppSettings();
+        else if (name === "back-to-more") showMorePage(false);
         else if (name === "close-sheet") closeSheet();
         else if (name === "preferences") {
           returnSheetView = sheetView === "notifications" ? "notifications" : "more";
@@ -557,11 +648,21 @@ import { Capacitor } from "@capacitor/core";
     });
 
     document.addEventListener("change", event => {
-      const input = event.target.closest("[data-wr-pref]");
-      if (!input) return;
-      const preferences = loadPreferences();
-      preferences[input.dataset.wrPref] = input.checked;
-      savePreferences(preferences);
+      const preferenceInput = event.target.closest("[data-wr-pref]");
+      if (preferenceInput) {
+        const preferences = loadPreferences();
+        preferences[preferenceInput.dataset.wrPref] = preferenceInput.checked;
+        savePreferences(preferences);
+        return;
+      }
+
+      const settingInput = event.target.closest("[data-wr-setting]");
+      if (settingInput) {
+        const settings = loadAppSettings();
+        const key = settingInput.dataset.wrSetting;
+        settings[key] = settingInput.type === "checkbox" ? settingInput.checked : settingInput.value;
+        saveAppSettings(settings);
+      }
     });
 
     document.addEventListener("click", event => {
@@ -587,6 +688,7 @@ import { Capacitor } from "@capacitor/core";
 
   function boot() {
     insertChrome();
+    applyAppSettings();
     bindEvents();
     const observer = new MutationObserver(updateReadingMode);
     ["reader", "pdfViewer"].forEach(id => {
