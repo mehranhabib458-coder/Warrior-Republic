@@ -617,3 +617,56 @@ button.wr-app-page-card { width: 100%; }
 @media (max-width: 360px) {
   .wr-app-page-grid { grid-template-columns: 1fr; }
 }
+
+
+/* First-launch welcome */
+.wr-app-welcome {
+  min-height: min(690px, calc(100dvh - 166px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 12px 36px;
+  color: var(--wr-app-text);
+  text-align: center;
+}
+.wr-app-welcome-mark {
+  width: 108px;
+  height: 108px;
+  object-fit: contain;
+  margin-bottom: 26px;
+  filter: drop-shadow(0 8px 24px rgba(213,180,107,.17));
+}
+.wr-app-welcome h2 {
+  max-width: 590px;
+  margin: 0 0 13px;
+  color: #fff;
+  font: 700 clamp(30px, 8vw, 43px)/1.12 Georgia, serif;
+}
+.wr-app-welcome p:not(.wr-app-page-kicker) {
+  max-width: 520px;
+  margin: 0;
+  color: #b8c5d6;
+  font: 400 14px/1.7 system-ui, sans-serif;
+}
+.wr-app-welcome-enter {
+  min-width: 220px;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 28px;
+  padding: 12px 20px;
+  border: 1px solid rgba(240,217,158,.65);
+  border-radius: 12px;
+  color: #111a26;
+  background: linear-gradient(135deg, #f0d99e, #c9a95f);
+  box-shadow: 0 10px 28px rgba(0,0,0,.23);
+  font: 750 13px/1.2 system-ui, sans-serif;
+}
+.wr-app-welcome-foot {
+  margin-top: 24px;
+  color: #8292a8;
+  font: 400 10px/1.5 system-ui, sans-serif;
+}
