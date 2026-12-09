@@ -47,7 +47,7 @@ try {
 }
 const firebaseConfigScript = `<script id="wr-firebase-config">window.WR_FIREBASE_CONFIG=${JSON.stringify(firebaseConfig).replace(/</g, "\\u003c")};</script>`;
 if (!html.includes('id="wr-firebase-config"')) {
-  html = html.replace("</head>", `${firebaseConfigScript}\\n</head>`);
+  html = html.replace("</head>", `${firebaseConfigScript}\n</head>`);
 }
 
 await writeFile(path.join(webDir, "index.html"), html, "utf8");
