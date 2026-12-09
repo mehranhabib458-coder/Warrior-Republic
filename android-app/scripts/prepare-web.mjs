@@ -10,7 +10,7 @@ const sourceDir = path.join(repoRoot, "warrior_republic");
 const sourceHtml = path.join(sourceDir, "index.html");
 const sourcePdf = path.join(sourceDir, "Warrior_Republic_Constitution and Structure.pdf");
 const sourceShellJs = path.join(appRoot, "src", "app-shell.js");
-const sourceShellCss = path.join(appRoot, "src", "app-shell.css");
+const sourceShellCss = path.join(appRoot, "src", "app-shell.css");\nconst sourceEmblemBase64 = path.join(appRoot, "assets", "wr-emblem.webp.b64");
 
 await rm(webDir, { recursive: true, force: true });
 await mkdir(path.join(webDir, "assets"), { recursive: true });
@@ -37,7 +37,7 @@ if (!html.includes('src="./app-shell.js"')) {
 
 await writeFile(path.join(webDir, "index.html"), html, "utf8");
 await copyFile(sourceShellCss, path.join(webDir, "app-shell.css"));
-await copyFile(sourcePdf, path.join(webDir, "Warrior_Republic_Constitution and Structure.pdf"));
+await copyFile(sourcePdf, path.join(webDir, "Warrior_Republic_Constitution and Structure.pdf"));\nconst emblemBase64 = (await readFile(sourceEmblemBase64, "utf8")).trim();\nawait writeFile(path.join(webDir, "assets", "wr-emblem.webp"), Buffer.from(emblemBase64, "base64"));
 
 await build({
   entryPoints: [sourceShellJs],

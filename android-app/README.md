@@ -48,7 +48,7 @@ Real multi-user push notifications are **not active yet**. They require an authe
 
 The user-approved global-announcement and department-subscription rules are reflected in the app interface. A later integration stage must connect the preferences to user accounts and deliver verified events.
 
-The original emblem is shown as a compact WR fallback mark in this first foundation. The uploaded full-resolution emblem remains the intended master brand asset and should be applied to the native launcher/splash resources before release.
+The uploaded Warrior Republic emblem is embedded as a small square derivative for the app header. The original uploaded image remains the master brand asset and is not altered. Native launcher/splash icon resources are a separate release-branding step.
 
 The application ID `org.warriorrepublic.mobile` is a provisional package identifier and should be confirmed before public distribution.
 

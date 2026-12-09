@@ -170,7 +170,7 @@ import { Capacitor } from "@capacitor/core";
     topbar.id = "wr-app-topbar";
     topbar.innerHTML = `
       <div class="wr-app-brand">
-        <div class="wr-app-brand-mark" aria-hidden="true">WR</div>
+        <img class="wr-app-brand-mark" src="./assets/wr-emblem.webp" alt="Warrior Republic official emblem">
         <div class="wr-app-brand-copy">
           <strong>WARRIOR REPUBLIC</strong>
           <span>Official application</span>
