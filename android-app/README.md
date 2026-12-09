@@ -56,6 +56,8 @@ The GitHub Actions build reads the full Android `google-services.json` from the 
 
 If this secret is missing, the workflow uses example placeholders. The APK can build, but Firebase features remain inactive. Never add `google-services.json`, service-account keys or other credentials to Git.
 
+To add the secret on GitHub, open **Settings → Secrets and variables → Actions → New repository secret**, name it `WR_GOOGLE_SERVICES_JSON`, and paste the full `google-services.json` contents as its value. Do not paste the contents into issues, pull requests or chat.
+
 ## Messaging status
 
 The Chats screen is a user-interface foundation only. No messages are transmitted or received yet. Before enabling messaging, the project needs authenticated accounts, a secure messaging service, persistence, delivery/read states, access controls and reporting/moderation safeguards.
