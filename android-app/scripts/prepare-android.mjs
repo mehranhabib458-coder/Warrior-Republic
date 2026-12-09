@@ -13,15 +13,6 @@ try {
   throw new Error("Android resources were not found. Run 'npx cap add android' first.");
 }
 
-try {
-  await readdir(emblem);
-  throw new Error("Expected the emblem path to be a file.");
-} catch (error) {
-  if (error.code !== "ENOTDIR" && error.code !== "EISDIR") {
-    // Continue with a direct file copy to produce a clearer missing-file error.
-  }
-}
-
 const legacyFolders = ["mipmap-mdpi", "mipmap-hdpi", "mipmap-xhdpi", "mipmap-xxhdpi", "mipmap-xxxhdpi"];
 for (const folder of legacyFolders) {
   const targetFolder = path.join(resRoot, folder);
