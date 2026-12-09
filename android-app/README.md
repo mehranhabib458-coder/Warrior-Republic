@@ -77,3 +77,19 @@ The workflow at `.github/workflows/android-apk.yml` builds the debug APK and pub
 ### Android notification test
 
 Open **More → Notifications** and choose **Send a test notification**. The app requests Android notification permission if needed and schedules a local test alert on this device. The test is local only: it does not send an official announcement or prove that remote Firebase push delivery is configured. Live multi-user push still requires the real Firebase project configuration and deployed backend.
+
+
+## Official enacted-law broadcasts
+
+The app receives official FCM notifications through the global topic `wr-official-global`. Each Android installation must open **More → Notifications → Enable notifications** and grant Android notification permission so it subscribes to that topic.
+
+The manual workflow `.github/workflows/send-official-law-notification.yml` sends a law-enacted alert to that topic. It sends only when someone runs it; it does not monitor the website or automatically detect when a law passes. It does not deploy Firebase Cloud Functions or require the Blaze plan. FCM is a no-cost Firebase product; GitHub Actions usage still follows the repository owner's Actions quota.
+
+### One-time sender setup
+
+1. In Google Cloud project `warrior-republic`, create a dedicated service account for the FCM sender.
+2. Grant it the single permission `cloudmessaging.messages.create` using a custom IAM role. Also grant `roles/iam.serviceAccountTokenCreator` to that service account on itself so GitHub's Google authentication action can mint its short-lived access token.
+3. Create a JSON key for that service account. In the Warrior-Republic GitHub repository, open **Settings → Secrets and variables → Actions → New repository secret**. Name it `WR_FCM_SENDER_SERVICE_ACCOUNT_JSON` and paste the JSON key there. This is separate from `WR_GOOGLE_SERVICES_JSON`. Never add the key to the repository or paste it into chat.
+4. On GitHub, open **Actions → Send official law notification → Run workflow**. Enter the law title, optional summary and HTTPS link, and confirm the global broadcast scope.
+
+Each run sends immediately to every device subscribed to `wr-official-global`. FCM cannot retract a message after fanout starts. A successful workflow response means FCM accepted the request; it does not prove a specific phone displayed it.
