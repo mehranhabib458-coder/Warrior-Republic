@@ -186,7 +186,7 @@ export const FirebaseRuntime = {
     await signOut(auth);
   },
 
-  async call,
+  call,
 
   async listVerifiedMembers() {
     return call("listVerifiedMembers");
