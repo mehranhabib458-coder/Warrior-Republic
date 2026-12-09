@@ -66,3 +66,8 @@ The Chats screen is a user-interface foundation only. No messages are transmitte
 ## Build automation
 
 The workflow at `.github/workflows/android-apk.yml` builds the debug APK and publishes it as a downloadable GitHub Actions artifact.
+
+
+### Android notification test
+
+Open **More → Notifications** and choose **Send a test notification**. The app requests Android notification permission if needed and schedules a local test alert on this device. The test is local only: it does not send an official announcement or prove that remote Firebase push delivery is configured. Live multi-user push still requires the real Firebase project configuration and deployed backend.
