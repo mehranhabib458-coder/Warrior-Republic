@@ -155,6 +155,28 @@ import { Capacitor } from "@capacitor/core";
   }
 
 
+
+  function showWelcome() {
+    closeSheet();
+    routeStack.length = 0;
+    currentState = { type: "app-page", key: "welcome", tab: "home" };
+    setActiveTab("home");
+    const main = $("#main");
+    if (!main) return;
+    main.innerHTML = `
+      <section class="wr-app-welcome" aria-labelledby="wr-app-welcome-title">
+        <img src="./assets/wr-emblem.webp" alt="" class="wr-app-welcome-mark">
+        <p class="wr-app-page-kicker">Official application</p>
+        <h2 id="wr-app-welcome-title">Welcome to the Warrior Republic</h2>
+        <p>Explore the Republic's institutions, constitutional records and official publications through a mobile experience designed around the original website.</p>
+        <button type="button" class="wr-app-welcome-enter" data-wr-action="enter-app">Enter the Republic <span aria-hidden="true">→</span></button>
+        <span class="wr-app-welcome-foot">Official content remains governed by the published records.</span>
+      </section>
+    `;
+    main.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
   function showChats(push = true) {
     closeSheet();
     if (push) routeStack.push({ ...currentState });
@@ -436,6 +458,7 @@ import { Capacitor } from "@capacitor/core";
     if (previous) {
       currentState = previous;
       if (previous.type === "hub") showHub(previous.hub, false);
+      else if (previous.type === "app-page" && previous.key === "welcome") showWelcome();
       else if (previous.type === "app-page" && previous.key === "chats") showChats(false);
       else if (previous.type === "app-page" && previous.key === "more") showMorePage(false);
       else {
@@ -444,6 +467,7 @@ import { Capacitor } from "@capacitor/core";
       }
       return;
     }
+    if (currentState.type === "app-page" && currentState.key === "welcome") return;
     if (currentState.type === "hub" || currentState.type === "app-page" || currentState.key !== "overview") {
       goHome();
       return;
@@ -496,13 +520,25 @@ import { Capacitor } from "@capacitor/core";
       const action = event.target.closest("[data-wr-action]");
       if (action) {
         const name = action.dataset.wrAction;
-        if (name === "notifications") openNotifications();
+        if (name === "enter-app") {
+          try { localStorage.setItem("wr-app-welcome-seen", "true"); } catch (error) {
+            console.warn("Could not save first-launch state:", error);
+          }
+          showHub("governance", false);
+        }
+        else if (name === "notifications") openNotifications();
         else if (name === "close-sheet") closeSheet();
         else if (name === "preferences") {
           returnSheetView = sheetView === "notifications" ? "notifications" : "more";
           setSheet("preferences");
         }
-        else if (name === "back-to-notifications") setSheet(returnSheetView || "notifications");
+        else if (name === "back-to-notifications") {
+          const destination = returnSheetView || "notifications";
+          if (destination === "more") {
+            closeSheet();
+            showMorePage(false);
+          } else setSheet(destination);
+        }
         else if (name === "theme") {
           closeSheet();
           const themeButton = $("#themeBtn");
@@ -558,7 +594,10 @@ import { Capacitor } from "@capacitor/core";
       if (element) observer.observe(element, { attributes: true, attributeFilter: ["class"] });
     });
     updateReadingMode();
-    setActiveTab("home");
+    let hasEnteredApp = false;
+    try { hasEnteredApp = localStorage.getItem("wr-app-welcome-seen") === "true"; } catch (_) {}
+    if (hasEnteredApp) showHub("governance", false);
+    else showWelcome();
 
     if (Capacitor.isNativePlatform()) {
       App.addListener("backButton", handleBackButton).catch(error => {
