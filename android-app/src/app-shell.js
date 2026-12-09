@@ -1,5 +1,6 @@
 import { App } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
+import { FirebaseRuntime } from "./firebase-runtime.js";
 
 (() => {
   "use strict";
@@ -32,6 +33,14 @@ import { Capacitor } from "@capacitor/core";
   let sheetView = null;
   let returnSheetView = null;
   let notificationHistory = loadHistory();
+  let signedInUser = null;
+  let unsubscribeConversations = null;
+  let unsubscribeMessages = null;
+  let activeConversationId = null;
+  let conversationCache = [];
+  let memberDirectory = [];
+  let chatStatusMessage = "";
+  let notificationStatusMessage = "";
 
   const $ = (selector, root = document) => root.querySelector(selector);
 
@@ -213,6 +222,177 @@ import { Capacitor } from "@capacitor/core";
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
+  function formatChatDate(value) {
+    if (!value) return "";
+    const date = typeof value.toDate === "function" ? value.toDate() : new Date(value);
+    return Number.isNaN(date.getTime())
+      ? ""
+      : date.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  }
+
+  function renderConversationList() {
+    const target = $("#wr-chat-conversations");
+    if (!target) return;
+    if (!conversationCache.length) {
+      target.innerHTML = '<div class="wr-app-empty"><strong>No conversations yet</strong>Start a private conversation with a verified member below.</div>';
+      return;
+    }
+    target.innerHTML = conversationCache.map(item => {
+      const otherId = (item.memberIds || []).find(id => id !== (signedInUser && signedInUser.uid));
+      const person = memberDirectory.find(member => member.uid === otherId);
+      const name = person ? person.displayName : "Verified member";
+      return `
+        <button type="button" class="wr-app-chat-row" data-wr-open-chat="${escapeHtml(item.conversationId)}">
+          <span class="wr-app-chat-avatar" aria-hidden="true">✉</span>
+          <span class="wr-app-chat-copy">
+            <strong>${escapeHtml(name)}</strong>
+            <small>${escapeHtml(item.lastMessagePreview || "Conversation started")}</small>
+          </span>
+          <span class="wr-app-chat-time">${escapeHtml(formatChatDate(item.lastMessageAt || item.updatedAt))}</span>
+        </button>
+      `;
+    }).join("");
+  }
+
+  function renderMemberDirectory() {
+    const target = $("#wr-chat-directory");
+    if (!target) return;
+    if (!memberDirectory.length) {
+      target.innerHTML = '<div class="wr-app-empty"><strong>No other verified members are available</strong>Ask an administrator to provision authorized accounts before direct messaging.</div>';
+      return;
+    }
+    target.innerHTML = memberDirectory.map(member => `
+      <button type="button" class="wr-app-chat-row" data-wr-chat-user="${escapeHtml(member.uid)}">
+        <span class="wr-app-chat-avatar" aria-hidden="true">♙</span>
+        <span class="wr-app-chat-copy">
+          <strong>${escapeHtml(member.displayName)}</strong>
+          <small>${escapeHtml(member.institutionalRole || "Verified member")}</small>
+        </span>
+        <span class="wr-app-chat-start">Message</span>
+      </button>
+    `).join("");
+  }
+
+  function showChatInbox() {
+    activeConversationId = null;
+    if (unsubscribeMessages) {
+      unsubscribeMessages();
+      unsubscribeMessages = null;
+    }
+    if (unsubscribeConversations) {
+      unsubscribeConversations();
+      unsubscribeConversations = null;
+    }
+    const main = $("#main");
+    if (!main || !signedInUser) return;
+    conversationCache = [];
+    memberDirectory = [];
+    main.innerHTML = `
+      <section class="wr-app-page" aria-labelledby="wr-app-chat-title">
+        <div class="wr-app-chat-account">
+          <div><p class="wr-app-page-kicker">Secure member area</p><h2 id="wr-app-chat-title">Chats</h2></div>
+          <button type="button" class="wr-app-secondary-action" data-wr-action="chat-signout">Sign out</button>
+        </div>
+        <p class="wr-app-page-intro">Signed in as ${escapeHtml(signedInUser.email || "Verified member")}.</p>
+        <div id="wr-chat-status" class="wr-app-chat-status" role="status">${escapeHtml(chatStatusMessage)}</div>
+        <div class="wr-app-page-section-title">Your conversations</div>
+        <div id="wr-chat-conversations"><div class="wr-app-empty">Loading conversations…</div></div>
+        <div class="wr-app-page-section-title">Verified members</div>
+        <div id="wr-chat-directory"><div class="wr-app-empty">Loading authorized members…</div></div>
+        <p class="wr-app-page-note">Only administrator-provisioned accounts can participate. Messages are delivered through the authenticated Warrior Republic backend.</p>
+      </section>
+    `;
+    main.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+
+    try {
+      unsubscribeConversations = FirebaseRuntime.subscribeConversations(
+        signedInUser.uid,
+        items => {
+          conversationCache = items;
+          renderConversationList();
+        },
+        error => {
+          chatStatusMessage = error.message || "Could not load conversations.";
+          const status = $("#wr-chat-status");
+          if (status) status.textContent = chatStatusMessage;
+        }
+      );
+    } catch (error) {
+      chatStatusMessage = error.message;
+    }
+
+    FirebaseRuntime.listVerifiedMembers().then(result => {
+      memberDirectory = Array.isArray(result.members) ? result.members : [];
+      renderConversationList();
+      renderMemberDirectory();
+    }).catch(error => {
+      const target = $("#wr-chat-directory");
+      if (target) target.innerHTML = `<div class="wr-app-empty"><strong>Member directory unavailable</strong>${escapeHtml(error.message)}</div>`;
+    });
+  }
+
+  function showChatThread(conversationId, push = true) {
+    if (!signedInUser) return showChats(false);
+    if (push) routeStack.push({ ...currentState });
+    activeConversationId = conversationId;
+    const main = $("#main");
+    if (!main) return;
+    if (unsubscribeMessages) unsubscribeMessages();
+
+    const conversation = conversationCache.find(item => item.conversationId === conversationId);
+    const otherId = conversation && (conversation.memberIds || []).find(id => id !== signedInUser.uid);
+    const person = memberDirectory.find(member => member.uid === otherId);
+    const title = person ? person.displayName : "Private conversation";
+    main.innerHTML = `
+      <section class="wr-app-page wr-app-chat-thread" aria-labelledby="wr-chat-thread-title">
+        <button type="button" class="wr-app-secondary-action" data-wr-action="chat-back">← All chats</button>
+        <p class="wr-app-page-kicker">Private conversation</p>
+        <h2 id="wr-chat-thread-title">${escapeHtml(title)}</h2>
+        <div id="wr-chat-messages" class="wr-app-chat-messages" aria-live="polite">
+          <div class="wr-app-empty">Loading messages…</div>
+        </div>
+        <form class="wr-app-chat-compose" data-wr-chat-send>
+          <label class="wr-app-sr-only" for="wr-chat-message-input">Write a message</label>
+          <textarea id="wr-chat-message-input" name="message" maxlength="4000" rows="2" placeholder="Write a private message…" required></textarea>
+          <button type="submit">Send</button>
+        </form>
+        <div id="wr-chat-thread-status" class="wr-app-chat-status" role="status"></div>
+      </section>
+    `;
+    main.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+
+    FirebaseRuntime.markConversationRead(conversationId).catch(error => {
+      console.warn("Could not mark the conversation as read:", error);
+    });
+    unsubscribeMessages = FirebaseRuntime.subscribeMessages(
+      conversationId,
+      messages => {
+        const target = $("#wr-chat-messages");
+        if (!target) return;
+        if (!messages.length) {
+          target.innerHTML = '<div class="wr-app-empty"><strong>Start the conversation</strong>Send the first private message below.</div>';
+          return;
+        }
+        target.innerHTML = messages.map(item => {
+          const mine = item.senderUid === signedInUser.uid;
+          return `
+            <article class="wr-app-chat-bubble ${mine ? "mine" : "theirs"}">
+              <p>${escapeHtml(item.body)}</p>
+              <time>${escapeHtml(formatChatDate(item.createdAt))}</time>
+            </article>
+          `;
+        }).join("");
+        target.scrollTop = target.scrollHeight;
+      },
+      error => {
+        const status = $("#wr-chat-thread-status");
+        if (status) status.textContent = error.message || "Could not load messages.";
+      }
+    );
+  }
+
   function showChats(push = true) {
     closeSheet();
     if (push) routeStack.push({ ...currentState });
@@ -221,31 +401,37 @@ import { Capacitor } from "@capacitor/core";
     const main = $("#main");
     if (!main) return;
 
-    main.innerHTML = `
-      <section class="wr-app-page" aria-labelledby="wr-app-chat-title">
-        <p class="wr-app-page-kicker">Conversations</p>
-        <h2 id="wr-app-chat-title">Chats</h2>
-        <p class="wr-app-page-intro">A dedicated place for official conversations within the Warrior Republic application.</p>
-        <div class="wr-app-chat-empty">
-          <div class="wr-app-chat-empty-icon" aria-hidden="true">✉</div>
-          <h3>No conversations yet</h3>
-          <p>Your official conversations will appear here after secure messaging is connected.</p>
-        </div>
-        <div class="wr-app-page-grid">
-          <article class="wr-app-page-card">
-            <span class="symbol" aria-hidden="true">🏛</span>
-            <strong>Institutional messages</strong>
-            <span>Future verified conversations with authorized government offices.</span>
-          </article>
-          <article class="wr-app-page-card">
-            <span class="symbol" aria-hidden="true">✉</span>
-            <strong>Direct conversations</strong>
-            <span>Future private messages between authenticated members.</span>
-          </article>
-        </div>
-        <p class="wr-app-page-note">Messaging is not active yet. No messages are sent or received from this screen. Secure accounts, a messaging server and abuse-reporting controls must be connected before launch.</p>
-      </section>
-    `;
+    if (!FirebaseRuntime.configured) {
+      main.innerHTML = `
+        <section class="wr-app-page" aria-labelledby="wr-app-chat-title">
+          <p class="wr-app-page-kicker">Secure conversations</p>
+          <h2 id="wr-app-chat-title">Chats</h2>
+          <div class="wr-app-chat-empty">
+            <div class="wr-app-chat-empty-icon" aria-hidden="true">✉</div>
+            <h3>Messaging service configuration required</h3>
+            <p>The secure account, conversation and delivery services are implemented in the project. Add the real Firebase web and Android configuration and deploy the backend to activate sign-in and private messaging.</p>
+          </div>
+          <p class="wr-app-page-note">This build uses example Firebase settings only. It will not send or receive messages until the real project is configured.</p>
+        </section>
+      `;
+    } else if (!signedInUser) {
+      main.innerHTML = `
+        <section class="wr-app-page" aria-labelledby="wr-app-chat-title">
+          <p class="wr-app-page-kicker">Authorized members only</p>
+          <h2 id="wr-app-chat-title">Chats</h2>
+          <p class="wr-app-page-intro">Sign in using an administrator-issued Warrior Republic account.</p>
+          <form class="wr-app-login-form" data-wr-chat-login>
+            <label>Email address<input type="email" name="email" autocomplete="username" required></label>
+            <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+            <button type="submit">Sign in securely</button>
+          </form>
+          <div id="wr-chat-status" class="wr-app-chat-status" role="status">${escapeHtml(chatStatusMessage)}</div>
+          <p class="wr-app-page-note">There is no public registration form. An administrator must first create and verify each member account.</p>
+        </section>
+      `;
+    } else {
+      showChatInbox();
+    }
     main.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: "instant" });
   }
