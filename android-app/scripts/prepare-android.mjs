@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readdir, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -63,20 +63,20 @@ try {
 }
 
 const manifestPath = path.join(androidRoot, "app", "src", "main", "AndroidManifest.xml");
-let manifest = await (await import("node:fs/promises")).readFile(manifestPath, "utf8");
+let manifest = await readFile(manifestPath, "utf8");
 if (!manifest.includes('android.permission.POST_NOTIFICATIONS')) {
   manifest = manifest.replace(
     "<application",
-    '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\\n    <application'
+    `    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <application`
   );
 }
 if (!manifest.includes('com.google.firebase.messaging.default_notification_channel_id')) {
   manifest = manifest.replace(
     "</application>",
-    '        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="official_updates" />\\n        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/wr_notification_icon" />\\n    </application>'
+    `        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="official_updates" />\n        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/wr_notification_icon" />\n    </application>`
   );
 }
-await (await import("node:fs/promises")).writeFile(manifestPath, manifest, "utf8");
+await writeFile(manifestPath, manifest, "utf8");
 
 const drawableFolder = path.join(resRoot, "drawable");
 await mkdir(drawableFolder, { recursive: true });
@@ -95,4 +95,4 @@ await writeFile(path.join(drawableFolder, "wr_notification_icon.xml"), `<?xml ve
 </vector>
 `, "utf8");
 
-console.log("Installed Warrior Republic launcher icons from the existing app emblem.");console.log("Installed Warrior Republic launcher icons from the existing app emblem.");
+console.log("Installed Warrior Republic launcher icons from the existing app emblem.");
