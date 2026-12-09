@@ -856,6 +856,51 @@ import { FirebaseRuntime } from "./firebase-runtime.js";
   }
 
   function bindEvents() {
+    document.addEventListener("submit", async event => {
+      const loginForm = event.target.closest("[data-wr-chat-login]");
+      if (loginForm) {
+        event.preventDefault();
+        const email = String(new FormData(loginForm).get("email") || "").trim();
+        const password = String(new FormData(loginForm).get("password") || "");
+        chatStatusMessage = "Signing in…";
+        const status = $("#wr-chat-status");
+        if (status) status.textContent = chatStatusMessage;
+        try {
+          await FirebaseRuntime.signIn(email, password);
+          chatStatusMessage = "";
+          showChats(false);
+        } catch (error) {
+          chatStatusMessage = error.message || "Sign-in failed.";
+          const currentStatus = $("#wr-chat-status");
+          if (currentStatus) currentStatus.textContent = chatStatusMessage;
+        }
+        return;
+      }
+
+      const sendForm = event.target.closest("[data-wr-chat-send]");
+      if (sendForm) {
+        event.preventDefault();
+        if (!activeConversationId || !signedInUser) return;
+        const field = sendForm.querySelector("textarea[name='message']");
+        const button = sendForm.querySelector("button[type='submit']");
+        const body = String(field && field.value || "").trim();
+        if (!body) return;
+        if (button) button.disabled = true;
+        const status = $("#wr-chat-thread-status");
+        if (status) status.textContent = "Sending…";
+        try {
+          await FirebaseRuntime.sendMessage(activeConversationId, body);
+          if (field) field.value = "";
+          if (status) status.textContent = "";
+        } catch (error) {
+          if (status) status.textContent = error.message || "Message could not be sent.";
+        } finally {
+          if (button) button.disabled = false;
+        }
+        return;
+      }
+    });
+
     document.addEventListener("click", event => {
       const navButton = event.target.closest("[data-wr-tab]");
       if (navButton) {
@@ -879,6 +924,28 @@ import { FirebaseRuntime } from "./firebase-runtime.js";
         const route = appRoute.dataset.wrRoute;
         closeSheet();
         routeTo(route);
+        return;
+      }
+
+      const startChat = event.target.closest("[data-wr-chat-user]");
+      if (startChat) {
+        event.preventDefault();
+        const recipientUid = startChat.dataset.wrChatUser;
+        startChat.disabled = true;
+        FirebaseRuntime.startConversation(recipientUid).then(result => {
+          showChatThread(result.conversationId, true);
+        }).catch(error => {
+          chatStatusMessage = error.message || "Could not start this conversation.";
+          const status = $("#wr-chat-status");
+          if (status) status.textContent = chatStatusMessage;
+        }).finally(() => { startChat.disabled = false; });
+        return;
+      }
+
+      const openChat = event.target.closest("[data-wr-open-chat]");
+      if (openChat) {
+        event.preventDefault();
+        showChatThread(openChat.dataset.wrOpenChat, true);
         return;
       }
 
@@ -912,10 +979,42 @@ import { FirebaseRuntime } from "./firebase-runtime.js";
           if (themeButton) themeButton.click();
         }
         else if (name === "mark-read") {
+          const unreadIds = notificationHistory.filter(item => !item.read).map(item => item.id);
           notificationHistory = notificationHistory.map(item => ({ ...item, read: true }));
           saveHistory();
           renderNotificationBadge();
           renderSheet();
+          if (signedInUser && FirebaseRuntime.configured) {
+            Promise.all(unreadIds.map(eventId => FirebaseRuntime.markNotificationRead(eventId)))
+              .catch(error => console.warn("Could not synchronize read status:", error));
+          }
+        }
+        else if (name === "enable-push") {
+          notificationStatusMessage = "Registering this Android device…";
+          renderSheet();
+          FirebaseRuntime.enablePush(loadPreferences()).then(() => {
+            notificationStatusMessage = "This device is registered for official push notifications.";
+          }).catch(error => {
+            notificationStatusMessage = error.message || "Push registration failed.";
+          }).finally(() => {
+            if (sheetView === "notifications") renderSheet();
+          });
+        }
+        else if (name === "chat-signout") {
+          chatStatusMessage = "Signing out…";
+          FirebaseRuntime.signOut().then(() => {
+            signedInUser = null;
+            chatStatusMessage = "";
+            showChats(false);
+          }).catch(error => {
+            chatStatusMessage = error.message || "Could not sign out.";
+            const status = $("#wr-chat-status");
+            if (status) status.textContent = chatStatusMessage;
+          });
+        }
+        else if (name === "chat-back") {
+          if (routeStack.length && routeStack[routeStack.length - 1].key === "chats") routeStack.pop();
+          showChats(false);
         }
         return;
       }
@@ -966,6 +1065,7 @@ import { FirebaseRuntime } from "./firebase-runtime.js";
     insertChrome();
     applyAppSettings();
     bindEvents();
+    configureFirebaseSession();
     const observer = new MutationObserver(updateReadingMode);
     ["reader", "pdfViewer"].forEach(id => {
       const element = document.getElementById(id);
