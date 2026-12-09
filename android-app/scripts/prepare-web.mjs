@@ -36,6 +36,20 @@ if (!html.includes('src="./app-shell.js"')) {
   html = html.replace("</body>", '<script src="./app-shell.js"></script>\n</body>');
 }
 
+const firebaseConfigPath = path.join(appRoot, "firebase", "firebase-config.json");
+const firebaseExamplePath = path.join(appRoot, "firebase", "firebase-config.example.json");
+let firebaseConfig;
+try {
+  firebaseConfig = JSON.parse(await readFile(firebaseConfigPath, "utf8"));
+} catch (error) {
+  if (error.code !== "ENOENT") throw error;
+  firebaseConfig = JSON.parse(await readFile(firebaseExamplePath, "utf8"));
+}
+const firebaseConfigScript = `<script id="wr-firebase-config">window.WR_FIREBASE_CONFIG=${JSON.stringify(firebaseConfig).replace(/</g, "\\u003c")};</script>`;
+if (!html.includes('id="wr-firebase-config"')) {
+  html = html.replace("</head>", `${firebaseConfigScript}\n</head>`);
+}
+
 await writeFile(path.join(webDir, "index.html"), html, "utf8");
 await copyFile(sourceShellCss, path.join(webDir, "app-shell.css"));
 await copyFile(sourcePdf, path.join(webDir, "Warrior_Republic_Constitution and Structure.pdf"));

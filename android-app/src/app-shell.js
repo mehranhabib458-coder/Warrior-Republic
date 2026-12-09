@@ -1,5 +1,7 @@
 import { App } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
+import { FirebaseRuntime } from "./firebase-runtime.js";
+import { LocalNotifications } from "@capacitor/local-notifications";
 
 (() => {
   "use strict";
@@ -15,13 +17,13 @@ import { Capacitor } from "@capacitor/core";
 
   const ROUTE_TAB = {
     overview: "home",
-    dashboard: "governance",
-    congress: "governance",
-    courts: "governance",
-    constitution: "library",
-    laws: "library",
-    blueprints: "library",
-    treaties: "library",
+    dashboard: "home",
+    congress: "home",
+    courts: "home",
+    constitution: "home",
+    laws: "home",
+    blueprints: "home",
+    treaties: "home",
     orders: "more",
     policies: "more"
   };
@@ -32,6 +34,14 @@ import { Capacitor } from "@capacitor/core";
   let sheetView = null;
   let returnSheetView = null;
   let notificationHistory = loadHistory();
+  let signedInUser = null;
+  let unsubscribeConversations = null;
+  let unsubscribeMessages = null;
+  let activeConversationId = null;
+  let conversationCache = [];
+  let memberDirectory = [];
+  let chatStatusMessage = "";
+  let notificationStatusMessage = "";
 
   const $ = (selector, root = document) => root.querySelector(selector);
 
@@ -39,6 +49,42 @@ import { Capacitor } from "@capacitor/core";
     return String(value ?? "").replace(/[&<>"']/g, character => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     })[character]);
+  }
+
+  const APP_SETTING_DEFAULTS = {
+    reduceMotion: false,
+    dataSaver: false,
+    compactLayout: false,
+    textSize: "normal"
+  };
+
+  function loadAppSettings() {
+    try {
+      const stored = JSON.parse(localStorage.getItem("wr-app-settings") || "{}");
+      return {
+        ...APP_SETTING_DEFAULTS,
+        ...stored,
+        textSize: ["small", "normal", "large"].includes(stored.textSize) ? stored.textSize : "normal"
+      };
+    } catch {
+      return { ...APP_SETTING_DEFAULTS };
+    }
+  }
+
+  function applyAppSettings(settings = loadAppSettings()) {
+    document.body.classList.toggle("wr-reduce-motion", Boolean(settings.reduceMotion));
+    document.body.classList.toggle("wr-data-saver", Boolean(settings.dataSaver));
+    document.body.classList.toggle("wr-compact-layout", Boolean(settings.compactLayout));
+    document.documentElement.dataset.wrAppTextSize = settings.textSize;
+  }
+
+  function saveAppSettings(settings) {
+    try {
+      localStorage.setItem("wr-app-settings", JSON.stringify(settings));
+    } catch (error) {
+      console.warn("Could not save application settings:", error);
+    }
+    applyAppSettings(settings);
   }
 
   function loadPreferences() {
@@ -56,6 +102,12 @@ import { Capacitor } from "@capacitor/core";
       localStorage.setItem("wr-app-notification-preferences", JSON.stringify(preferences));
     } catch (error) {
       console.warn("Could not save notification preferences:", error);
+    }
+    if (Capacitor.isNativePlatform() && FirebaseRuntime.configured) {
+      FirebaseRuntime.updateNotificationPreferences(preferences).catch(error => {
+        notificationStatusMessage = `Could not update notification subscriptions: ${error.message}`;
+        if (sheetView === "preferences") renderSheet();
+      });
     }
   }
 
@@ -105,8 +157,8 @@ import { Capacitor } from "@capacitor/core";
   function showHub(kind, push = true) {
     closeSheet();
     if (push) routeStack.push({ ...currentState });
-    currentState = { type: "hub", hub: kind, tab: kind };
-    setActiveTab(kind);
+    currentState = { type: "hub", hub: kind, tab: "home" };
+    setActiveTab("home");
     const main = $("#main");
     if (!main) return;
 
@@ -154,12 +206,362 @@ import { Capacitor } from "@capacitor/core";
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
+
+
+  function showWelcome() {
+    closeSheet();
+    routeStack.length = 0;
+    currentState = { type: "app-page", key: "welcome", tab: "home" };
+    setActiveTab("home");
+    const main = $("#main");
+    if (!main) return;
+    main.innerHTML = `
+      <section class="wr-app-welcome" aria-labelledby="wr-app-welcome-title">
+        <img src="./assets/wr-emblem.webp" alt="" class="wr-app-welcome-mark">
+        <p class="wr-app-page-kicker">Official application</p>
+        <h2 id="wr-app-welcome-title">Welcome to the Warrior Republic</h2>
+        <p>Explore the Republic's institutions, constitutional records and official publications through a mobile experience designed around the original website.</p>
+        <button type="button" class="wr-app-welcome-enter" data-wr-action="enter-app">Enter the Republic <span aria-hidden="true">→</span></button>
+        <span class="wr-app-welcome-foot">Official content remains governed by the published records.</span>
+      </section>
+    `;
+    main.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function formatChatDate(value) {
+    if (!value) return "";
+    const date = typeof value.toDate === "function" ? value.toDate() : new Date(value);
+    return Number.isNaN(date.getTime())
+      ? ""
+      : date.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  }
+
+  function renderConversationList() {
+    const target = $("#wr-chat-conversations");
+    if (!target) return;
+    if (!conversationCache.length) {
+      target.innerHTML = '<div class="wr-app-empty"><strong>No conversations yet</strong>Start a private conversation with a verified member below.</div>';
+      return;
+    }
+    target.innerHTML = conversationCache.map(item => {
+      const otherId = (item.memberIds || []).find(id => id !== (signedInUser && signedInUser.uid));
+      const person = memberDirectory.find(member => member.uid === otherId);
+      const name = person ? person.displayName : "Verified member";
+      return `
+        <button type="button" class="wr-app-chat-row" data-wr-open-chat="${escapeHtml(item.conversationId)}">
+          <span class="wr-app-chat-avatar" aria-hidden="true">✉</span>
+          <span class="wr-app-chat-copy">
+            <strong>${escapeHtml(name)}</strong>
+            <small>${escapeHtml(item.lastMessagePreview || "Conversation started")}</small>
+          </span>
+          <span class="wr-app-chat-time">${escapeHtml(formatChatDate(item.lastMessageAt || item.updatedAt))}</span>
+        </button>
+      `;
+    }).join("");
+  }
+
+  function renderMemberDirectory() {
+    const target = $("#wr-chat-directory");
+    if (!target) return;
+    if (!memberDirectory.length) {
+      target.innerHTML = '<div class="wr-app-empty"><strong>No other verified members are available</strong>Ask an administrator to provision authorized accounts before direct messaging.</div>';
+      return;
+    }
+    target.innerHTML = memberDirectory.map(member => `
+      <button type="button" class="wr-app-chat-row" data-wr-chat-user="${escapeHtml(member.uid)}">
+        <span class="wr-app-chat-avatar" aria-hidden="true">♙</span>
+        <span class="wr-app-chat-copy">
+          <strong>${escapeHtml(member.displayName)}</strong>
+          <small>${escapeHtml(member.institutionalRole || "Verified member")}</small>
+        </span>
+        <span class="wr-app-chat-start">Message</span>
+      </button>
+    `).join("");
+  }
+
+  function showChatInbox() {
+    activeConversationId = null;
+    if (unsubscribeMessages) {
+      unsubscribeMessages();
+      unsubscribeMessages = null;
+    }
+    if (unsubscribeConversations) {
+      unsubscribeConversations();
+      unsubscribeConversations = null;
+    }
+    const main = $("#main");
+    if (!main || !signedInUser) return;
+    conversationCache = [];
+    memberDirectory = [];
+    main.innerHTML = `
+      <section class="wr-app-page" aria-labelledby="wr-app-chat-title">
+        <div class="wr-app-chat-account">
+          <div><p class="wr-app-page-kicker">Secure member area</p><h2 id="wr-app-chat-title">Chats</h2></div>
+          <button type="button" class="wr-app-secondary-action" data-wr-action="chat-signout">Sign out</button>
+        </div>
+        <p class="wr-app-page-intro">Signed in as ${escapeHtml(signedInUser.email || "Verified member")}.</p>
+        <div id="wr-chat-status" class="wr-app-chat-status" role="status">${escapeHtml(chatStatusMessage)}</div>
+        <div class="wr-app-page-section-title">Your conversations</div>
+        <div id="wr-chat-conversations"><div class="wr-app-empty">Loading conversations…</div></div>
+        <div class="wr-app-page-section-title">Verified members</div>
+        <div id="wr-chat-directory"><div class="wr-app-empty">Loading authorized members…</div></div>
+        <p class="wr-app-page-note">Only administrator-provisioned accounts can participate. Messages are delivered through the authenticated Warrior Republic backend.</p>
+      </section>
+    `;
+    main.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+
+    try {
+      unsubscribeConversations = FirebaseRuntime.subscribeConversations(
+        signedInUser.uid,
+        items => {
+          conversationCache = items;
+          renderConversationList();
+        },
+        error => {
+          chatStatusMessage = error.message || "Could not load conversations.";
+          const status = $("#wr-chat-status");
+          if (status) status.textContent = chatStatusMessage;
+        }
+      );
+    } catch (error) {
+      chatStatusMessage = error.message;
+    }
+
+    FirebaseRuntime.listVerifiedMembers().then(result => {
+      memberDirectory = Array.isArray(result.members) ? result.members : [];
+      renderConversationList();
+      renderMemberDirectory();
+    }).catch(error => {
+      const target = $("#wr-chat-directory");
+      if (target) target.innerHTML = `<div class="wr-app-empty"><strong>Member directory unavailable</strong>${escapeHtml(error.message)}</div>`;
+    });
+  }
+
+  function showChatThread(conversationId, push = true) {
+    if (!signedInUser) return showChats(false);
+    if (push) routeStack.push({ ...currentState });
+    activeConversationId = conversationId;
+    const main = $("#main");
+    if (!main) return;
+    if (unsubscribeMessages) unsubscribeMessages();
+
+    const conversation = conversationCache.find(item => item.conversationId === conversationId);
+    const otherId = conversation && (conversation.memberIds || []).find(id => id !== signedInUser.uid);
+    const person = memberDirectory.find(member => member.uid === otherId);
+    const title = person ? person.displayName : "Private conversation";
+    main.innerHTML = `
+      <section class="wr-app-page wr-app-chat-thread" aria-labelledby="wr-chat-thread-title">
+        <button type="button" class="wr-app-secondary-action" data-wr-action="chat-back">← All chats</button>
+        <p class="wr-app-page-kicker">Private conversation</p>
+        <h2 id="wr-chat-thread-title">${escapeHtml(title)}</h2>
+        <div id="wr-chat-messages" class="wr-app-chat-messages" aria-live="polite">
+          <div class="wr-app-empty">Loading messages…</div>
+        </div>
+        <form class="wr-app-chat-compose" data-wr-chat-send>
+          <label class="wr-app-sr-only" for="wr-chat-message-input">Write a message</label>
+          <textarea id="wr-chat-message-input" name="message" maxlength="4000" rows="2" placeholder="Write a private message…" required></textarea>
+          <button type="submit">Send</button>
+        </form>
+        <div id="wr-chat-thread-status" class="wr-app-chat-status" role="status"></div>
+      </section>
+    `;
+    main.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+
+    FirebaseRuntime.markConversationRead(conversationId).catch(error => {
+      console.warn("Could not mark the conversation as read:", error);
+    });
+    unsubscribeMessages = FirebaseRuntime.subscribeMessages(
+      conversationId,
+      messages => {
+        const target = $("#wr-chat-messages");
+        if (!target) return;
+        if (!messages.length) {
+          target.innerHTML = '<div class="wr-app-empty"><strong>Start the conversation</strong>Send the first private message below.</div>';
+          return;
+        }
+        target.innerHTML = messages.map(item => {
+          const mine = item.senderUid === signedInUser.uid;
+          return `
+            <article class="wr-app-chat-bubble ${mine ? "mine" : "theirs"}">
+              <p>${escapeHtml(item.body)}</p>
+              <time>${escapeHtml(formatChatDate(item.createdAt))}</time>
+            </article>
+          `;
+        }).join("");
+        target.scrollTop = target.scrollHeight;
+      },
+      error => {
+        const status = $("#wr-chat-thread-status");
+        if (status) status.textContent = error.message || "Could not load messages.";
+      }
+    );
+  }
+
+  function showChats(push = true) {
+    closeSheet();
+    if (push) routeStack.push({ ...currentState });
+    currentState = { type: "app-page", key: "chats", tab: "chats" };
+    setActiveTab("chats");
+    const main = $("#main");
+    if (!main) return;
+
+    if (!FirebaseRuntime.configured) {
+      main.innerHTML = `
+        <section class="wr-app-page" aria-labelledby="wr-app-chat-title">
+          <p class="wr-app-page-kicker">Secure conversations</p>
+          <h2 id="wr-app-chat-title">Chats</h2>
+          <div class="wr-app-chat-empty">
+            <div class="wr-app-chat-empty-icon" aria-hidden="true">✉</div>
+            <h3>Messaging service configuration required</h3>
+            <p>The secure account, conversation and delivery services are implemented in the project. Add the real Firebase web and Android configuration and deploy the backend to activate sign-in and private messaging.</p>
+          </div>
+          <p class="wr-app-page-note">This build uses example Firebase settings only. It will not send or receive messages until the real project is configured.</p>
+        </section>
+      `;
+    } else if (!signedInUser) {
+      main.innerHTML = `
+        <section class="wr-app-page" aria-labelledby="wr-app-chat-title">
+          <p class="wr-app-page-kicker">Authorized members only</p>
+          <h2 id="wr-app-chat-title">Chats</h2>
+          <p class="wr-app-page-intro">Sign in using an administrator-issued Warrior Republic account.</p>
+          <form class="wr-app-login-form" data-wr-chat-login>
+            <label>Email address<input type="email" name="email" autocomplete="username" required></label>
+            <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+            <button type="submit">Sign in securely</button>
+          </form>
+          <div id="wr-chat-status" class="wr-app-chat-status" role="status">${escapeHtml(chatStatusMessage)}</div>
+          <p class="wr-app-page-note">There is no public registration form. An administrator must first create and verify each member account.</p>
+        </section>
+      `;
+    } else {
+      showChatInbox();
+    }
+    main.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function showAppSettings(push = true) {
+    closeSheet();
+    if (push) routeStack.push({ ...currentState });
+    currentState = { type: "app-page", key: "settings", tab: "more" };
+    setActiveTab("more");
+    const main = $("#main");
+    if (!main) return;
+    const settings = loadAppSettings();
+
+    main.innerHTML = `
+      <section class="wr-app-page" aria-labelledby="wr-app-settings-title">
+        <p class="wr-app-page-kicker">Application controls</p>
+        <h2 id="wr-app-settings-title">App Optimization</h2>
+        <p class="wr-app-page-intro">Adjust the mobile experience on this device. These settings do not change official records or the website's source content.</p>
+        <div class="wr-app-settings-group">
+          <label class="wr-app-setting-row">
+            <span><strong>Reduce motion</strong><small>Minimize transitions and animated effects.</small></span>
+            <input type="checkbox" data-wr-setting="reduceMotion" ${settings.reduceMotion ? "checked" : ""}>
+          </label>
+          <label class="wr-app-setting-row">
+            <span><strong>Data saver</strong><small>Reduce decorative visual effects and background motion.</small></span>
+            <input type="checkbox" data-wr-setting="dataSaver" ${settings.dataSaver ? "checked" : ""}>
+          </label>
+          <label class="wr-app-setting-row">
+            <span><strong>Compact layout</strong><small>Use tighter spacing to fit more content on screen.</small></span>
+            <input type="checkbox" data-wr-setting="compactLayout" ${settings.compactLayout ? "checked" : ""}>
+          </label>
+          <label class="wr-app-setting-row wr-app-setting-select">
+            <span><strong>Text size</strong><small>Choose a comfortable reading size.</small></span>
+            <select data-wr-setting="textSize" aria-label="Application text size">
+              <option value="small" ${settings.textSize === "small" ? "selected" : ""}>Small</option>
+              <option value="normal" ${settings.textSize === "normal" ? "selected" : ""}>Normal</option>
+              <option value="large" ${settings.textSize === "large" ? "selected" : ""}>Large</option>
+            </select>
+          </label>
+        </div>
+        <p class="wr-app-page-note">Your choices are stored on this device. They do not affect another user's app or modify the official website.</p>
+        <button type="button" class="wr-app-secondary-action" data-wr-action="back-to-more">← Back to More</button>
+      </section>
+    `;
+    main.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function showMorePage(push = true) {
+    closeSheet();
+    if (push) routeStack.push({ ...currentState });
+    currentState = { type: "app-page", key: "more", tab: "more" };
+    setActiveTab("more");
+    const main = $("#main");
+    if (!main) return;
+
+    main.innerHTML = `
+      <section class="wr-app-page" aria-labelledby="wr-app-more-title">
+        <p class="wr-app-page-kicker">Application menu</p>
+        <h2 id="wr-app-more-title">More</h2>
+        <p class="wr-app-page-intro">Access the Republic's institutions, official records and application controls.</p>
+        <div class="wr-app-page-section-title">Institutions and records</div>
+        <div class="wr-app-page-grid">
+          <button type="button" class="wr-app-page-card" data-wr-hub="governance">
+            <span class="symbol" aria-hidden="true">🏛</span>
+            <strong>Governance</strong>
+            <span>President's Desk, World Congress and Judicial Administration.</span>
+          </button>
+          <button type="button" class="wr-app-page-card" data-wr-hub="library">
+            <span class="symbol" aria-hidden="true">▤</span>
+            <strong>Constitutional Library</strong>
+            <span>The Constitution, Warrior Lawbook, blueprints and treaties.</span>
+          </button>
+          <button type="button" class="wr-app-page-card" data-wr-route="orders">
+            <span class="symbol" aria-hidden="true">⌘</span>
+            <strong>Executive Orders</strong>
+            <span>Official executive orders and records.</span>
+          </button>
+          <button type="button" class="wr-app-page-card" data-wr-route="policies">
+            <span class="symbol" aria-hidden="true">▧</span>
+            <strong>Policies</strong>
+            <span>Government policies and administrative records.</span>
+          </button>
+          <button type="button" class="wr-app-page-card" data-wr-route="overview">
+            <span class="symbol" aria-hidden="true">⌂</span>
+            <strong>Website Homepage</strong>
+            <span>Open the original Warrior Republic website homepage.</span>
+          </button>
+        </div>
+        <div class="wr-app-page-section-title">Application controls</div>
+        <div class="wr-app-page-grid">
+          <button type="button" class="wr-app-page-card" data-wr-action="notifications">
+            <span class="symbol" aria-hidden="true">♢</span>
+            <strong>Notifications</strong>
+            <span>View official announcement history.</span>
+          </button>
+          <button type="button" class="wr-app-page-card" data-wr-action="preferences">
+            <span class="symbol" aria-hidden="true">⚙</span>
+            <strong>Notification preferences</strong>
+            <span>Choose department updates to follow.</span>
+          </button>
+          <button type="button" class="wr-app-page-card" data-wr-action="theme">
+            <span class="symbol" aria-hidden="true">◐</span>
+            <strong>Appearance</strong>
+            <span>Switch between the existing light and dark themes.</span>
+          </button>
+          <button type="button" class="wr-app-page-card" data-wr-action="app-settings">
+            <span class="symbol" aria-hidden="true">⚙</span>
+            <strong>App Optimization</strong>
+            <span>Manage motion, data saver, compact layout and text size.</span>
+          </button>
+        </div>
+        <p class="wr-app-page-note">The website remains the source of truth for official text and documents. The app changes the navigation experience, not the underlying legal records.</p>
+      </section>
+    `;
+    main.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
   function goHome() {
     closeSheet();
     routeStack.length = 0;
-    currentState = { type: "route", key: "overview", tab: "home" };
-    setActiveTab("home");
-    if (typeof window.navigate === "function") window.navigate("overview");
+    showHub("governance", false);
   }
 
   function insertChrome() {
@@ -186,8 +588,7 @@ import { Capacitor } from "@capacitor/core";
     bottom.setAttribute("aria-label", "Main application navigation");
     bottom.innerHTML = `
       <button type="button" class="wr-app-tab" data-wr-tab="home" aria-current="page"><span class="wr-app-tab-icon" aria-hidden="true">⌂</span><span>Home</span></button>
-      <button type="button" class="wr-app-tab" data-wr-tab="governance" aria-current="false"><span class="wr-app-tab-icon" aria-hidden="true">🏛</span><span>Governance</span></button>
-      <button type="button" class="wr-app-tab" data-wr-tab="library" aria-current="false"><span class="wr-app-tab-icon" aria-hidden="true">▤</span><span>Library</span></button>
+      <button type="button" class="wr-app-tab" data-wr-tab="chats" aria-current="false"><span class="wr-app-tab-icon" aria-hidden="true">✉</span><span>Chats</span></button>
       <button type="button" class="wr-app-tab" data-wr-tab="more" aria-current="false"><span class="wr-app-tab-icon" aria-hidden="true">☰</span><span>More</span></button>
     `;
 
@@ -230,19 +631,31 @@ import { Capacitor } from "@capacitor/core";
   function renderNotifications() {
     const unread = notificationHistory.filter(item => !item.read);
     const list = notificationHistory.map(item => `
-      <article class="wr-app-notice-card">
-        <div class="category">${escapeHtml(item.department || "Official announcement")}</div>
+      <article class="wr-app-notice-card ${item.read ? "" : "unread"}">
+        <div class="category">${escapeHtml(item.department || "Official announcement")} · ${escapeHtml(String(item.status || "published").replaceAll("_", " "))}</div>
         <h3>${escapeHtml(item.title)}</h3>
         <p>${escapeHtml(item.message || "")}</p>
+        ${item.trackingComplete ? '<span class="wr-app-notice-complete">Tracking complete</span>' : ""}
       </article>
     `).join("");
+
+    const pushAction = Capacitor.isNativePlatform()
+      ? '<button type="button" class="wr-app-sheet-link" data-wr-action="enable-push"><span class="symbol">♢</span><span class="copy"><strong>Enable notifications on this device</strong><small>Subscribe this device to global announcements and selected department topics.</small></span><span>›</span></button>'
+      : '<p class="wr-app-sheet-copy">Install the Android app to receive push notifications.</p>';
+
+    const testAction = Capacitor.isNativePlatform()
+      ? '<button type="button" class="wr-app-sheet-link" data-wr-action="test-notification"><span class="symbol">✓</span><span class="copy"><strong>Send a test notification</strong><small>Show a real sample alert on this Android device. No sign-in required.</small></span><span>›</span></button>'
+      : "";
 
     return `
       ${sheetHeader("Notifications")}
       <div class="wr-app-global-notice">
         <strong>Global official announcements</strong>
-        <p>Major laws, constitutional changes and other designated official announcements are intended for every registered user.</p>
+        <p>Major laws, constitutional changes, designated court rulings and other critical announcements are delivered to every subscribed app account, regardless of department preferences.</p>
       </div>
+      ${notificationStatusMessage ? `<p class="wr-app-chat-status" role="status">${escapeHtml(notificationStatusMessage)}</p>` : ""}
+      ${testAction}
+      ${pushAction}
       <div class="wr-app-sheet-section-title">Official notification history · ${notificationHistory.length}</div>
       ${list || '<div class="wr-app-empty"><strong>You are all caught up.</strong>No official announcements have been published to this app yet.</div>'}
       <button type="button" class="wr-app-sheet-link" data-wr-action="preferences">
@@ -274,7 +687,7 @@ import { Capacitor } from "@capacitor/core";
       </div>
       <div class="wr-app-sheet-section-title">Department subscriptions</div>
       ${rows}
-      <p class="wr-app-sheet-copy" style="margin-top:14px">These preferences are currently saved on this device. Account synchronization and real push delivery are part of the notification-service integration stage.</p>
+      <p class="wr-app-sheet-copy" style="margin-top:14px">Preferences are saved on this device and synchronized to your verified account when signed in. Global announcements remain included regardless of these department switches.</p>
       <button type="button" class="wr-app-sheet-link" data-wr-action="back-to-notifications"><span class="symbol">‹</span><span class="copy"><strong>Back to notifications</strong></span></button>
     `;
   }
@@ -338,13 +751,18 @@ import { Capacitor } from "@capacitor/core";
     if (previous) {
       currentState = previous;
       if (previous.type === "hub") showHub(previous.hub, false);
+      else if (previous.type === "app-page" && previous.key === "welcome") showWelcome();
+      else if (previous.type === "app-page" && previous.key === "chats") showChats(false);
+      else if (previous.type === "app-page" && previous.key === "more") showMorePage(false);
+      else if (previous.type === "app-page" && previous.key === "settings") showAppSettings(false);
       else {
         setActiveTab(previous.tab || "home");
         if (typeof window.navigate === "function") window.navigate(previous.key || "overview");
       }
       return;
     }
-    if (currentState.type === "hub" || currentState.key !== "overview") {
+    if (currentState.type === "app-page" && currentState.key === "welcome") return;
+    if (currentState.type === "hub" || currentState.type === "app-page" || currentState.key !== "overview") {
       goHome();
       return;
     }
@@ -353,27 +771,216 @@ import { Capacitor } from "@capacitor/core";
 
   function registerOfficialNotification(item) {
     if (!item || typeof item.title !== "string" || !item.title.trim()) return;
+    const id = String(item.id || item.eventId || Date.now());
+    const previous = notificationHistory.find(old => old.id === id);
     const record = {
-      id: String(item.id || Date.now()),
-      department: String(item.department || "Official announcement").slice(0, 80),
+      id,
+      category: String(item.category || previous?.category || "general").slice(0, 48),
+      department: String(item.department || previous?.department || "Official announcement").slice(0, 80),
+      status: String(item.status || previous?.status || "published").slice(0, 40),
       title: item.title.slice(0, 160),
       message: String(item.message || "").slice(0, 800),
-      read: false,
-      createdAt: item.createdAt || new Date().toISOString()
+      isGlobal: item.isGlobal === true || previous?.isGlobal === true,
+      trackingComplete: item.trackingComplete === true || previous?.trackingComplete === true,
+      read: typeof item.read === "boolean" ? item.read : Boolean(previous?.read),
+      createdAt: item.createdAt || previous?.createdAt || new Date().toISOString()
     };
     notificationHistory = [record, ...notificationHistory.filter(old => old.id !== record.id)].slice(0, 100);
     saveHistory();
     renderNotificationBadge();
   }
 
+  async function syncOfficialNotificationFeed() {
+    if (!signedInUser || !FirebaseRuntime.configured) return;
+    const result = await FirebaseRuntime.getNotificationFeed();
+    (result.notifications || []).reverse().forEach(item => {
+      registerOfficialNotification({ ...item, id: item.eventId });
+    });
+    if (sheetView === "notifications") renderSheet();
+  }
+
+  function handleIncomingPush(notification) {
+    const data = notification && notification.data ? notification.data : {};
+    if (data.kind === "chat") return;
+    const title = String(notification && notification.title || "Official update");
+    const message = String(notification && notification.body || "");
+    if (!message && title === "Official update" && !data.eventId) return;
+
+    registerOfficialNotification({
+      id: data.eventId || data.messageId || `fcm-${Date.now()}`,
+      title,
+      message,
+      department: data.department || "Republic-wide",
+      category: data.category || "announcement",
+      status: data.status || "published",
+      isGlobal: data.isGlobal === "true" || data.isGlobal === true || !data.department,
+      trackingComplete: data.trackingComplete === "true" || data.trackingComplete === true,
+      createdAt: new Date().toISOString()
+    });
+    if (sheetView === "notifications") renderSheet();
+    if (signedInUser && data.eventId) syncOfficialNotificationFeed().catch(error => console.warn(error));
+  }
+
+  async function sendTestNotification() {
+    if (!Capacitor.isNativePlatform()) {
+      throw new Error("The test notification is available in the installed Android app.");
+    }
+
+    let permission = await LocalNotifications.checkPermissions();
+    if (permission.display !== "granted") {
+      permission = await LocalNotifications.requestPermissions();
+    }
+    if (permission.display !== "granted") {
+      throw new Error("Android notification permission was not granted. Enable notifications in your device settings and try again.");
+    }
+
+    await LocalNotifications.createChannel({
+      id: "official_updates",
+      name: "Official updates",
+      description: "Official Warrior Republic announcements and local notification tests.",
+      importance: 4,
+      visibility: 1,
+      vibration: true,
+      lights: true,
+      lightColor: "#D5B46B"
+    });
+
+    const notificationId = Math.max(1, Date.now() % 2147483647);
+    const title = "Warrior Republic — Test Alert";
+    const message = "Success! Your Android notification is working. This is a local test, not an official announcement.";
+
+    await LocalNotifications.schedule({
+      notifications: [{
+        id: notificationId,
+        title,
+        body: message,
+        channelId: "official_updates",
+        smallIcon: "wr_notification_icon",
+        iconColor: "#D5B46B",
+        schedule: { at: new Date(Date.now() + 1500) },
+        extra: { type: "local-test", category: "test" }
+      }]
+    });
+
+    registerOfficialNotification({
+      id: `local-test-${notificationId}`,
+      category: "test",
+      department: "Application test",
+      status: "delivered",
+      title,
+      message,
+      isGlobal: false,
+      read: false,
+      createdAt: new Date().toISOString()
+    });
+    notificationStatusMessage = "Test alert scheduled. Check your Android notification shade.";
+  }
+
+  function handleNotificationTap(notification) {
+    const data = notification && notification.data ? notification.data : {};
+    if (data.kind === "chat" && data.conversationId && signedInUser) {
+      if (unsubscribeConversations) {
+        unsubscribeConversations();
+        unsubscribeConversations = null;
+      }
+      showChats(false);
+      showChatThread(data.conversationId, false);
+      return;
+    }
+    if (data.eventId || notification.title || notification.body) {
+      handleIncomingPush(notification);
+      openNotifications();
+    }
+  }
+
+  function configureFirebaseSession() {
+    if (!FirebaseRuntime.configured) return;
+    FirebaseRuntime.configurePushListeners(handleIncomingPush, handleNotificationTap);
+    FirebaseRuntime.restorePushSubscriptions(loadPreferences()).catch(error => {
+      console.warn("Could not restore announcement topic subscriptions:", error);
+    });
+    FirebaseRuntime.watchAuth(user => {
+      signedInUser = user || null;
+      if (!signedInUser) {
+        if (unsubscribeConversations) unsubscribeConversations();
+        if (unsubscribeMessages) unsubscribeMessages();
+        unsubscribeConversations = null;
+        unsubscribeMessages = null;
+        activeConversationId = null;
+      } else {
+        chatStatusMessage = "";
+        FirebaseRuntime.updateNotificationPreferences(loadPreferences()).catch(error => {
+          console.warn("Could not sync member notification preferences:", error);
+        });
+        syncOfficialNotificationFeed().catch(error => {
+          console.warn("Could not load official notification history:", error);
+        });
+      }
+      if (currentState.type === "app-page" && currentState.key === "chats") showChats(false);
+      if (sheetView === "notifications") renderSheet();
+    });
+  }
+
   function bindEvents() {
+    document.addEventListener("submit", async event => {
+      const loginForm = event.target.closest("[data-wr-chat-login]");
+      if (loginForm) {
+        event.preventDefault();
+        const email = String(new FormData(loginForm).get("email") || "").trim();
+        const password = String(new FormData(loginForm).get("password") || "");
+        chatStatusMessage = "Signing in…";
+        const status = $("#wr-chat-status");
+        if (status) status.textContent = chatStatusMessage;
+        try {
+          await FirebaseRuntime.signIn(email, password);
+          chatStatusMessage = "";
+          showChats(false);
+        } catch (error) {
+          chatStatusMessage = error.message || "Sign-in failed.";
+          const currentStatus = $("#wr-chat-status");
+          if (currentStatus) currentStatus.textContent = chatStatusMessage;
+        }
+        return;
+      }
+
+      const sendForm = event.target.closest("[data-wr-chat-send]");
+      if (sendForm) {
+        event.preventDefault();
+        if (!activeConversationId || !signedInUser) return;
+        const field = sendForm.querySelector("textarea[name='message']");
+        const button = sendForm.querySelector("button[type='submit']");
+        const body = String(field && field.value || "").trim();
+        if (!body) return;
+        if (button) button.disabled = true;
+        const status = $("#wr-chat-thread-status");
+        if (status) status.textContent = "Sending…";
+        try {
+          await FirebaseRuntime.sendMessage(activeConversationId, body);
+          if (field) field.value = "";
+          if (status) status.textContent = "";
+        } catch (error) {
+          if (status) status.textContent = error.message || "Message could not be sent.";
+        } finally {
+          if (button) button.disabled = false;
+        }
+        return;
+      }
+    });
+
     document.addEventListener("click", event => {
       const navButton = event.target.closest("[data-wr-tab]");
       if (navButton) {
         const tab = navButton.dataset.wrTab;
         if (tab === "home") goHome();
-        else if (tab === "governance" || tab === "library") showHub(tab);
-        else if (tab === "more") setSheet("more");
+        else if (tab === "chats") showChats();
+        else if (tab === "more") showMorePage();
+        return;
+      }
+
+      const appHub = event.target.closest("[data-wr-hub]");
+      if (appHub) {
+        event.preventDefault();
+        showHub(appHub.dataset.wrHub);
         return;
       }
 
@@ -386,26 +993,103 @@ import { Capacitor } from "@capacitor/core";
         return;
       }
 
+      const startChat = event.target.closest("[data-wr-chat-user]");
+      if (startChat) {
+        event.preventDefault();
+        const recipientUid = startChat.dataset.wrChatUser;
+        startChat.disabled = true;
+        FirebaseRuntime.startConversation(recipientUid).then(result => {
+          showChatThread(result.conversationId, true);
+        }).catch(error => {
+          chatStatusMessage = error.message || "Could not start this conversation.";
+          const status = $("#wr-chat-status");
+          if (status) status.textContent = chatStatusMessage;
+        }).finally(() => { startChat.disabled = false; });
+        return;
+      }
+
+      const openChat = event.target.closest("[data-wr-open-chat]");
+      if (openChat) {
+        event.preventDefault();
+        showChatThread(openChat.dataset.wrOpenChat, true);
+        return;
+      }
+
       const action = event.target.closest("[data-wr-action]");
       if (action) {
         const name = action.dataset.wrAction;
-        if (name === "notifications") openNotifications();
+        if (name === "enter-app") {
+          try { localStorage.setItem("wr-app-welcome-seen", "true"); } catch (error) {
+            console.warn("Could not save first-launch state:", error);
+          }
+          showHub("governance", false);
+        }
+        else if (name === "notifications") openNotifications();
+        else if (name === "app-settings") showAppSettings();
+        else if (name === "back-to-more") showMorePage(false);
         else if (name === "close-sheet") closeSheet();
         else if (name === "preferences") {
           returnSheetView = sheetView === "notifications" ? "notifications" : "more";
           setSheet("preferences");
         }
-        else if (name === "back-to-notifications") setSheet(returnSheetView || "notifications");
+        else if (name === "back-to-notifications") {
+          const destination = returnSheetView || "notifications";
+          if (destination === "more") {
+            closeSheet();
+            showMorePage(false);
+          } else setSheet(destination);
+        }
         else if (name === "theme") {
           closeSheet();
           const themeButton = $("#themeBtn");
           if (themeButton) themeButton.click();
         }
         else if (name === "mark-read") {
+          const unreadIds = notificationHistory.filter(item => !item.read).map(item => item.id);
           notificationHistory = notificationHistory.map(item => ({ ...item, read: true }));
           saveHistory();
           renderNotificationBadge();
           renderSheet();
+          if (signedInUser && FirebaseRuntime.configured) {
+            Promise.all(unreadIds.map(eventId => FirebaseRuntime.markNotificationRead(eventId)))
+              .catch(error => console.warn("Could not synchronize read status:", error));
+          }
+        }
+        else if (name === "test-notification") {
+          notificationStatusMessage = "Preparing your Android test alert…";
+          renderSheet();
+          sendTestNotification().catch(error => {
+            notificationStatusMessage = `Test notification not sent: ${error.message || "Unknown error"}`;
+          }).finally(() => {
+            if (sheetView === "notifications") renderSheet();
+          });
+        }
+        else if (name === "enable-push") {
+          notificationStatusMessage = "Registering this Android device…";
+          renderSheet();
+          FirebaseRuntime.enablePush(loadPreferences()).then(() => {
+            notificationStatusMessage = "This device is subscribed to global announcements and selected departments.";
+          }).catch(error => {
+            notificationStatusMessage = error.message || "Push registration failed.";
+          }).finally(() => {
+            if (sheetView === "notifications") renderSheet();
+          });
+        }
+        else if (name === "chat-signout") {
+          chatStatusMessage = "Signing out…";
+          FirebaseRuntime.signOut().then(() => {
+            signedInUser = null;
+            chatStatusMessage = "";
+            showChats(false);
+          }).catch(error => {
+            chatStatusMessage = error.message || "Could not sign out.";
+            const status = $("#wr-chat-status");
+            if (status) status.textContent = chatStatusMessage;
+          });
+        }
+        else if (name === "chat-back") {
+          if (routeStack.length && routeStack[routeStack.length - 1].key === "chats") routeStack.pop();
+          showChats(false);
         }
         return;
       }
@@ -414,11 +1098,21 @@ import { Capacitor } from "@capacitor/core";
     });
 
     document.addEventListener("change", event => {
-      const input = event.target.closest("[data-wr-pref]");
-      if (!input) return;
-      const preferences = loadPreferences();
-      preferences[input.dataset.wrPref] = input.checked;
-      savePreferences(preferences);
+      const preferenceInput = event.target.closest("[data-wr-pref]");
+      if (preferenceInput) {
+        const preferences = loadPreferences();
+        preferences[preferenceInput.dataset.wrPref] = preferenceInput.checked;
+        savePreferences(preferences);
+        return;
+      }
+
+      const settingInput = event.target.closest("[data-wr-setting]");
+      if (settingInput) {
+        const settings = loadAppSettings();
+        const key = settingInput.dataset.wrSetting;
+        settings[key] = settingInput.type === "checkbox" ? settingInput.checked : settingInput.value;
+        saveAppSettings(settings);
+      }
     });
 
     document.addEventListener("click", event => {
@@ -444,14 +1138,19 @@ import { Capacitor } from "@capacitor/core";
 
   function boot() {
     insertChrome();
+    applyAppSettings();
     bindEvents();
+    configureFirebaseSession();
     const observer = new MutationObserver(updateReadingMode);
     ["reader", "pdfViewer"].forEach(id => {
       const element = document.getElementById(id);
       if (element) observer.observe(element, { attributes: true, attributeFilter: ["class"] });
     });
     updateReadingMode();
-    setActiveTab("home");
+    let hasEnteredApp = false;
+    try { hasEnteredApp = localStorage.getItem("wr-app-welcome-seen") === "true"; } catch (_) {}
+    if (hasEnteredApp) showHub("governance", false);
+    else showWelcome();
 
     if (Capacitor.isNativePlatform()) {
       App.addListener("backButton", handleBackButton).catch(error => {
