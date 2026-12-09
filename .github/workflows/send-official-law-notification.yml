@@ -1,0 +1,123 @@
+name: Send official law notification
+
+on:
+  workflow_dispatch:
+    inputs:
+      law_title:
+        description: "Exact enacted law title"
+        required: true
+        type: string
+      summary:
+        description: "Short public notification text (optional)"
+        required: false
+        type: string
+      law_url:
+        description: "Official HTTPS page for the law (optional)"
+        required: false
+        type: string
+      confirm_scope:
+        description: "This sends immediately to every app subscribed to the global topic"
+        required: true
+        type: choice
+        options:
+          - SEND_TO_ALL_GLOBAL_SUBSCRIBERS
+
+permissions: {}
+
+jobs:
+  send:
+    name: Send to global app subscribers
+    runs-on: ubuntu-latest
+    steps:
+      - name: Authenticate with the dedicated FCM sender account
+        id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          credentials_json: \${{ secrets.WR_FCM_SENDER_SERVICE_ACCOUNT_JSON }}
+          token_format: access_token
+          access_token_lifetime: 300s
+          create_credentials_file: false
+          export_environment_variables: false
+
+      - name: Send enacted-law alert
+        env:
+          FCM_ACCESS_TOKEN: \${{ steps.auth.outputs.access_token }}
+          FIREBASE_PROJECT_ID: warrior-republic
+          LAW_TITLE: \${{ inputs.law_title }}
+          LAW_SUMMARY: \${{ inputs.summary }}
+          LAW_URL: \${{ inputs.law_url }}
+          CONFIRM_SCOPE: \${{ inputs.confirm_scope }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from urllib.error import HTTPError, URLError
+          from urllib.parse import urlparse
+          from urllib.request import Request, urlopen
+
+          title = os.environ["LAW_TITLE"].strip()
+          summary = os.environ.get("LAW_SUMMARY", "").strip()
+          law_url = os.environ.get("LAW_URL", "").strip()
+          token = os.environ.get("FCM_ACCESS_TOKEN", "")
+          project_id = os.environ["FIREBASE_PROJECT_ID"]
+
+          if os.environ.get("CONFIRM_SCOPE") != "SEND_TO_ALL_GLOBAL_SUBSCRIBERS":
+              raise SystemExit("The global broadcast scope was not confirmed.")
+          if not title or len(title) > 120:
+              raise SystemExit("Law title must be 1–120 characters.")
+          if len(summary) > 500:
+              raise SystemExit("Summary must be at most 500 characters.")
+          if law_url:
+              parsed = urlparse(law_url)
+              if parsed.scheme != "https" or not parsed.netloc:
+                  raise SystemExit("Law URL must be a valid HTTPS URL.")
+          if not token:
+              raise SystemExit("Google authentication did not return an access token.")
+
+          notification_title = f"Law enacted: {title}"
+          notification_body = summary or f"“{title}” has been enacted by the Warrior Republic."
+          message_data = {
+              "kind": "law-enacted",
+              "category": "law",
+              "status": "enacted",
+              "lawTitle": title,
+              "lawUrl": law_url,
+          }
+          payload = {
+              "message": {
+                  "topic": "wr-official-global",
+                  "notification": {
+                      "title": notification_title,
+                      "body": notification_body,
+                  },
+                  "data": message_data,
+                  "android": {
+                      "priority": "high",
+                      "notification": {"channel_id": "official_updates"},
+                  },
+              }
+          }
+
+          endpoint = f"https://fcm.googleapis.com/v1/projects/{project_id}/messages:send"
+          request = Request(
+              endpoint,
+              data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+              headers={
+                  "Authorization": f"Bearer {token}",
+                  "Content-Type": "application/json; charset=utf-8",
+              },
+              method="POST",
+          )
+          try:
+              with urlopen(request, timeout=30) as response:
+                  result = json.loads(response.read().decode("utf-8"))
+          except HTTPError as error:
+              detail = error.read().decode("utf-8", errors="replace")
+              raise SystemExit(f"FCM rejected the request (HTTP {error.code}): {detail}")
+          except URLError as error:
+              raise SystemExit(f"Could not reach Firebase Cloud Messaging: {error.reason}")
+
+          print("FCM accepted the global-topic message request.")
+          print(f"FCM message ID: {result.get('name', 'not returned')}")
+          print("Acceptance does not confirm delivery to a particular device.")
+          PY
