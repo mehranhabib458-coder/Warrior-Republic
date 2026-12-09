@@ -142,6 +142,7 @@ exports.provisionMember = onCall({ region: REGION }, async request => {
     await db.collection("users").doc(uid).set({
       uid,
       displayName,
+      displayNameLower: displayName.toLowerCase(),
       institutionalRole,
       isVerifiedMember: true,
       disabled: false,
@@ -363,6 +364,35 @@ exports.markOfficialNotificationRead = onCall({ region: REGION }, async request 
       readAt: FieldValue.serverTimestamp()
     });
     return { success: true, eventId };
+  } catch (error) {
+    throw asHttpsError(error);
+  }
+});
+
+
+exports.listVerifiedMembers = onCall({ region: REGION }, async request => {
+  try {
+    const uid = requireAuth(request);
+    await requireVerifiedMember(uid);
+    const snapshot = await db.collection("users")
+      .where("isVerifiedMember", "==", true)
+      .where("disabled", "==", false)
+      .limit(100)
+      .get();
+
+    const members = snapshot.docs
+      .filter(doc => doc.id !== uid)
+      .map(doc => {
+        const data = doc.data();
+        return {
+          uid: doc.id,
+          displayName: String(data.displayName || "Warrior Republic member").slice(0, 100),
+          institutionalRole: String(data.institutionalRole || "member").slice(0, 80)
+        };
+      })
+      .sort((a, b) => a.displayName.localeCompare(b.displayName));
+
+    return { members };
   } catch (error) {
     throw asHttpsError(error);
   }
