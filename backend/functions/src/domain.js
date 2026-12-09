@@ -99,25 +99,28 @@ function isTrackingComplete(category, status) {
 
 function assertStatusAdvance(category, previousStatus, nextStatus) {
   validateStatus(category, nextStatus);
-  if (!previousStatus) return true;
 
   if (category === "major_law") {
-    const rank = new Map(LAW_STATUSES.map((status, index) => [status, index]));
-    if (rank.get(nextStatus) < rank.get(previousStatus)) {
-      throw new RangeError("A law's tracked status cannot move backwards.");
-    }
     if (nextStatus === "enhanced" && previousStatus !== "passed" && previousStatus !== "enhanced") {
       throw new RangeError("A law must be recorded as passed before it can be marked enhanced.");
+    }
+    if (previousStatus) {
+      const rank = new Map(LAW_STATUSES.map((status, index) => [status, index]));
+      if (rank.get(nextStatus) < rank.get(previousStatus)) {
+        throw new RangeError("A law's tracked status cannot move backwards.");
+      }
     }
   }
 
   if (category === "court_case" || category === "major_court_ruling") {
-    const rank = new Map(COURT_STATUSES.map((status, index) => [status, index]));
-    if (rank.get(nextStatus) < rank.get(previousStatus)) {
-      throw new RangeError("A court matter's tracked status cannot move backwards.");
-    }
     if (nextStatus === "final_ruling" && !["ruling_issued", "appealed", "final_ruling"].includes(previousStatus)) {
       throw new RangeError("A final ruling requires a prior ruling or appeal record.");
+    }
+    if (previousStatus) {
+      const rank = new Map(COURT_STATUSES.map((status, index) => [status, index]));
+      if (rank.get(nextStatus) < rank.get(previousStatus)) {
+        throw new RangeError("A court matter's tracked status cannot move backwards.");
+      }
     }
   }
 
