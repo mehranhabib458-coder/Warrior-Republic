@@ -1,0 +1,57 @@
+import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
+
+const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const repoRoot = path.resolve(appRoot, "..");
+const webDir = path.join(appRoot, "www");
+const sourceDir = path.join(repoRoot, "warrior_republic");
+const sourceHtml = path.join(sourceDir, "index.html");
+const sourcePdf = path.join(sourceDir, "Warrior_Republic_Constitution and Structure.pdf");
+const sourceShellJs = path.join(appRoot, "src", "app-shell.js");
+const sourceShellCss = path.join(appRoot, "src", "app-shell.css");
+const sourceEmblemBase64 = path.join(appRoot, "assets", "wr-emblem.webp.b64");
+
+await rm(webDir, { recursive: true, force: true });
+await mkdir(path.join(webDir, "assets"), { recursive: true });
+
+let html = await readFile(sourceHtml, "utf8");
+
+if (!html.includes('id="wr-app-shell-style"')) {
+  html = html.replace(
+    "</head>",
+    [
+      '<meta name="mobile-web-app-capable" content="yes">',
+      '<meta name="apple-mobile-web-app-capable" content="yes">',
+      '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">',
+      '<meta name="theme-color" content="#081422">',
+      '<link id="wr-app-shell-style" rel="stylesheet" href="./app-shell.css">',
+      "</head>"
+    ].join("\n")
+  );
+}
+
+if (!html.includes('src="./app-shell.js"')) {
+  html = html.replace("</body>", '<script src="./app-shell.js"></script>\n</body>');
+}
+
+await writeFile(path.join(webDir, "index.html"), html, "utf8");
+await copyFile(sourceShellCss, path.join(webDir, "app-shell.css"));
+await copyFile(sourcePdf, path.join(webDir, "Warrior_Republic_Constitution and Structure.pdf"));
+const emblemBase64 = (await readFile(sourceEmblemBase64, "utf8")).trim();
+await writeFile(path.join(webDir, "assets", "wr-emblem.webp"), Buffer.from(emblemBase64, "base64"));
+
+await build({
+  entryPoints: [sourceShellJs],
+  bundle: true,
+  platform: "browser",
+  format: "iife",
+  target: ["es2020"],
+  outfile: path.join(webDir, "app-shell.js"),
+  legalComments: "none",
+  minify: true
+});
+
+console.log("Prepared app bundle from the existing Warrior Republic website.");
+console.log("The original website source files were not modified.");

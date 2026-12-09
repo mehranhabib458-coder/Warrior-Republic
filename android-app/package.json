@@ -1,0 +1,22 @@
+{
+  "name": "warrior-republic-android",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Capacitor Android application shell for the Warrior Republic website.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "prepare:web": "node scripts/prepare-web.mjs",
+    "sync:android": "npm run prepare:web && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.3.8",
+    "esbuild": "0.28.2"
+  }
+}

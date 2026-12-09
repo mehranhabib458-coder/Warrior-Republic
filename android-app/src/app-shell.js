@@ -1,0 +1,468 @@
+import { App } from "@capacitor/app";
+import { Capacitor } from "@capacitor/core";
+
+(() => {
+  "use strict";
+
+  const DEPARTMENTS = [
+    { key: "worldCongress", title: "World Congress", description: "Bills, laws, votes and legislative records." },
+    { key: "judiciary", title: "Judiciary", description: "Court proceedings, decisions and rulings." },
+    { key: "executive", title: "Executive Office", description: "Executive Orders, policies and official actions." },
+    { key: "treaties", title: "Treaty Office", description: "Treaty signing, ratification and publication." },
+    { key: "constitutional", title: "Constitutional Affairs", description: "Constitutional amendments and formal changes." },
+    { key: "government", title: "Government Departments", description: "Appointments and departmental announcements." }
+  ];
+
+  const ROUTE_TAB = {
+    overview: "home",
+    dashboard: "governance",
+    congress: "governance",
+    courts: "governance",
+    constitution: "library",
+    laws: "library",
+    blueprints: "library",
+    treaties: "library",
+    orders: "more",
+    policies: "more"
+  };
+
+  let activeTab = "home";
+  let currentState = { type: "route", key: "overview", tab: "home" };
+  const routeStack = [];
+  let sheetView = null;
+  let returnSheetView = null;
+  let notificationHistory = loadHistory();
+
+  const $ = (selector, root = document) => root.querySelector(selector);
+
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[character]);
+  }
+
+  function loadPreferences() {
+    const defaults = Object.fromEntries(DEPARTMENTS.map(department => [department.key, false]));
+    try {
+      const stored = JSON.parse(localStorage.getItem("wr-app-notification-preferences") || "{}");
+      return { ...defaults, ...stored };
+    } catch {
+      return defaults;
+    }
+  }
+
+  function savePreferences(preferences) {
+    try {
+      localStorage.setItem("wr-app-notification-preferences", JSON.stringify(preferences));
+    } catch (error) {
+      console.warn("Could not save notification preferences:", error);
+    }
+  }
+
+  function loadHistory() {
+    try {
+      const stored = JSON.parse(localStorage.getItem("wr-app-notification-history") || "[]");
+      return Array.isArray(stored) ? stored : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveHistory() {
+    try {
+      localStorage.setItem("wr-app-notification-history", JSON.stringify(notificationHistory.slice(0, 100)));
+    } catch (error) {
+      console.warn("Could not save notification history:", error);
+    }
+  }
+
+  function tabForRoute(route) {
+    return ROUTE_TAB[route] || "more";
+  }
+
+  function setActiveTab(tab) {
+    activeTab = tab;
+    document.querySelectorAll("[data-wr-tab]").forEach(button => {
+      const selected = button.dataset.wrTab === tab;
+      button.setAttribute("aria-current", selected ? "page" : "false");
+    });
+  }
+
+  function routeTo(route) {
+    closeSheet();
+    routeStack.push({ ...currentState });
+    const tab = tabForRoute(route);
+    currentState = { type: "route", key: route, tab };
+    setActiveTab(tab);
+    if (typeof window.navigate === "function") {
+      window.navigate(route);
+    } else {
+      const fallback = document.querySelector('[data-nav="' + CSS.escape(route) + '"]');
+      if (fallback) fallback.click();
+    }
+  }
+
+  function showHub(kind, push = true) {
+    closeSheet();
+    if (push) routeStack.push({ ...currentState });
+    currentState = { type: "hub", hub: kind, tab: kind };
+    setActiveTab(kind);
+    const main = $("#main");
+    if (!main) return;
+
+    const configs = kind === "governance"
+      ? {
+          kicker: "Institutions of the Republic",
+          title: "Governance",
+          intro: "Enter the existing institutional sections of the Warrior Republic.",
+          cards: [
+            ["👑", "President's Desk", "Executive administration and presidential records.", "dashboard"],
+            ["§", "World Congress", "Legislative records and congressional activity.", "congress"],
+            ["⚖", "Judicial Administration", "Judicial administration and court records.", "courts"]
+          ]
+        }
+      : {
+          kicker: "Official records and documents",
+          title: "Constitutional Library",
+          intro: "Open the existing official document collections and legal repositories.",
+          cards: [
+            ["§", "The Constitution", "The supreme constitutional collection and Articles.", "constitution"],
+            ["⚖", "Warrior Lawbook", "Ordinary laws and legal records.", "laws"],
+            ["▤", "Blueprints", "Institutional and governance blueprints.", "blueprints"],
+            ["✧", "Treaties", "Treaty records and agreements.", "treaties"]
+          ]
+        };
+
+    main.innerHTML = `
+      <section class="wr-app-hub" aria-labelledby="wr-app-hub-title">
+        <p class="wr-app-hub-kicker">${escapeHtml(configs.kicker)}</p>
+        <h2 id="wr-app-hub-title">${escapeHtml(configs.title)}</h2>
+        <p class="wr-app-hub-intro">${escapeHtml(configs.intro)}</p>
+        <div class="wr-app-hub-grid">
+          ${configs.cards.map(([symbol, title, description, route]) => `
+            <button type="button" class="wr-app-hub-card" data-wr-route="${escapeHtml(route)}">
+              <span class="wr-app-hub-symbol" aria-hidden="true">${escapeHtml(symbol)}</span>
+              <strong>${escapeHtml(title)}</strong>
+              <span>${escapeHtml(description)}</span>
+            </button>
+          `).join("")}
+        </div>
+        <div class="wr-app-hub-note">These sections open the existing Warrior Republic records. Their legal text and original website content remain the source of truth.</div>
+      </section>
+    `;
+    main.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function goHome() {
+    closeSheet();
+    routeStack.length = 0;
+    currentState = { type: "route", key: "overview", tab: "home" };
+    setActiveTab("home");
+    if (typeof window.navigate === "function") window.navigate("overview");
+  }
+
+  function insertChrome() {
+    if ($("#wr-app-topbar")) return;
+    document.body.classList.add("wr-app-mode");
+
+    const topbar = document.createElement("header");
+    topbar.id = "wr-app-topbar";
+    topbar.innerHTML = `
+      <div class="wr-app-brand">
+        <img class="wr-app-brand-mark" src="./assets/wr-emblem.webp" alt="Warrior Republic official emblem">
+        <div class="wr-app-brand-copy">
+          <strong>WARRIOR REPUBLIC</strong>
+          <span>Official application</span>
+        </div>
+      </div>
+      <button type="button" class="wr-app-icon-button" data-wr-action="notifications" aria-label="Open official notifications">
+        <span aria-hidden="true">♢</span><span class="wr-app-unread-dot" hidden></span>
+      </button>
+    `;
+
+    const bottom = document.createElement("nav");
+    bottom.id = "wr-app-bottomnav";
+    bottom.setAttribute("aria-label", "Main application navigation");
+    bottom.innerHTML = `
+      <button type="button" class="wr-app-tab" data-wr-tab="home" aria-current="page"><span class="wr-app-tab-icon" aria-hidden="true">⌂</span><span>Home</span></button>
+      <button type="button" class="wr-app-tab" data-wr-tab="governance" aria-current="false"><span class="wr-app-tab-icon" aria-hidden="true">🏛</span><span>Governance</span></button>
+      <button type="button" class="wr-app-tab" data-wr-tab="library" aria-current="false"><span class="wr-app-tab-icon" aria-hidden="true">▤</span><span>Library</span></button>
+      <button type="button" class="wr-app-tab" data-wr-tab="more" aria-current="false"><span class="wr-app-tab-icon" aria-hidden="true">☰</span><span>More</span></button>
+    `;
+
+    const backdrop = document.createElement("div");
+    backdrop.id = "wr-app-sheet-backdrop";
+    backdrop.innerHTML = '<section id="wr-app-sheet" role="dialog" aria-modal="true" aria-labelledby="wr-app-sheet-title"></section>';
+
+    document.body.append(topbar, bottom, backdrop);
+    renderNotificationBadge();
+  }
+
+  function setSheet(view) {
+    sheetView = view;
+    const backdrop = $("#wr-app-sheet-backdrop");
+    const sheet = $("#wr-app-sheet");
+    if (!backdrop || !sheet) return;
+    backdrop.classList.add("open");
+    renderSheet();
+    const closeButton = $(".wr-app-sheet-close", sheet);
+    if (closeButton) closeButton.focus();
+  }
+
+  function closeSheet() {
+    const backdrop = $("#wr-app-sheet-backdrop");
+    if (backdrop) backdrop.classList.remove("open");
+    sheetView = null;
+    returnSheetView = null;
+  }
+
+  function sheetHeader(title) {
+    return `
+      <div class="wr-app-sheet-handle" aria-hidden="true"></div>
+      <div class="wr-app-sheet-head">
+        <h2 id="wr-app-sheet-title">${escapeHtml(title)}</h2>
+        <button type="button" class="wr-app-sheet-close" data-wr-action="close-sheet" aria-label="Close panel">×</button>
+      </div>
+    `;
+  }
+
+  function renderNotifications() {
+    const unread = notificationHistory.filter(item => !item.read);
+    const list = notificationHistory.map(item => `
+      <article class="wr-app-notice-card">
+        <div class="category">${escapeHtml(item.department || "Official announcement")}</div>
+        <h3>${escapeHtml(item.title)}</h3>
+        <p>${escapeHtml(item.message || "")}</p>
+      </article>
+    `).join("");
+
+    return `
+      ${sheetHeader("Notifications")}
+      <div class="wr-app-global-notice">
+        <strong>Global official announcements</strong>
+        <p>Major laws, constitutional changes and other designated official announcements are intended for every registered user.</p>
+      </div>
+      <div class="wr-app-sheet-section-title">Official notification history · ${notificationHistory.length}</div>
+      ${list || '<div class="wr-app-empty"><strong>You are all caught up.</strong>No official announcements have been published to this app yet.</div>'}
+      <button type="button" class="wr-app-sheet-link" data-wr-action="preferences">
+        <span class="symbol" aria-hidden="true">⚙</span>
+        <span class="copy"><strong>Manage department subscriptions</strong><small>Choose which department updates to follow.</small></span>
+        <span aria-hidden="true">›</span>
+      </button>
+      ${unread.length ? '<button type="button" class="wr-app-sheet-link" data-wr-action="mark-read"><span class="symbol">✓</span><span class="copy"><strong>Mark all as read</strong></span></button>' : ""}
+    `;
+  }
+
+  function renderPreferences() {
+    const preferences = loadPreferences();
+    const rows = DEPARTMENTS.map(department => `
+      <label class="wr-app-pref-row">
+        <span>
+          <strong>${escapeHtml(department.title)}</strong>
+          <small>${escapeHtml(department.description)}</small>
+        </span>
+        <input type="checkbox" data-wr-pref="${escapeHtml(department.key)}" ${preferences[department.key] ? "checked" : ""} aria-label="Subscribe to ${escapeHtml(department.title)} notifications">
+      </label>
+    `).join("");
+
+    return `
+      ${sheetHeader("Notification preferences")}
+      <div class="wr-app-global-notice">
+        <strong>Global announcements · Always included</strong>
+        <p>Major official announcements are not disabled by department subscription choices. Department switches below add the updates each user wants to follow.</p>
+      </div>
+      <div class="wr-app-sheet-section-title">Department subscriptions</div>
+      ${rows}
+      <p class="wr-app-sheet-copy" style="margin-top:14px">These preferences are currently saved on this device. Account synchronization and real push delivery are part of the notification-service integration stage.</p>
+      <button type="button" class="wr-app-sheet-link" data-wr-action="back-to-notifications"><span class="symbol">‹</span><span class="copy"><strong>Back to notifications</strong></span></button>
+    `;
+  }
+
+  function renderMore() {
+    return `
+      ${sheetHeader("More")}
+      <p class="wr-app-sheet-copy">Additional government sections and application settings.</p>
+      <div class="wr-app-sheet-section-title">Executive and policy records</div>
+      <button type="button" class="wr-app-sheet-link" data-wr-route="orders"><span class="symbol">⌘</span><span class="copy"><strong>Executive Orders</strong><small>Orders issued by the Executive Office.</small></span><span>›</span></button>
+      <button type="button" class="wr-app-sheet-link" data-wr-route="policies"><span class="symbol">▤</span><span class="copy"><strong>Policies</strong><small>Official policies and administrative records.</small></span><span>›</span></button>
+      <div class="wr-app-sheet-section-title">Application settings</div>
+      <button type="button" class="wr-app-sheet-link" data-wr-action="preferences"><span class="symbol">⚙</span><span class="copy"><strong>Notification preferences</strong><small>Manage department subscriptions.</small></span><span>›</span></button>
+      <button type="button" class="wr-app-sheet-link" data-wr-action="theme"><span class="symbol">◐</span><span class="copy"><strong>Change appearance</strong><small>Switch the existing website theme.</small></span><span>›</span></button>
+      <div class="wr-app-reading-label">The original Warrior Republic content and document records remain in the existing website source.</div>
+    `;
+  }
+
+  function renderSheet() {
+    const sheet = $("#wr-app-sheet");
+    if (!sheet) return;
+    if (sheetView === "notifications") sheet.innerHTML = renderNotifications();
+    else if (sheetView === "preferences") sheet.innerHTML = renderPreferences();
+    else sheet.innerHTML = renderMore();
+  }
+
+  function renderNotificationBadge() {
+    const dot = $(".wr-app-unread-dot");
+    if (!dot) return;
+    dot.hidden = !notificationHistory.some(item => !item.read);
+  }
+
+  function openNotifications() {
+    setActiveTab(activeTab);
+    setSheet("notifications");
+  }
+
+  function updateReadingMode() {
+    const reading = Boolean($("#reader.open") || $("#pdfViewer.open"));
+    document.body.classList.toggle("wr-reading-document", reading);
+  }
+
+  function handleBackButton() {
+    if (sheetView) {
+      closeSheet();
+      return;
+    }
+    const pdfViewer = $("#pdfViewer.open");
+    if (pdfViewer) {
+      const closePdf = $('[data-pdf-act="close"]');
+      if (closePdf) closePdf.click();
+      return;
+    }
+    const reader = $("#reader.open");
+    if (reader) {
+      const closeReader = $('[data-act="close-reader"]');
+      if (closeReader) closeReader.click();
+      return;
+    }
+    const previous = routeStack.pop();
+    if (previous) {
+      currentState = previous;
+      if (previous.type === "hub") showHub(previous.hub, false);
+      else {
+        setActiveTab(previous.tab || "home");
+        if (typeof window.navigate === "function") window.navigate(previous.key || "overview");
+      }
+      return;
+    }
+    if (currentState.type === "hub" || currentState.key !== "overview") {
+      goHome();
+      return;
+    }
+    if (Capacitor.isNativePlatform()) App.exitApp();
+  }
+
+  function registerOfficialNotification(item) {
+    if (!item || typeof item.title !== "string" || !item.title.trim()) return;
+    const record = {
+      id: String(item.id || Date.now()),
+      department: String(item.department || "Official announcement").slice(0, 80),
+      title: item.title.slice(0, 160),
+      message: String(item.message || "").slice(0, 800),
+      read: false,
+      createdAt: item.createdAt || new Date().toISOString()
+    };
+    notificationHistory = [record, ...notificationHistory.filter(old => old.id !== record.id)].slice(0, 100);
+    saveHistory();
+    renderNotificationBadge();
+  }
+
+  function bindEvents() {
+    document.addEventListener("click", event => {
+      const navButton = event.target.closest("[data-wr-tab]");
+      if (navButton) {
+        const tab = navButton.dataset.wrTab;
+        if (tab === "home") goHome();
+        else if (tab === "governance" || tab === "library") showHub(tab);
+        else if (tab === "more") setSheet("more");
+        return;
+      }
+
+      const appRoute = event.target.closest("[data-wr-route]");
+      if (appRoute) {
+        event.preventDefault();
+        const route = appRoute.dataset.wrRoute;
+        closeSheet();
+        routeTo(route);
+        return;
+      }
+
+      const action = event.target.closest("[data-wr-action]");
+      if (action) {
+        const name = action.dataset.wrAction;
+        if (name === "notifications") openNotifications();
+        else if (name === "close-sheet") closeSheet();
+        else if (name === "preferences") {
+          returnSheetView = sheetView === "notifications" ? "notifications" : "more";
+          setSheet("preferences");
+        }
+        else if (name === "back-to-notifications") setSheet(returnSheetView || "notifications");
+        else if (name === "theme") {
+          closeSheet();
+          const themeButton = $("#themeBtn");
+          if (themeButton) themeButton.click();
+        }
+        else if (name === "mark-read") {
+          notificationHistory = notificationHistory.map(item => ({ ...item, read: true }));
+          saveHistory();
+          renderNotificationBadge();
+          renderSheet();
+        }
+        return;
+      }
+
+      if (event.target.id === "wr-app-sheet-backdrop") closeSheet();
+    });
+
+    document.addEventListener("change", event => {
+      const input = event.target.closest("[data-wr-pref]");
+      if (!input) return;
+      const preferences = loadPreferences();
+      preferences[input.dataset.wrPref] = input.checked;
+      savePreferences(preferences);
+    });
+
+    document.addEventListener("click", event => {
+      const existingNav = event.target.closest("[data-nav]");
+      if (!existingNav) return;
+      const route = existingNav.dataset.nav;
+      if (route === "overview" && currentState.key === "overview") return;
+      routeStack.push({ ...currentState });
+      const tab = tabForRoute(route);
+      currentState = { type: "route", key: route, tab };
+      setActiveTab(tab);
+    }, true);
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && sheetView) closeSheet();
+    });
+
+    window.addEventListener("wr:official-notification", event => {
+      registerOfficialNotification(event.detail);
+      if (sheetView === "notifications") renderSheet();
+    });
+  }
+
+  function boot() {
+    insertChrome();
+    bindEvents();
+    const observer = new MutationObserver(updateReadingMode);
+    ["reader", "pdfViewer"].forEach(id => {
+      const element = document.getElementById(id);
+      if (element) observer.observe(element, { attributes: true, attributeFilter: ["class"] });
+    });
+    updateReadingMode();
+    setActiveTab("home");
+
+    if (Capacitor.isNativePlatform()) {
+      App.addListener("backButton", handleBackButton).catch(error => {
+        console.warn("Could not register Android back-button handler:", error);
+      });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot, { once: true });
+  } else {
+    boot();
+  }
+})();

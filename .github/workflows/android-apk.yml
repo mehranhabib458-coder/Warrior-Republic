@@ -1,0 +1,84 @@
+name: Build Warrior Republic Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/android-app-foundation
+      - main
+    paths:
+      - "android-app/**"
+      - "warrior_republic/index.html"
+      - "warrior_republic/Warrior_Republic_Constitution and Structure.pdf"
+      - ".github/workflows/android-apk.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: warrior-republic-android
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build Android debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      # Capacitor 8 uses Android API 36. Use the runner's SDK command-line tools
+      # without installing the retired SDK package named "tools".
+      - name: Configure Android SDK
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+
+      - name: Accept Android SDK licenses and install API 36
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Install app dependencies
+        working-directory: android-app
+        run: npm install --no-audit --no-fund
+
+      - name: Prepare app web bundle
+        working-directory: android-app
+        run: npm run prepare:web
+
+      - name: Generate Capacitor Android project
+        working-directory: android-app
+        run: npx cap add android
+
+      - name: Sync web bundle into Android project
+        working-directory: android-app
+        run: npx cap sync android
+
+      - name: Build debug APK
+        working-directory: android-app/android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: warrior-republic-android-debug
+          path: android-app/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
