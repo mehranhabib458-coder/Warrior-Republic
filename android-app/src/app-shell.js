@@ -15,13 +15,13 @@ import { Capacitor } from "@capacitor/core";
 
   const ROUTE_TAB = {
     overview: "home",
-    dashboard: "governance",
-    congress: "governance",
-    courts: "governance",
-    constitution: "library",
-    laws: "library",
-    blueprints: "library",
-    treaties: "library",
+    dashboard: "home",
+    congress: "home",
+    courts: "home",
+    constitution: "home",
+    laws: "home",
+    blueprints: "home",
+    treaties: "home",
     orders: "more",
     policies: "more"
   };
@@ -105,8 +105,8 @@ import { Capacitor } from "@capacitor/core";
   function showHub(kind, push = true) {
     closeSheet();
     if (push) routeStack.push({ ...currentState });
-    currentState = { type: "hub", hub: kind, tab: kind };
-    setActiveTab(kind);
+    currentState = { type: "hub", hub: kind, tab: "home" };
+    setActiveTab("home");
     const main = $("#main");
     if (!main) return;
 
@@ -154,6 +154,105 @@ import { Capacitor } from "@capacitor/core";
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
+
+  function showChats(push = true) {
+    closeSheet();
+    if (push) routeStack.push({ ...currentState });
+    currentState = { type: "app-page", key: "chats", tab: "chats" };
+    setActiveTab("chats");
+    const main = $("#main");
+    if (!main) return;
+
+    main.innerHTML = `
+      <section class="wr-app-page" aria-labelledby="wr-app-chat-title">
+        <p class="wr-app-page-kicker">Conversations</p>
+        <h2 id="wr-app-chat-title">Chats</h2>
+        <p class="wr-app-page-intro">A dedicated place for official conversations within the Warrior Republic application.</p>
+        <div class="wr-app-chat-empty">
+          <div class="wr-app-chat-empty-icon" aria-hidden="true">✉</div>
+          <h3>No conversations yet</h3>
+          <p>Your official conversations will appear here after secure messaging is connected.</p>
+        </div>
+        <div class="wr-app-page-grid">
+          <article class="wr-app-page-card">
+            <span class="symbol" aria-hidden="true">🏛</span>
+            <strong>Institutional messages</strong>
+            <span>Future verified conversations with authorized government offices.</span>
+          </article>
+          <article class="wr-app-page-card">
+            <span class="symbol" aria-hidden="true">✉</span>
+            <strong>Direct conversations</strong>
+            <span>Future private messages between authenticated members.</span>
+          </article>
+        </div>
+        <p class="wr-app-page-note">Messaging is not active yet. No messages are sent or received from this screen. Secure accounts, a messaging server and abuse-reporting controls must be connected before launch.</p>
+      </section>
+    `;
+    main.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function showMorePage(push = true) {
+    closeSheet();
+    if (push) routeStack.push({ ...currentState });
+    currentState = { type: "app-page", key: "more", tab: "more" };
+    setActiveTab("more");
+    const main = $("#main");
+    if (!main) return;
+
+    main.innerHTML = `
+      <section class="wr-app-page" aria-labelledby="wr-app-more-title">
+        <p class="wr-app-page-kicker">Application menu</p>
+        <h2 id="wr-app-more-title">More</h2>
+        <p class="wr-app-page-intro">Access the Republic's institutions, official records and application controls.</p>
+        <div class="wr-app-page-section-title">Institutions and records</div>
+        <div class="wr-app-page-grid">
+          <button type="button" class="wr-app-page-card" data-wr-hub="governance">
+            <span class="symbol" aria-hidden="true">🏛</span>
+            <strong>Governance</strong>
+            <span>President's Desk, World Congress and Judicial Administration.</span>
+          </button>
+          <button type="button" class="wr-app-page-card" data-wr-hub="library">
+            <span class="symbol" aria-hidden="true">▤</span>
+            <strong>Constitutional Library</strong>
+            <span>The Constitution, Warrior Lawbook, blueprints and treaties.</span>
+          </button>
+          <button type="button" class="wr-app-page-card" data-wr-route="orders">
+            <span class="symbol" aria-hidden="true">⌘</span>
+            <strong>Executive Orders</strong>
+            <span>Official executive orders and records.</span>
+          </button>
+          <button type="button" class="wr-app-page-card" data-wr-route="policies">
+            <span class="symbol" aria-hidden="true">▧</span>
+            <strong>Policies</strong>
+            <span>Government policies and administrative records.</span>
+          </button>
+        </div>
+        <div class="wr-app-page-section-title">Application controls</div>
+        <div class="wr-app-page-grid">
+          <button type="button" class="wr-app-page-card" data-wr-action="notifications">
+            <span class="symbol" aria-hidden="true">♢</span>
+            <strong>Notifications</strong>
+            <span>View official announcement history.</span>
+          </button>
+          <button type="button" class="wr-app-page-card" data-wr-action="preferences">
+            <span class="symbol" aria-hidden="true">⚙</span>
+            <strong>Notification preferences</strong>
+            <span>Choose department updates to follow.</span>
+          </button>
+          <button type="button" class="wr-app-page-card" data-wr-action="theme">
+            <span class="symbol" aria-hidden="true">◐</span>
+            <strong>Appearance</strong>
+            <span>Switch between the existing light and dark themes.</span>
+          </button>
+        </div>
+        <p class="wr-app-page-note">The website remains the source of truth for official text and documents. The app changes the navigation experience, not the underlying legal records.</p>
+      </section>
+    `;
+    main.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
   function goHome() {
     closeSheet();
     routeStack.length = 0;
@@ -186,8 +285,7 @@ import { Capacitor } from "@capacitor/core";
     bottom.setAttribute("aria-label", "Main application navigation");
     bottom.innerHTML = `
       <button type="button" class="wr-app-tab" data-wr-tab="home" aria-current="page"><span class="wr-app-tab-icon" aria-hidden="true">⌂</span><span>Home</span></button>
-      <button type="button" class="wr-app-tab" data-wr-tab="governance" aria-current="false"><span class="wr-app-tab-icon" aria-hidden="true">🏛</span><span>Governance</span></button>
-      <button type="button" class="wr-app-tab" data-wr-tab="library" aria-current="false"><span class="wr-app-tab-icon" aria-hidden="true">▤</span><span>Library</span></button>
+      <button type="button" class="wr-app-tab" data-wr-tab="chats" aria-current="false"><span class="wr-app-tab-icon" aria-hidden="true">✉</span><span>Chats</span></button>
       <button type="button" class="wr-app-tab" data-wr-tab="more" aria-current="false"><span class="wr-app-tab-icon" aria-hidden="true">☰</span><span>More</span></button>
     `;
 
@@ -338,13 +436,15 @@ import { Capacitor } from "@capacitor/core";
     if (previous) {
       currentState = previous;
       if (previous.type === "hub") showHub(previous.hub, false);
+      else if (previous.type === "app-page" && previous.key === "chats") showChats(false);
+      else if (previous.type === "app-page" && previous.key === "more") showMorePage(false);
       else {
         setActiveTab(previous.tab || "home");
         if (typeof window.navigate === "function") window.navigate(previous.key || "overview");
       }
       return;
     }
-    if (currentState.type === "hub" || currentState.key !== "overview") {
+    if (currentState.type === "hub" || currentState.type === "app-page" || currentState.key !== "overview") {
       goHome();
       return;
     }
@@ -372,8 +472,15 @@ import { Capacitor } from "@capacitor/core";
       if (navButton) {
         const tab = navButton.dataset.wrTab;
         if (tab === "home") goHome();
-        else if (tab === "governance" || tab === "library") showHub(tab);
-        else if (tab === "more") setSheet("more");
+        else if (tab === "chats") showChats();
+        else if (tab === "more") showMorePage();
+        return;
+      }
+
+      const appHub = event.target.closest("[data-wr-hub]");
+      if (appHub) {
+        event.preventDefault();
+        showHub(appHub.dataset.wrHub);
         return;
       }
 
