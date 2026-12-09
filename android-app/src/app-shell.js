@@ -102,6 +102,12 @@ import { FirebaseRuntime } from "./firebase-runtime.js";
     } catch (error) {
       console.warn("Could not save notification preferences:", error);
     }
+    if (signedInUser && FirebaseRuntime.configured) {
+      FirebaseRuntime.updateNotificationPreferences(preferences).catch(error => {
+        notificationStatusMessage = `Could not sync preferences: ${error.message}`;
+        if (sheetView === "preferences") renderSheet();
+      });
+    }
   }
 
   function loadHistory() {
@@ -624,19 +630,26 @@ import { FirebaseRuntime } from "./firebase-runtime.js";
   function renderNotifications() {
     const unread = notificationHistory.filter(item => !item.read);
     const list = notificationHistory.map(item => `
-      <article class="wr-app-notice-card">
-        <div class="category">${escapeHtml(item.department || "Official announcement")}</div>
+      <article class="wr-app-notice-card ${item.read ? "" : "unread"}">
+        <div class="category">${escapeHtml(item.department || "Official announcement")} · ${escapeHtml(String(item.status || "published").replaceAll("_", " "))}</div>
         <h3>${escapeHtml(item.title)}</h3>
         <p>${escapeHtml(item.message || "")}</p>
+        ${item.trackingComplete ? '<span class="wr-app-notice-complete">Tracking complete</span>' : ""}
       </article>
     `).join("");
+
+    const pushAction = signedInUser
+      ? '<button type="button" class="wr-app-sheet-link" data-wr-action="enable-push"><span class="symbol">♢</span><span class="copy"><strong>Enable notifications on this device</strong><small>Register this Android device for official alerts and chat messages.</small></span><span>›</span></button>'
+      : '<p class="wr-app-sheet-copy">Sign in through Chats to register this device for push notifications.</p>';
 
     return `
       ${sheetHeader("Notifications")}
       <div class="wr-app-global-notice">
         <strong>Global official announcements</strong>
-        <p>Major laws, constitutional changes and other designated official announcements are intended for every registered user.</p>
+        <p>Major laws, constitutional changes, designated court rulings and other critical announcements are delivered to every subscribed app account, regardless of department preferences.</p>
       </div>
+      ${notificationStatusMessage ? `<p class="wr-app-chat-status" role="status">${escapeHtml(notificationStatusMessage)}</p>` : ""}
+      ${pushAction}
       <div class="wr-app-sheet-section-title">Official notification history · ${notificationHistory.length}</div>
       ${list || '<div class="wr-app-empty"><strong>You are all caught up.</strong>No official announcements have been published to this app yet.</div>'}
       <button type="button" class="wr-app-sheet-link" data-wr-action="preferences">
@@ -668,7 +681,7 @@ import { FirebaseRuntime } from "./firebase-runtime.js";
       </div>
       <div class="wr-app-sheet-section-title">Department subscriptions</div>
       ${rows}
-      <p class="wr-app-sheet-copy" style="margin-top:14px">These preferences are currently saved on this device. Account synchronization and real push delivery are part of the notification-service integration stage.</p>
+      <p class="wr-app-sheet-copy" style="margin-top:14px">Preferences are saved on this device and synchronized to your verified account when signed in. Global announcements remain included regardless of these department switches.</p>
       <button type="button" class="wr-app-sheet-link" data-wr-action="back-to-notifications"><span class="symbol">‹</span><span class="copy"><strong>Back to notifications</strong></span></button>
     `;
   }
@@ -752,17 +765,94 @@ import { FirebaseRuntime } from "./firebase-runtime.js";
 
   function registerOfficialNotification(item) {
     if (!item || typeof item.title !== "string" || !item.title.trim()) return;
+    const id = String(item.id || item.eventId || Date.now());
+    const previous = notificationHistory.find(old => old.id === id);
     const record = {
-      id: String(item.id || Date.now()),
-      department: String(item.department || "Official announcement").slice(0, 80),
+      id,
+      category: String(item.category || previous?.category || "general").slice(0, 48),
+      department: String(item.department || previous?.department || "Official announcement").slice(0, 80),
+      status: String(item.status || previous?.status || "published").slice(0, 40),
       title: item.title.slice(0, 160),
       message: String(item.message || "").slice(0, 800),
-      read: false,
-      createdAt: item.createdAt || new Date().toISOString()
+      isGlobal: item.isGlobal === true || previous?.isGlobal === true,
+      trackingComplete: item.trackingComplete === true || previous?.trackingComplete === true,
+      read: typeof item.read === "boolean" ? item.read : Boolean(previous?.read),
+      createdAt: item.createdAt || previous?.createdAt || new Date().toISOString()
     };
     notificationHistory = [record, ...notificationHistory.filter(old => old.id !== record.id)].slice(0, 100);
     saveHistory();
     renderNotificationBadge();
+  }
+
+  async function syncOfficialNotificationFeed() {
+    if (!signedInUser || !FirebaseRuntime.configured) return;
+    const result = await FirebaseRuntime.getNotificationFeed();
+    (result.notifications || []).reverse().forEach(item => {
+      registerOfficialNotification({ ...item, id: item.eventId });
+    });
+    if (sheetView === "notifications") renderSheet();
+  }
+
+  function handleIncomingPush(notification) {
+    const data = notification && notification.data ? notification.data : {};
+    if (data.kind === "chat") return;
+    if (data.eventId) {
+      registerOfficialNotification({
+        id: data.eventId,
+        title: notification.title || "Official update",
+        message: notification.body || "",
+        department: data.department,
+        category: data.category,
+        status: data.status,
+        isGlobal: data.isGlobal === "true",
+        trackingComplete: data.trackingComplete === "true",
+        createdAt: new Date().toISOString()
+      });
+      if (sheetView === "notifications") renderSheet();
+      if (signedInUser) syncOfficialNotificationFeed().catch(error => console.warn(error));
+    }
+  }
+
+  function handleNotificationTap(notification) {
+    const data = notification && notification.data ? notification.data : {};
+    if (data.kind === "chat" && data.conversationId && signedInUser) {
+      if (unsubscribeConversations) {
+        unsubscribeConversations();
+        unsubscribeConversations = null;
+      }
+      showChats(false);
+      showChatThread(data.conversationId, false);
+      return;
+    }
+    if (data.eventId) {
+      handleIncomingPush(notification);
+      openNotifications();
+    }
+  }
+
+  function configureFirebaseSession() {
+    if (!FirebaseRuntime.configured) return;
+    FirebaseRuntime.configurePushListeners(handleIncomingPush, handleNotificationTap);
+    FirebaseRuntime.watchAuth(user => {
+      signedInUser = user || null;
+      if (!signedInUser) {
+        if (unsubscribeConversations) unsubscribeConversations();
+        if (unsubscribeMessages) unsubscribeMessages();
+        unsubscribeConversations = null;
+        unsubscribeMessages = null;
+        activeConversationId = null;
+      } else {
+        chatStatusMessage = "";
+        FirebaseRuntime.updateNotificationPreferences(loadPreferences()).catch(error => {
+          console.warn("Could not sync member notification preferences:", error);
+        });
+        syncOfficialNotificationFeed().catch(error => {
+          console.warn("Could not load official notification history:", error);
+        });
+      }
+      if (currentState.type === "app-page" && currentState.key === "chats") showChats(false);
+      if (sheetView === "notifications") renderSheet();
+    });
   }
 
   function bindEvents() {
