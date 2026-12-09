@@ -103,9 +103,9 @@ import { LocalNotifications } from "@capacitor/local-notifications";
     } catch (error) {
       console.warn("Could not save notification preferences:", error);
     }
-    if (signedInUser && FirebaseRuntime.configured) {
+    if (Capacitor.isNativePlatform() && FirebaseRuntime.configured) {
       FirebaseRuntime.updateNotificationPreferences(preferences).catch(error => {
-        notificationStatusMessage = `Could not sync preferences: ${error.message}`;
+        notificationStatusMessage = `Could not update notification subscriptions: ${error.message}`;
         if (sheetView === "preferences") renderSheet();
       });
     }
@@ -639,9 +639,9 @@ import { LocalNotifications } from "@capacitor/local-notifications";
       </article>
     `).join("");
 
-    const pushAction = signedInUser
-      ? '<button type="button" class="wr-app-sheet-link" data-wr-action="enable-push"><span class="symbol">♢</span><span class="copy"><strong>Enable notifications on this device</strong><small>Register this Android device for official alerts and chat messages.</small></span><span>›</span></button>'
-      : '<p class="wr-app-sheet-copy">Sign in through Chats to register this device for push notifications.</p>';
+    const pushAction = Capacitor.isNativePlatform()
+      ? '<button type="button" class="wr-app-sheet-link" data-wr-action="enable-push"><span class="symbol">♢</span><span class="copy"><strong>Enable notifications on this device</strong><small>Subscribe this device to global announcements and selected department topics.</small></span><span>›</span></button>'
+      : '<p class="wr-app-sheet-copy">Install the Android app to receive push notifications.</p>';
 
     const testAction = Capacitor.isNativePlatform()
       ? '<button type="button" class="wr-app-sheet-link" data-wr-action="test-notification"><span class="symbol">✓</span><span class="copy"><strong>Send a test notification</strong><small>Show a real sample alert on this Android device. No sign-in required.</small></span><span>›</span></button>'
@@ -802,21 +802,23 @@ import { LocalNotifications } from "@capacitor/local-notifications";
   function handleIncomingPush(notification) {
     const data = notification && notification.data ? notification.data : {};
     if (data.kind === "chat") return;
-    if (data.eventId) {
-      registerOfficialNotification({
-        id: data.eventId,
-        title: notification.title || "Official update",
-        message: notification.body || "",
-        department: data.department,
-        category: data.category,
-        status: data.status,
-        isGlobal: data.isGlobal === "true",
-        trackingComplete: data.trackingComplete === "true",
-        createdAt: new Date().toISOString()
-      });
-      if (sheetView === "notifications") renderSheet();
-      if (signedInUser) syncOfficialNotificationFeed().catch(error => console.warn(error));
-    }
+    const title = String(notification && notification.title || "Official update");
+    const message = String(notification && notification.body || "");
+    if (!message && title === "Official update" && !data.eventId) return;
+
+    registerOfficialNotification({
+      id: data.eventId || data.messageId || `fcm-${Date.now()}`,
+      title,
+      message,
+      department: data.department || "Republic-wide",
+      category: data.category || "announcement",
+      status: data.status || "published",
+      isGlobal: data.isGlobal === "true" || data.isGlobal === true || !data.department,
+      trackingComplete: data.trackingComplete === "true" || data.trackingComplete === true,
+      createdAt: new Date().toISOString()
+    });
+    if (sheetView === "notifications") renderSheet();
+    if (signedInUser && data.eventId) syncOfficialNotificationFeed().catch(error => console.warn(error));
   }
 
   async function sendTestNotification() {
@@ -885,7 +887,7 @@ import { LocalNotifications } from "@capacitor/local-notifications";
       showChatThread(data.conversationId, false);
       return;
     }
-    if (data.eventId) {
+    if (data.eventId || notification.title || notification.body) {
       handleIncomingPush(notification);
       openNotifications();
     }
@@ -894,6 +896,9 @@ import { LocalNotifications } from "@capacitor/local-notifications";
   function configureFirebaseSession() {
     if (!FirebaseRuntime.configured) return;
     FirebaseRuntime.configurePushListeners(handleIncomingPush, handleNotificationTap);
+    FirebaseRuntime.restorePushSubscriptions(loadPreferences()).catch(error => {
+      console.warn("Could not restore announcement topic subscriptions:", error);
+    });
     FirebaseRuntime.watchAuth(user => {
       signedInUser = user || null;
       if (!signedInUser) {
@@ -1063,7 +1068,7 @@ import { LocalNotifications } from "@capacitor/local-notifications";
           notificationStatusMessage = "Registering this Android device…";
           renderSheet();
           FirebaseRuntime.enablePush(loadPreferences()).then(() => {
-            notificationStatusMessage = "This device is registered for official push notifications.";
+            notificationStatusMessage = "This device is subscribed to global announcements and selected departments.";
           }).catch(error => {
             notificationStatusMessage = error.message || "Push registration failed.";
           }).finally(() => {

@@ -46,11 +46,15 @@ The debug APK is created at:
 
 ## Notification status
 
-The app currently has a local notification centre, local department preferences, unread indicators and a `wr:official-notification` event hook for future verified announcements.
+The app includes Firebase Cloud Messaging topic subscriptions for Spark-compatible public announcements. Each opted-in device subscribes to the global topic `wr-official-global`; selected department preferences subscribe it to `wr-dept-<department-key>` topics. The Firebase Console Notifications composer can send public announcement messages to those topics without deploying Cloud Functions.
 
-Real multi-user push notifications are **not active yet**. They require an authenticated publishing service, a notification database, Firebase Cloud Messaging configuration, Android Firebase app registration and secure server-side credentials. Those credentials must never be committed to this repository.
+Notification preferences are stored on the device. Foreground and tapped FCM notifications are added to local notification history. Secure multi-user feeds, private-message alerts and verified server-side publishing remain backend features; the current Cloud Functions backend requires Blaze to deploy, so it is not used for this free topic delivery path.
 
-The user-approved rule that designated major official announcements are global is represented in the interface. Department subscriptions add selected department updates. The preferences are currently device-local; account synchronization and verified delivery remain to be integrated.
+### Build Firebase configuration safely
+
+The GitHub Actions build reads the full Android `google-services.json` from the repository Actions secret `WR_GOOGLE_SERVICES_JSON`. The build validates that the file includes package `org.warriorrepublic.mobile`, writes it only into ignored build configuration, and derives the Firebase JavaScript settings needed by the app. It never prints the config or commits it.
+
+If this secret is missing, the workflow uses example placeholders. The APK can build, but Firebase features remain inactive. Never add `google-services.json`, service-account keys or other credentials to Git.
 
 ## Messaging status
 

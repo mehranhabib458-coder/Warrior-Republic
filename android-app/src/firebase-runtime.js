@@ -62,25 +62,23 @@ async function call(name, payload = {}) {
   return result.data;
 }
 
-function getDeviceId() {
-  const key = "wr-app-device-id";
-  try {
-    let id = localStorage.getItem(key);
-    if (!id) {
-      id = typeof crypto.randomUUID === "function"
-        ? crypto.randomUUID().replaceAll("-", "")
-        : `wr${Date.now().toString(36)}${Math.random().toString(36).slice(2, 14)}`;
-      localStorage.setItem(key, id);
-    }
-    return id;
-  } catch {
-    return `wr${Date.now().toString(36)}${Math.random().toString(36).slice(2, 14)}`;
-  }
+const GLOBAL_ANNOUNCEMENTS_TOPIC = "wr-official-global";
+const DEPARTMENT_TOPIC_PREFIX = "wr-dept-";
+const PUSH_DEPARTMENTS = ["worldCongress", "judiciary", "executive", "treaties", "constitutional", "government"];
+const PUSH_ENABLED_KEY = "wr-app-push-enabled";
+
+async function applyTopicSubscriptions(preferences = {}) {
+  const tasks = [
+    FirebaseMessaging.subscribeToTopic({ topic: GLOBAL_ANNOUNCEMENTS_TOPIC }),
+    ...PUSH_DEPARTMENTS.map(key => preferences[key]
+      ? FirebaseMessaging.subscribeToTopic({ topic: `${DEPARTMENT_TOPIC_PREFIX}${key}` })
+      : FirebaseMessaging.unsubscribeFromTopic({ topic: `${DEPARTMENT_TOPIC_PREFIX}${key}` }))
+  ];
+  await Promise.all(tasks);
 }
 
 async function registerCurrentDevice(preferences = {}) {
   ensureConfigured();
-  if (!auth.currentUser) throw new Error("Sign in before enabling notifications.");
   if (!Capacitor.isNativePlatform()) {
     throw new Error("Push notifications are available in the Android application, not this browser preview.");
   }
@@ -99,22 +97,29 @@ async function registerCurrentDevice(preferences = {}) {
   await FirebaseMessaging.createChannel({
     id: "official_updates",
     name: "Official updates",
-    description: "Official Warrior Republic announcements and private-message alerts.",
+    description: "Official Warrior Republic announcements.",
     importance: 4
   });
 
   const tokenResult = await FirebaseMessaging.getToken();
   if (!tokenResult.token) throw new Error("Firebase did not return a device notification token.");
 
-  const deviceId = getDeviceId();
-  const result = await call("registerPushDevice", {
-    deviceId,
-    fcmToken: tokenResult.token,
-    platform: "android",
-    preferences,
-    notificationsEnabled: true
-  });
-  return { ...result, deviceId };
+  await applyTopicSubscriptions(preferences);
+  localStorage.setItem(PUSH_ENABLED_KEY, "true");
+  return { success: true, topics: [GLOBAL_ANNOUNCEMENTS_TOPIC] };
+}
+
+async function restorePushSubscriptions(preferences = {}) {
+  ensureConfigured();
+  if (!Capacitor.isNativePlatform() || localStorage.getItem(PUSH_ENABLED_KEY) !== "true") return;
+  const permissions = await FirebaseMessaging.checkPermissions();
+  if (permissions.receive !== "granted") return;
+  await applyTopicSubscriptions(preferences);
+}
+
+async function syncPushTopics(preferences = {}) {
+  if (!Capacitor.isNativePlatform() || localStorage.getItem(PUSH_ENABLED_KEY) !== "true") return;
+  await applyTopicSubscriptions(preferences);
 }
 
 function configurePushListeners(onNotification, onNotificationTap) {
@@ -132,34 +137,6 @@ function configurePushListeners(onNotification, onNotificationTap) {
       event && event.notification ? event.notification : {}
     );
   }).catch(error => console.warn("Could not attach notification tap listener:", error));
-
-  FirebaseMessaging.addListener("tokenReceived", async event => {
-    if (!auth || !auth.currentUser || !event || !event.token) return;
-    try {
-      await call("registerPushDevice", {
-        deviceId: getDeviceId(),
-        fcmToken: event.token,
-        platform: "android",
-        preferences: {},
-        notificationsEnabled: true
-      });
-    } catch (error) {
-      console.warn("Could not refresh the official notification token:", error);
-    }
-  }).catch(error => console.warn("Could not attach token listener:", error));
-}
-
-async function removeCurrentDevice() {
-  if (!configured || !auth || !auth.currentUser) return;
-  try {
-    await call("unregisterPushDevice", { deviceId: getDeviceId() });
-  } catch (error) {
-    console.warn("Could not unregister the notification device:", error);
-  }
-  if (Capacitor.isNativePlatform()) {
-    try { await FirebaseMessaging.deleteToken(); }
-    catch (error) { console.warn("Could not delete the Firebase notification token:", error); }
-  }
 }
 
 export const FirebaseRuntime = {
@@ -182,7 +159,6 @@ export const FirebaseRuntime = {
 
   async signOut() {
     if (!this.configured) return;
-    await removeCurrentDevice();
     await signOut(auth);
   },
 
@@ -213,11 +189,16 @@ export const FirebaseRuntime = {
   },
 
   async updateNotificationPreferences(preferences) {
-    return call("updateNotificationPreferences", { preferences });
+    await syncPushTopics(preferences);
+    return { success: true };
   },
 
   async enablePush(preferences) {
     return registerCurrentDevice(preferences);
+  },
+
+  async restorePushSubscriptions(preferences) {
+    return restorePushSubscriptions(preferences);
   },
 
   configurePushListeners,
