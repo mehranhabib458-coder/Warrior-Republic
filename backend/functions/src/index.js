@@ -28,6 +28,13 @@ function requireAuth(request) {
   return request.auth.uid;
 }
 
+function validateUid(value, label = "User UID") {
+  if (typeof value !== "string" || !/^[A-Za-z0-9_-]{2,128}$/.test(value)) {
+    throw new HttpsError("invalid-argument", `${label} is invalid.`);
+  }
+  return value;
+}
+
 function requirePublisher(request) {
   const uid = requireAuth(request);
   const claims = request.auth.token || {};
@@ -127,7 +134,7 @@ async function notifyUser(uid, title, body, data) {
 exports.provisionMember = onCall({ region: REGION }, async request => {
   try {
     requirePublisher(request);
-    const uid = validateId(request.data && request.data.uid, "Member UID");
+    const uid = validateUid(request.data && request.data.uid, "Member UID");
     const displayName = String(request.data.displayName || "").trim().slice(0, 100);
     const institutionalRole = String(request.data.institutionalRole || "member").trim().slice(0, 80);
 
@@ -165,8 +172,17 @@ exports.registerPushDevice = onCall({ region: REGION }, async request => {
     const deviceRef = db.collection("pushDevices").doc(`${uid}_${deviceId}`);
     const current = await deviceRef.get();
     const previous = current.exists ? current.data() : {};
-    const preferences = normalizePreferences(request.data.preferences, previous.preferences || {});
+    const member = await db.collection("users").doc(uid).get();
+    const memberPreferences = member.exists ? member.data().notificationPreferences || {} : {};
+    const preferences = normalizePreferences(
+      request.data.preferences,
+      previous.preferences || memberPreferences
+    );
     const notificationsEnabled = request.data.notificationsEnabled !== false;
+
+    await db.collection("users").doc(uid).set({
+      notificationPreferences: preferences
+    }, { merge: true });
 
     await deviceRef.set({
       uid,
@@ -249,6 +265,7 @@ exports.publishOfficialUpdate = onCall({ region: REGION, timeoutSeconds: 120 }, 
         title: announcement.title,
         latestEventId: announcement.eventId,
         trackingComplete: announcement.trackingComplete,
+        isGlobal: announcement.isGlobal,
         updatedAt: FieldValue.serverTimestamp(),
         updatedBy: publisherUid
       }, { merge: true });
@@ -292,19 +309,35 @@ exports.publishOfficialUpdate = onCall({ region: REGION, timeoutSeconds: 120 }, 
 exports.getOfficialNotificationFeed = onCall({ region: REGION }, async request => {
   try {
     const uid = requireAuth(request);
-    await requireVerifiedMember(uid);
+    const member = await requireVerifiedMember(uid);
+    const preferences = member.notificationPreferences || {};
     const events = await db.collection("officialAnnouncementEvents")
       .orderBy("createdAt", "desc")
-      .limit(50)
+      .limit(100)
       .get();
-    const readDocs = events.empty ? [] : await Promise.all(
-      events.docs.map(doc => db.collection("users").doc(uid).collection("notificationReads").doc(doc.id).get())
-    );
+
+    const visibleEvents = events.docs.filter(doc => {
+      const data = doc.data();
+      return data.isGlobal === true || preferences[data.department] === true;
+    }).slice(0, 50);
+
+    const readDocs = visibleEvents.length ? await Promise.all(
+      visibleEvents.map(doc => db.collection("users").doc(uid).collection("notificationReads").doc(doc.id).get())
+    ) : [];
+
     return {
-      notifications: events.docs.map((doc, index) => {
+      notifications: visibleEvents.map((doc, index) => {
         const data = doc.data();
         return {
-          ...data,
+          eventId: doc.id,
+          topicId: data.topicId,
+          category: data.category,
+          department: data.department,
+          status: data.status,
+          title: data.title,
+          message: data.message,
+          isGlobal: data.isGlobal === true,
+          trackingComplete: data.trackingComplete === true,
           createdAt: data.createdAt && typeof data.createdAt.toDate === "function"
             ? data.createdAt.toDate().toISOString()
             : null,
@@ -339,7 +372,7 @@ exports.startDirectConversation = onCall({ region: REGION }, async request => {
   try {
     const uid = requireAuth(request);
     await requireVerifiedMember(uid);
-    const recipientUid = validateId(request.data && request.data.recipientUid, "Recipient UID");
+    const recipientUid = validateUid(request.data && request.data.recipientUid, "Recipient UID");
     if (recipientUid === uid) throw new HttpsError("invalid-argument", "You cannot start a conversation with yourself.");
     await requireVerifiedMember(recipientUid);
 
