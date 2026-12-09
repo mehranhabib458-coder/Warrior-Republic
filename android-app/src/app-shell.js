@@ -1,6 +1,7 @@
 import { App } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
 import { FirebaseRuntime } from "./firebase-runtime.js";
+import { LocalNotifications } from "@capacitor/local-notifications";
 
 (() => {
   "use strict";
@@ -642,6 +643,10 @@ import { FirebaseRuntime } from "./firebase-runtime.js";
       ? '<button type="button" class="wr-app-sheet-link" data-wr-action="enable-push"><span class="symbol">♢</span><span class="copy"><strong>Enable notifications on this device</strong><small>Register this Android device for official alerts and chat messages.</small></span><span>›</span></button>'
       : '<p class="wr-app-sheet-copy">Sign in through Chats to register this device for push notifications.</p>';
 
+    const testAction = Capacitor.isNativePlatform()
+      ? '<button type="button" class="wr-app-sheet-link" data-wr-action="test-notification"><span class="symbol">✓</span><span class="copy"><strong>Send a test notification</strong><small>Show a real sample alert on this Android device. No sign-in required.</small></span><span>›</span></button>'
+      : "";
+
     return `
       ${sheetHeader("Notifications")}
       <div class="wr-app-global-notice">
@@ -649,6 +654,7 @@ import { FirebaseRuntime } from "./firebase-runtime.js";
         <p>Major laws, constitutional changes, designated court rulings and other critical announcements are delivered to every subscribed app account, regardless of department preferences.</p>
       </div>
       ${notificationStatusMessage ? `<p class="wr-app-chat-status" role="status">${escapeHtml(notificationStatusMessage)}</p>` : ""}
+      ${testAction}
       ${pushAction}
       <div class="wr-app-sheet-section-title">Official notification history · ${notificationHistory.length}</div>
       ${list || '<div class="wr-app-empty"><strong>You are all caught up.</strong>No official announcements have been published to this app yet.</div>'}
@@ -811,6 +817,61 @@ import { FirebaseRuntime } from "./firebase-runtime.js";
       if (sheetView === "notifications") renderSheet();
       if (signedInUser) syncOfficialNotificationFeed().catch(error => console.warn(error));
     }
+  }
+
+  async function sendTestNotification() {
+    if (!Capacitor.isNativePlatform()) {
+      throw new Error("The test notification is available in the installed Android app.");
+    }
+
+    let permission = await LocalNotifications.checkPermissions();
+    if (permission.display !== "granted") {
+      permission = await LocalNotifications.requestPermissions();
+    }
+    if (permission.display !== "granted") {
+      throw new Error("Android notification permission was not granted. Enable notifications in your device settings and try again.");
+    }
+
+    await LocalNotifications.createChannel({
+      id: "official_updates",
+      name: "Official updates",
+      description: "Official Warrior Republic announcements and local notification tests.",
+      importance: 4,
+      visibility: 1,
+      vibration: true,
+      lights: true,
+      lightColor: "#D5B46B"
+    });
+
+    const notificationId = Math.max(1, Date.now() % 2147483647);
+    const title = "Warrior Republic — Test Alert";
+    const message = "Success! Your Android notification is working. This is a local test, not an official announcement.";
+
+    await LocalNotifications.schedule({
+      notifications: [{
+        id: notificationId,
+        title,
+        body: message,
+        channelId: "official_updates",
+        smallIcon: "wr_notification_icon",
+        iconColor: "#D5B46B",
+        schedule: { at: new Date(Date.now() + 1500) },
+        extra: { type: "local-test", category: "test" }
+      }]
+    });
+
+    registerOfficialNotification({
+      id: `local-test-${notificationId}`,
+      category: "test",
+      department: "Application test",
+      status: "delivered",
+      title,
+      message,
+      isGlobal: false,
+      read: false,
+      createdAt: new Date().toISOString()
+    });
+    notificationStatusMessage = "Test alert scheduled. Check your Android notification shade.";
   }
 
   function handleNotificationTap(notification) {
@@ -988,6 +1049,15 @@ import { FirebaseRuntime } from "./firebase-runtime.js";
             Promise.all(unreadIds.map(eventId => FirebaseRuntime.markNotificationRead(eventId)))
               .catch(error => console.warn("Could not synchronize read status:", error));
           }
+        }
+        else if (name === "test-notification") {
+          notificationStatusMessage = "Preparing your Android test alert…";
+          renderSheet();
+          sendTestNotification().catch(error => {
+            notificationStatusMessage = `Test notification not sent: ${error.message || "Unknown error"}`;
+          }).finally(() => {
+            if (sheetView === "notifications") renderSheet();
+          });
         }
         else if (name === "enable-push") {
           notificationStatusMessage = "Registering this Android device…";
