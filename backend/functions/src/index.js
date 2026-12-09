@@ -202,6 +202,18 @@ exports.registerPushDevice = onCall({ region: REGION }, async request => {
   }
 });
 
+exports.unregisterPushDevice = onCall({ region: REGION }, async request => {
+  try {
+    const uid = requireAuth(request);
+    await requireVerifiedMember(uid);
+    const deviceId = validateId(request.data && request.data.deviceId, "Device ID");
+    await db.collection("pushDevices").doc(`${uid}_${deviceId}`).delete();
+    return { success: true };
+  } catch (error) {
+    throw asHttpsError(error);
+  }
+});
+
 exports.updateNotificationPreferences = onCall({ region: REGION }, async request => {
   try {
     const uid = requireAuth(request);
