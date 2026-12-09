@@ -8,6 +8,7 @@
   },
   "scripts": {
     "prepare:web": "node scripts/prepare-web.mjs",
+    "prepare:android": "node scripts/prepare-android.mjs",
     "sync:android": "npm run prepare:web && cap sync android"
   },
   "dependencies": {
