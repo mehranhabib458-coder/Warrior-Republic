@@ -31,8 +31,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
-          cache-dependency-path: android-app/package.json
 
       - name: Set up Java
         uses: actions/setup-java@v5
@@ -40,8 +38,8 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      # The hosted Ubuntu runner already carries Android command-line tools.
-      # Do not install the retired SDK package named "tools".
+      # Capacitor 8 uses Android API 36. Use the runner's SDK command-line tools
+      # without installing the retired SDK package named "tools".
       - name: Configure Android SDK
         run: |
           SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
@@ -50,10 +48,10 @@ jobs:
           echo "$SDK_ROOT/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
           echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
 
-      - name: Accept Android SDK licenses and install Capacitor 9 SDK
+      - name: Accept Android SDK licenses and install API 36
         run: |
           yes | sdkmanager --licenses
-          sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0"
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Install app dependencies
         working-directory: android-app
