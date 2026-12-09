@@ -19,6 +19,13 @@ service cloud.firestore {
         && request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.memberIds;
     }
 
+    function canReadOfficialAnnouncement() {
+      let member = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+      return verifiedMember()
+        && (resource.data.isGlobal == true
+          || member.notificationPreferences[resource.data.department] == true);
+    }
+
     match /users/{uid} {
       allow get: if signedIn() && request.auth.uid == uid;
       allow list, create, update, delete: if false;
@@ -34,12 +41,12 @@ service cloud.firestore {
     }
 
     match /officialAnnouncementTopics/{topicId} {
-      allow read: if verifiedMember();
+      allow read: if canReadOfficialAnnouncement();
       allow write: if false;
     }
 
     match /officialAnnouncementEvents/{eventId} {
-      allow read: if verifiedMember();
+      allow read: if canReadOfficialAnnouncement();
       allow write: if false;
     }
 
