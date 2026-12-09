@@ -1,0 +1,65 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function verifiedMember() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isVerifiedMember == true
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.disabled != true;
+    }
+
+    function isConversationMember(conversationId) {
+      return verifiedMember()
+        && exists(/databases/$(database)/documents/conversations/$(conversationId))
+        && request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.memberIds;
+    }
+
+    match /users/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+
+      match /notificationReads/{eventId} {
+        allow get, list: if verifiedMember() && request.auth.uid == uid;
+        allow create, update, delete: if false;
+      }
+    }
+
+    match /pushDevices/{deviceId} {
+      allow read, write: if false;
+    }
+
+    match /officialAnnouncementTopics/{topicId} {
+      allow read: if verifiedMember();
+      allow write: if false;
+    }
+
+    match /officialAnnouncementEvents/{eventId} {
+      allow read: if verifiedMember();
+      allow write: if false;
+    }
+
+    match /conversations/{conversationId} {
+      allow get, list: if verifiedMember() && request.auth.uid in resource.data.memberIds;
+      allow create, update, delete: if false;
+
+      match /messages/{messageId} {
+        allow get, list: if isConversationMember(conversationId);
+        allow create, update, delete: if false;
+      }
+
+      match /readReceipts/{uid} {
+        allow get, list: if isConversationMember(conversationId);
+        allow create, update, delete: if false;
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
