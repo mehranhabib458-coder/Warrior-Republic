@@ -66,6 +66,10 @@ jobs:
         working-directory: android-app
         run: npx cap add android
 
+      - name: Install Warrior Republic native launcher icons
+        working-directory: android-app
+        run: npm run prepare:android
+
       - name: Sync web bundle into Android project
         working-directory: android-app
         run: npx cap sync android
