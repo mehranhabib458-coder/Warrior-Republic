@@ -4,7 +4,7 @@ import path from "node:path";
 
 const root = path.resolve("www");
 const html = await readFile(path.join(root, "index.html"), "utf8");
-const shell = await readFile(path.join(root, "app-shell.js"), "utf8");
+const shell = await readFile(path.resolve("src/app-shell.js"), "utf8");
 const css = await readFile(path.join(root, "app-shell.css"), "utf8");
 
 assert.match(html, /assets\/vendor\/jspdf\.umd\.min\.js/);
