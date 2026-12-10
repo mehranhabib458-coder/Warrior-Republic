@@ -120,3 +120,28 @@ jobs:
       - name: Check backend syntax and domain tests
         working-directory: backend/functions
         run: npm run check
+
+  release:
+    name: Publish direct APK download
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download built APK
+        uses: actions/download-artifact@v4
+        with:
+          name: warrior-republic-android-debug
+          path: release-assets
+
+      - name: Publish APK on GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="android-build-${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" "release-assets/app-debug.apk" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Warrior Republic Android build #${GITHUB_RUN_NUMBER}" \
+            --notes "Installable Warrior Republic Android debug APK. Download app-debug.apk directly. This is a debug APK, not a Play Store release."
