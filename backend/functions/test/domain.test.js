@@ -4,6 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
   normalizeAnnouncement,
+  announcementTopic,
   isGlobalAnnouncement,
   isTrackingComplete,
   assertStatusAdvance,
@@ -91,4 +92,17 @@ test("announcement input is validated before delivery", () => {
 test("a new major-law tracking topic must not begin at the enhanced stage", () => {
   assert.throws(() => assertStatusAdvance("major_law", null, "enhanced"), /must be recorded as passed/);
   assert.throws(() => assertStatusAdvance("court_case", null, "final_ruling"), /requires a prior ruling/);
+});
+
+test("global and department announcements use the topics subscribed to by the Android app", () => {
+  assert.equal(announcementTopic(normalizeAnnouncement(base)), "wr-official-global");
+  assert.equal(announcementTopic(normalizeAnnouncement({
+    ...base,
+    topicId: "judiciary-briefing",
+    eventId: "judiciary-briefing-published",
+    category: "department_update",
+    department: "judiciary",
+    status: "published",
+    audience: "department"
+  })), "wr-dept-judiciary");
 });
