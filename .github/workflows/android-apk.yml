@@ -9,6 +9,7 @@ on:
       - "android-app/**"
       - "warrior_republic/index.html"
       - "warrior_republic/Warrior_Republic_Constitution and Structure.pdf"
+      - "backend/**"
       - ".github/workflows/android-apk.yml"
   push:
     branches:
@@ -19,6 +20,7 @@ on:
       - "android-app/**"
       - "warrior_republic/index.html"
       - "warrior_republic/Warrior_Republic_Constitution and Structure.pdf"
+      - "backend/**"
       - ".github/workflows/android-apk.yml"
 
 permissions:
@@ -104,3 +106,17 @@ jobs:
           path: android-app/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+
+  backend-check:
+    name: Check Firebase backend
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check backend syntax and domain tests
+        working-directory: backend/functions
+        run: npm run check
