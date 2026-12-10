@@ -1,8 +1,0 @@
-{
-  "apiKey": "CONFIGURE_FIREBASE_WEB_API_KEY",
-  "authDomain": "CONFIGURE_FIREBASE_AUTH_DOMAIN",
-  "projectId": "configure-firebase-project-id",
-  "storageBucket": "configure-firebase-storage-bucket",
-  "messagingSenderId": "000000000000",
-  "appId": "1:000000000000:web:0000000000000000000000"
-}
