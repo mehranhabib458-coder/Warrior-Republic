@@ -84,5 +84,10 @@ export const FirebaseRuntime = {
     }
     return { success: true };
   },
+  async getDeliveredNotifications() {
+    if (!configured || !Capacitor.isNativePlatform()) return [];
+    const result = await FirebaseMessaging.getDeliveredNotifications();
+    return Array.isArray(result.notifications) ? result.notifications : [];
+  },
   configurePushListeners
 };
