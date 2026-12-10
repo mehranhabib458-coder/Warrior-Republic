@@ -48,7 +48,11 @@ async function enablePush(preferences = {}) {
 async function restorePushSubscriptions(preferences = {}) {
   if (!configured || !Capacitor.isNativePlatform() || localStorage.getItem(PUSH_ENABLED_KEY) !== "true") return;
   const permission = await FirebaseMessaging.checkPermissions();
-  if (permission.receive === "granted") await applyTopicSubscriptions(preferences);
+  if (permission.receive !== "granted") return;
+  // Re-fetch the current token on app resume; then restore the topic subscriptions.
+  const currentToken = await FirebaseMessaging.getToken();
+  if (!currentToken || !currentToken.token) throw new Error("Firebase did not return the current device notification token.");
+  await applyTopicSubscriptions(preferences);
 }
 
 function configurePushListeners(onNotification, onNotificationTap) {
@@ -60,6 +64,11 @@ function configurePushListeners(onNotification, onNotificationTap) {
   FirebaseMessaging.addListener("notificationActionPerformed", event => {
     onNotificationTap(event && event.notification ? event.notification : {});
   }).catch(error => console.warn("Could not attach notification tap listener:", error));
+  FirebaseMessaging.addListener("tokenReceived", () => {
+    if (localStorage.getItem(PUSH_ENABLED_KEY) === "true") {
+      restorePushSubscriptions().catch(error => console.warn("Could not restore topics after FCM token refresh:", error));
+    }
+  }).catch(error => console.warn("Could not attach FCM token refresh listener:", error));
 }
 
 export const FirebaseRuntime = {
