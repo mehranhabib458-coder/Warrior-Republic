@@ -27,6 +27,13 @@ function requireAuth(request) {
   return request.auth.uid;
 }
 
+function validateUid(value, label = "User UID") {
+  if (typeof value !== "string" || !/^[A-Za-z0-9_-]{2,128}$/.test(value)) {
+    throw new HttpsError("invalid-argument", `${label} is invalid.`);
+  }
+  return value;
+}
+
 function requirePublisher(request) {
   const uid = requireAuth(request);
   const claims = request.auth.token || {};
