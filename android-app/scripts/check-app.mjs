@@ -20,6 +20,8 @@ assert.match(shell, /function showNotificationPage/);
 assert.match(runtime, /notificationActionPerformed/);
 assert.match(runtime, /tokenReceived/);
 assert.match(runtime, /restorePushSubscriptions/);
+assert.match(runtime, /getDeliveredNotifications/);
+assert.match(shell, /syncDeliveredNotifications/);
 assert.match(shell, /if \(showTray && Capacitor\.isNativePlatform\(\)\)/);
 assert.doesNotMatch(shell, /status: "delivered"/);
 assert.doesNotMatch(shell, /data-wr-tab="chats"|Member directory unavailable|showChats/);
