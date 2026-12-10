@@ -1,9 +1,0 @@
-{
-  "appId": "org.warriorrepublic.mobile",
-  "appName": "Warrior Republic",
-  "webDir": "www",
-  "backgroundColor": "#081422",
-  "android": {
-    "allowMixedContent": false
-  }
-}
