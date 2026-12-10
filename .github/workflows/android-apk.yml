@@ -2,6 +2,14 @@ name: Build Warrior Republic Android APK
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "android-app/**"
+      - "warrior_republic/index.html"
+      - "warrior_republic/Warrior_Republic_Constitution and Structure.pdf"
+      - ".github/workflows/android-apk.yml"
   push:
     branches:
       - feature/android-app-foundation
@@ -66,6 +74,10 @@ jobs:
       - name: Prepare app web bundle
         working-directory: android-app
         run: npm run prepare:web
+
+      - name: Check app bundle and offline PDF assets
+        working-directory: android-app
+        run: npm run check:app
 
       - name: Generate Capacitor Android project
         working-directory: android-app
