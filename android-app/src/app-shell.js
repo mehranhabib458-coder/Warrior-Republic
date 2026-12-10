@@ -818,6 +818,35 @@ import { LocalNotifications } from "@capacitor/local-notifications";
       createdAt: new Date().toISOString()
     });
     if (sheetView === "notifications") renderSheet();
+
+    // FCM notification payloads are shown by Android while the app is in the
+    // background, but the native messaging plugin only emits an event while
+    // the app is open. Mirror that foreground event into the system tray.
+    if (Capacitor.isNativePlatform()) {
+      const notificationId = Math.max(1, Date.now() % 2147483647);
+      LocalNotifications.createChannel({
+        id: "official_updates",
+        name: "Official updates",
+        description: "Official Warrior Republic announcements.",
+        importance: 4,
+        visibility: 1,
+        vibration: true,
+        lights: true,
+        lightColor: "#D5B46B"
+      }).then(() => LocalNotifications.schedule({
+        notifications: [{
+          id: notificationId,
+          title,
+          body: message,
+          channelId: "official_updates",
+          smallIcon: "wr_notification_icon",
+          iconColor: "#D5B46B",
+          schedule: { at: new Date(Date.now() + 250) },
+          extra: data
+        }]
+      })).catch(error => console.warn("Could not display foreground push notification:", error));
+    }
+
     if (signedInUser && data.eventId) syncOfficialNotificationFeed().catch(error => console.warn(error));
   }
 
