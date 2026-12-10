@@ -17,6 +17,10 @@ await rm(webDir, { recursive: true, force: true });
 await mkdir(path.join(webDir, "assets", "vendor"), { recursive: true });
 
 let html = await readFile(sourceHtml, "utf8");
+html = html
+  .replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>', '<script src="./assets/vendor/jspdf.umd.min.js"></script>')
+  .replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>', '<script src="./assets/vendor/pdf.min.js"></script>');
+html = html.replace("</head>", '<script>window.WR_APP_RUNTIME = true;</script>\n</head>');
 
 if (!html.includes('id="wr-app-shell-style"')) {
   html = html.replace(
