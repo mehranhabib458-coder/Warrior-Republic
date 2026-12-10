@@ -11,7 +11,7 @@ const {
   validateId,
   normalizeAnnouncement,
   assertStatusAdvance,
-  shouldDeliverToDevice
+  announcementTopic
 } = require("./domain");
 
 if (getApps().length === 0) initializeApp();
@@ -273,15 +273,14 @@ exports.publishOfficialUpdate = onCall({ region: REGION, timeoutSeconds: 120 }, 
 
     if (result.duplicate) return { success: true, duplicate: true, delivery: null };
 
-    const deviceSnapshot = await db.collection("pushDevices").where("active", "==", true).get();
-    const eligibleDevices = deviceSnapshot.docs
-      .map(doc => ({ ref: doc.ref, ...doc.data() }))
-      .filter(device => shouldDeliverToDevice(announcement, device));
-
-    const delivery = await sendToDevices(
-      eligibleDevices,
-      { title: announcement.title, body: announcement.message || `Official status update: ${announcement.status.replaceAll("_", " ")}.` },
-      {
+    const topic = announcementTopic(announcement);
+    const messageId = await getMessaging().send({
+      topic,
+      notification: {
+        title: announcement.title,
+        body: announcement.message || `Official status update: ${announcement.status.replaceAll("_", " ")}.`
+      },
+      data: Object.fromEntries(Object.entries({
         eventId: announcement.eventId,
         topicId: announcement.topicId,
         category: announcement.category,
@@ -289,8 +288,16 @@ exports.publishOfficialUpdate = onCall({ region: REGION, timeoutSeconds: 120 }, 
         status: announcement.status,
         isGlobal: announcement.isGlobal,
         trackingComplete: announcement.trackingComplete
+      }).map(([key, value]) => [key, String(value ?? "")])),
+      android: {
+        priority: "high",
+        notification: {
+          channelId: "official_updates",
+          sound: "default"
+        }
       }
-    );
+    });
+    const delivery = { topic, messageId };
 
     return {
       success: true,
