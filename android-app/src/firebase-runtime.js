@@ -66,7 +66,10 @@ function configurePushListeners(onNotification, onNotificationTap) {
   }).catch(error => console.warn("Could not attach notification tap listener:", error));
   FirebaseMessaging.addListener("tokenReceived", () => {
     if (localStorage.getItem(PUSH_ENABLED_KEY) === "true") {
-      restorePushSubscriptions().catch(error => console.warn("Could not restore topics after FCM token refresh:", error));
+      let preferences = {};
+      try { preferences = JSON.parse(localStorage.getItem("wr-app-notification-preferences") || "{}"); }
+      catch (error) { console.warn("Could not read saved notification preferences:", error); }
+      restorePushSubscriptions(preferences).catch(error => console.warn("Could not restore topics after FCM token refresh:", error));
     }
   }).catch(error => console.warn("Could not attach FCM token refresh listener:", error));
 }
