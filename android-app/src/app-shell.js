@@ -590,7 +590,7 @@ import { LocalNotifications } from "@capacitor/local-notifications";
     // FCM notification payloads are shown by Android while the app is in the
     // background, but the native messaging plugin only emits an event while
     // the app is open. Mirror that foreground event into the system tray.
-    if (Capacitor.isNativePlatform()) {
+    if (Capacitor.isNativePlatform() && showTray) {
       const notificationId = Math.max(1, Date.now() % 2147483647);
       LocalNotifications.createChannel({
         id: "official_updates",
@@ -662,7 +662,7 @@ import { LocalNotifications } from "@capacitor/local-notifications";
       id: `local-test-${notificationId}`,
       category: "test",
       department: "Application test",
-      status: "delivered",
+      status: "scheduled",
       title,
       message,
       isGlobal: false,
@@ -684,7 +684,11 @@ import { LocalNotifications } from "@capacitor/local-notifications";
       notificationStatusMessage = "Push notifications are not configured in this app build.";
       return;
     }
-    FirebaseRuntime.configurePushListeners(handleIncomingPush, handleNotificationTap);
+    FirebaseRuntime.configurePushListeners(
+      handleIncomingPush,
+      handleNotificationTap,
+      () => FirebaseRuntime.updateNotificationPreferences(loadPreferences())
+    );
     FirebaseRuntime.restorePushSubscriptions(loadPreferences()).catch(error => {
       notificationStatusMessage = "Could not restore this device notification subscription: " + (error.message || "Unknown error");
       if (currentState.key === "notifications") refreshNotificationPage();
