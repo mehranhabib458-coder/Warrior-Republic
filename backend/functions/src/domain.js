@@ -161,6 +161,14 @@ function normalizeAnnouncement(input) {
   return result;
 }
 
+function announcementTopic(announcement) {
+  if (!announcement || typeof announcement !== "object") {
+    throw new TypeError("Announcement is required to select a notification topic.");
+  }
+  if (announcement.isGlobal === true || isGlobalAnnouncement(announcement)) return "wr-official-global";
+  return `wr-dept-${validateDepartment(announcement.department)}`;
+}
+
 function shouldDeliverToDevice(announcement, device) {
   if (!device || device.active !== true || device.notificationsEnabled === false) return false;
   if (announcement.isGlobal || isGlobalAnnouncement(announcement)) return true;
@@ -184,5 +192,6 @@ module.exports = {
   isTrackingComplete,
   assertStatusAdvance,
   normalizeAnnouncement,
+  announcementTopic,
   shouldDeliverToDevice
 };
