@@ -679,10 +679,17 @@ import { LocalNotifications } from "@capacitor/local-notifications";
       notificationStatusMessage = "Could not restore this device notification subscription: " + (error.message || "Unknown error");
       if (currentState.key === "notifications") refreshNotificationPage();
     });
+    const syncDeliveredNotifications = () => FirebaseRuntime.getDeliveredNotifications()
+      .then(items => items.forEach(item => handleIncomingPush(item, false)))
+      .catch(error => console.warn("Could not sync notifications currently in the Android tray:", error));
     restoreSubscriptions();
+    syncDeliveredNotifications();
     if (Capacitor.isNativePlatform()) {
       App.addListener("appStateChange", state => {
-        if (state && state.isActive) restoreSubscriptions();
+        if (state && state.isActive) {
+          restoreSubscriptions();
+          syncDeliveredNotifications();
+        }
       }).catch(error => console.warn("Could not register notification resume handler:", error));
     }
   }
