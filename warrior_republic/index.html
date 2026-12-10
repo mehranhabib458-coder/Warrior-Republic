@@ -33,8 +33,8 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<script src="./assets/vendor/jspdf.umd.min.js"></script>
-<script src="./assets/vendor/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 
 
@@ -1022,7 +1022,7 @@ window.previewPDF = async function(id) {
   try {
     if (!doc) throw new Error('Document not found.');
     if (!window.pdfjsLib) throw new Error('The in-app PDF renderer could not load. Check your internet connection and reload the page.');
-    window.pdfjsLib.GlobalWorkerOptions.workerSrc = './assets/vendor/pdf.worker.min.js';
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = window.WR_APP_RUNTIME ? './assets/vendor/pdf.worker.min.js' : 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     let source;
     if (doc.sourcePdf) {
       const response = await fetch(OFFICIAL_CONSTITUTION_PDF_URL);
@@ -1048,14 +1048,23 @@ window.previewPDF = async function(id) {
   }
 };
 
-window.downloadPDF = function(id) {
+window.downloadPDF = async function(id) {
   const doc=findPdfDocument(id);
-  
+  if(!doc) { toast('Document not found.'); return; }
   try {
-    const pdf=generatePDF(doc);
-    const filename=(String(doc.citation||doc.id||'warrior-document').replace(/[^a-zA-Z0-9_-]/g,'_').replace(/^_+|_+$/g,'')||'warrior-document')+'.pdf';
-    const blob=pdf.output('blob');
-    if(!blob || !blob.size) throw new Error('The generated PDF is empty.');
+    let blob;
+    let filename;
+    if(doc.sourcePdf) {
+      const response = await fetch(OFFICIAL_CONSTITUTION_PDF_URL);
+      if(!response.ok) throw new Error('The official Constitution PDF could not be downloaded.');
+      blob = await response.blob();
+      filename = 'Warrior_Republic_Constitution_and_Structure.pdf';
+    } else {
+      const pdf=generatePDF(doc);
+      filename=(String(doc.citation||doc.id||'warrior-document').replace(/[^a-zA-Z0-9_-]/g,'_').replace(/^_+|_+$/g,'')||'warrior-document')+'.pdf';
+      blob=pdf.output('blob');
+    }
+    if(!blob || !blob.size) throw new Error('The PDF file is empty.');
     const url=URL.createObjectURL(blob);
     const link=document.createElement('a');
     link.href=url;
