@@ -587,10 +587,10 @@ import { LocalNotifications } from "@capacitor/local-notifications";
     });
     if (currentState.key === "notifications") refreshNotificationPage();
 
-    // FCM notification payloads are shown by Android while the app is in the
-    // background, but the native messaging plugin only emits an event while
-    // the app is open. Mirror that foreground event into the system tray.
-    if (Capacitor.isNativePlatform()) {
+    // Android displays notification-payload messages itself while the app is
+    // backgrounded. Only mirror foreground receipt into the tray; a tap event
+    // must never schedule a second copy of the same notification.
+    if (showTray && Capacitor.isNativePlatform()) {
       const notificationId = Math.max(1, Date.now() % 2147483647);
       LocalNotifications.createChannel({
         id: "official_updates",
@@ -658,18 +658,8 @@ import { LocalNotifications } from "@capacitor/local-notifications";
       }]
     });
 
-    registerOfficialNotification({
-      id: `local-test-${notificationId}`,
-      category: "test",
-      department: "Application test",
-      status: "delivered",
-      title,
-      message,
-      isGlobal: false,
-      read: false,
-      createdAt: new Date().toISOString()
-    });
-    notificationStatusMessage = "Test alert scheduled. Check your Android notification shade.";
+    notificationStatusMessage = "Local test alert scheduled. Check your Android notification shade; this does not verify Firebase delivery.";
+
   }
 
 
@@ -685,10 +675,16 @@ import { LocalNotifications } from "@capacitor/local-notifications";
       return;
     }
     FirebaseRuntime.configurePushListeners(handleIncomingPush, handleNotificationTap);
-    FirebaseRuntime.restorePushSubscriptions(loadPreferences()).catch(error => {
+    const restoreSubscriptions = () => FirebaseRuntime.restorePushSubscriptions(loadPreferences()).catch(error => {
       notificationStatusMessage = "Could not restore this device notification subscription: " + (error.message || "Unknown error");
       if (currentState.key === "notifications") refreshNotificationPage();
     });
+    restoreSubscriptions();
+    if (Capacitor.isNativePlatform()) {
+      App.addListener("appStateChange", state => {
+        if (state && state.isActive) restoreSubscriptions();
+      }).catch(error => console.warn("Could not register notification resume handler:", error));
+    }
   }
   function bindEvents() {
 
