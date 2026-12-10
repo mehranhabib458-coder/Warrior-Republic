@@ -4,11 +4,13 @@ import path from "node:path";
 
 const root = path.resolve("www");
 const html = await readFile(path.join(root, "index.html"), "utf8");
+const websiteHtml = await readFile(path.resolve("../warrior_republic/index.html"), "utf8");
 const shell = await readFile(path.resolve("src/app-shell.js"), "utf8");
 const runtime = await readFile(path.resolve("src/firebase-runtime.js"), "utf8");
 const css = await readFile(path.join(root, "app-shell.css"), "utf8");
 
 assert.match(html, /assets\/vendor\/jspdf\.umd\.min\.js/);
+assert.match(websiteHtml, /cdnjs\.cloudflare\.com\/ajax\/libs\/pdf\.js\/3\.11\.174\/pdf\.min\.js/);
 assert.match(html, /assets\/vendor\/pdf\.min\.js/);
 assert.match(html, /sourcePdf/);
 assert.match(html, /fetch\(OFFICIAL_CONSTITUTION_PDF_URL\)/);
