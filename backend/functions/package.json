@@ -2,7 +2,7 @@
   "name": "warrior-republic-backend",
   "version": "0.1.0",
   "private": true,
-  "description": "Secure Firebase backend for Warrior Republic announcements and private messaging.",
+  "description": "Secure Firebase backend for Warrior Republic announcements and push notifications.",
   "engines": {
     "node": "22"
   },

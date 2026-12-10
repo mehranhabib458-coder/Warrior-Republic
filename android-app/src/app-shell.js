@@ -34,13 +34,6 @@ import { LocalNotifications } from "@capacitor/local-notifications";
   let sheetView = null;
   let returnSheetView = null;
   let notificationHistory = loadHistory();
-  let signedInUser = null;
-  let unsubscribeConversations = null;
-  let unsubscribeMessages = null;
-  let activeConversationId = null;
-  let conversationCache = [];
-  let memberDirectory = [];
-  let chatStatusMessage = "";
   let notificationStatusMessage = "";
 
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -53,7 +46,6 @@ import { LocalNotifications } from "@capacitor/local-notifications";
 
   const APP_SETTING_DEFAULTS = {
     reduceMotion: false,
-    dataSaver: false,
     compactLayout: false,
     textSize: "normal"
   };
@@ -73,7 +65,6 @@ import { LocalNotifications } from "@capacitor/local-notifications";
 
   function applyAppSettings(settings = loadAppSettings()) {
     document.body.classList.toggle("wr-reduce-motion", Boolean(settings.reduceMotion));
-    document.body.classList.toggle("wr-data-saver", Boolean(settings.dataSaver));
     document.body.classList.toggle("wr-compact-layout", Boolean(settings.compactLayout));
     document.documentElement.dataset.wrAppTextSize = settings.textSize;
   }
@@ -229,219 +220,6 @@ import { LocalNotifications } from "@capacitor/local-notifications";
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
-  function formatChatDate(value) {
-    if (!value) return "";
-    const date = typeof value.toDate === "function" ? value.toDate() : new Date(value);
-    return Number.isNaN(date.getTime())
-      ? ""
-      : date.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-  }
-
-  function renderConversationList() {
-    const target = $("#wr-chat-conversations");
-    if (!target) return;
-    if (!conversationCache.length) {
-      target.innerHTML = '<div class="wr-app-empty"><strong>No conversations yet</strong>Start a private conversation with a verified member below.</div>';
-      return;
-    }
-    target.innerHTML = conversationCache.map(item => {
-      const otherId = (item.memberIds || []).find(id => id !== (signedInUser && signedInUser.uid));
-      const person = memberDirectory.find(member => member.uid === otherId);
-      const name = person ? person.displayName : "Verified member";
-      return `
-        <button type="button" class="wr-app-chat-row" data-wr-open-chat="${escapeHtml(item.conversationId)}">
-          <span class="wr-app-chat-avatar" aria-hidden="true">✉</span>
-          <span class="wr-app-chat-copy">
-            <strong>${escapeHtml(name)}</strong>
-            <small>${escapeHtml(item.lastMessagePreview || "Conversation started")}</small>
-          </span>
-          <span class="wr-app-chat-time">${escapeHtml(formatChatDate(item.lastMessageAt || item.updatedAt))}</span>
-        </button>
-      `;
-    }).join("");
-  }
-
-  function renderMemberDirectory() {
-    const target = $("#wr-chat-directory");
-    if (!target) return;
-    if (!memberDirectory.length) {
-      target.innerHTML = '<div class="wr-app-empty"><strong>No other verified members are available</strong>Ask an administrator to provision authorized accounts before direct messaging.</div>';
-      return;
-    }
-    target.innerHTML = memberDirectory.map(member => `
-      <button type="button" class="wr-app-chat-row" data-wr-chat-user="${escapeHtml(member.uid)}">
-        <span class="wr-app-chat-avatar" aria-hidden="true">♙</span>
-        <span class="wr-app-chat-copy">
-          <strong>${escapeHtml(member.displayName)}</strong>
-          <small>${escapeHtml(member.institutionalRole || "Verified member")}</small>
-        </span>
-        <span class="wr-app-chat-start">Message</span>
-      </button>
-    `).join("");
-  }
-
-  function showChatInbox() {
-    activeConversationId = null;
-    if (unsubscribeMessages) {
-      unsubscribeMessages();
-      unsubscribeMessages = null;
-    }
-    if (unsubscribeConversations) {
-      unsubscribeConversations();
-      unsubscribeConversations = null;
-    }
-    const main = $("#main");
-    if (!main || !signedInUser) return;
-    conversationCache = [];
-    memberDirectory = [];
-    main.innerHTML = `
-      <section class="wr-app-page" aria-labelledby="wr-app-chat-title">
-        <div class="wr-app-chat-account">
-          <div><p class="wr-app-page-kicker">Secure member area</p><h2 id="wr-app-chat-title">Chats</h2></div>
-          <button type="button" class="wr-app-secondary-action" data-wr-action="chat-signout">Sign out</button>
-        </div>
-        <p class="wr-app-page-intro">Signed in as ${escapeHtml(signedInUser.email || "Verified member")}.</p>
-        <div id="wr-chat-status" class="wr-app-chat-status" role="status">${escapeHtml(chatStatusMessage)}</div>
-        <div class="wr-app-page-section-title">Your conversations</div>
-        <div id="wr-chat-conversations"><div class="wr-app-empty">Loading conversations…</div></div>
-        <div class="wr-app-page-section-title">Verified members</div>
-        <div id="wr-chat-directory"><div class="wr-app-empty">Loading authorized members…</div></div>
-        <p class="wr-app-page-note">Only administrator-provisioned accounts can participate. Messages are delivered through the authenticated Warrior Republic backend.</p>
-      </section>
-    `;
-    main.focus({ preventScroll: true });
-    window.scrollTo({ top: 0, behavior: "instant" });
-
-    try {
-      unsubscribeConversations = FirebaseRuntime.subscribeConversations(
-        signedInUser.uid,
-        items => {
-          conversationCache = items;
-          renderConversationList();
-        },
-        error => {
-          chatStatusMessage = error.message || "Could not load conversations.";
-          const status = $("#wr-chat-status");
-          if (status) status.textContent = chatStatusMessage;
-        }
-      );
-    } catch (error) {
-      chatStatusMessage = error.message;
-    }
-
-    FirebaseRuntime.listVerifiedMembers().then(result => {
-      memberDirectory = Array.isArray(result.members) ? result.members : [];
-      renderConversationList();
-      renderMemberDirectory();
-    }).catch(error => {
-      const target = $("#wr-chat-directory");
-      if (target) target.innerHTML = `<div class="wr-app-empty"><strong>Member directory unavailable</strong>${escapeHtml(error.message)}</div>`;
-    });
-  }
-
-  function showChatThread(conversationId, push = true) {
-    if (!signedInUser) return showChats(false);
-    if (push) routeStack.push({ ...currentState });
-    activeConversationId = conversationId;
-    const main = $("#main");
-    if (!main) return;
-    if (unsubscribeMessages) unsubscribeMessages();
-
-    const conversation = conversationCache.find(item => item.conversationId === conversationId);
-    const otherId = conversation && (conversation.memberIds || []).find(id => id !== signedInUser.uid);
-    const person = memberDirectory.find(member => member.uid === otherId);
-    const title = person ? person.displayName : "Private conversation";
-    main.innerHTML = `
-      <section class="wr-app-page wr-app-chat-thread" aria-labelledby="wr-chat-thread-title">
-        <button type="button" class="wr-app-secondary-action" data-wr-action="chat-back">← All chats</button>
-        <p class="wr-app-page-kicker">Private conversation</p>
-        <h2 id="wr-chat-thread-title">${escapeHtml(title)}</h2>
-        <div id="wr-chat-messages" class="wr-app-chat-messages" aria-live="polite">
-          <div class="wr-app-empty">Loading messages…</div>
-        </div>
-        <form class="wr-app-chat-compose" data-wr-chat-send>
-          <label class="wr-app-sr-only" for="wr-chat-message-input">Write a message</label>
-          <textarea id="wr-chat-message-input" name="message" maxlength="4000" rows="2" placeholder="Write a private message…" required></textarea>
-          <button type="submit">Send</button>
-        </form>
-        <div id="wr-chat-thread-status" class="wr-app-chat-status" role="status"></div>
-      </section>
-    `;
-    main.focus({ preventScroll: true });
-    window.scrollTo({ top: 0, behavior: "instant" });
-
-    FirebaseRuntime.markConversationRead(conversationId).catch(error => {
-      console.warn("Could not mark the conversation as read:", error);
-    });
-    unsubscribeMessages = FirebaseRuntime.subscribeMessages(
-      conversationId,
-      messages => {
-        const target = $("#wr-chat-messages");
-        if (!target) return;
-        if (!messages.length) {
-          target.innerHTML = '<div class="wr-app-empty"><strong>Start the conversation</strong>Send the first private message below.</div>';
-          return;
-        }
-        target.innerHTML = messages.map(item => {
-          const mine = item.senderUid === signedInUser.uid;
-          return `
-            <article class="wr-app-chat-bubble ${mine ? "mine" : "theirs"}">
-              <p>${escapeHtml(item.body)}</p>
-              <time>${escapeHtml(formatChatDate(item.createdAt))}</time>
-            </article>
-          `;
-        }).join("");
-        target.scrollTop = target.scrollHeight;
-      },
-      error => {
-        const status = $("#wr-chat-thread-status");
-        if (status) status.textContent = error.message || "Could not load messages.";
-      }
-    );
-  }
-
-  function showChats(push = true) {
-    closeSheet();
-    if (push) routeStack.push({ ...currentState });
-    currentState = { type: "app-page", key: "chats", tab: "chats" };
-    setActiveTab("chats");
-    const main = $("#main");
-    if (!main) return;
-
-    if (!FirebaseRuntime.configured) {
-      main.innerHTML = `
-        <section class="wr-app-page" aria-labelledby="wr-app-chat-title">
-          <p class="wr-app-page-kicker">Secure conversations</p>
-          <h2 id="wr-app-chat-title">Chats</h2>
-          <div class="wr-app-chat-empty">
-            <div class="wr-app-chat-empty-icon" aria-hidden="true">✉</div>
-            <h3>Messaging service configuration required</h3>
-            <p>The secure account, conversation and delivery services are implemented in the project. Add the real Firebase web and Android configuration and deploy the backend to activate sign-in and private messaging.</p>
-          </div>
-          <p class="wr-app-page-note">This build uses example Firebase settings only. It will not send or receive messages until the real project is configured.</p>
-        </section>
-      `;
-    } else if (!signedInUser) {
-      main.innerHTML = `
-        <section class="wr-app-page" aria-labelledby="wr-app-chat-title">
-          <p class="wr-app-page-kicker">Authorized members only</p>
-          <h2 id="wr-app-chat-title">Chats</h2>
-          <p class="wr-app-page-intro">Sign in using an administrator-issued Warrior Republic account.</p>
-          <form class="wr-app-login-form" data-wr-chat-login>
-            <label>Email address<input type="email" name="email" autocomplete="username" required></label>
-            <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
-            <button type="submit">Sign in securely</button>
-          </form>
-          <div id="wr-chat-status" class="wr-app-chat-status" role="status">${escapeHtml(chatStatusMessage)}</div>
-          <p class="wr-app-page-note">There is no public registration form. An administrator must first create and verify each member account.</p>
-        </section>
-      `;
-    } else {
-      showChatInbox();
-    }
-    main.focus({ preventScroll: true });
-    window.scrollTo({ top: 0, behavior: "instant" });
-  }
 
   function showAppSettings(push = true) {
     closeSheet();
@@ -455,16 +233,12 @@ import { LocalNotifications } from "@capacitor/local-notifications";
     main.innerHTML = `
       <section class="wr-app-page" aria-labelledby="wr-app-settings-title">
         <p class="wr-app-page-kicker">Application controls</p>
-        <h2 id="wr-app-settings-title">App Optimization</h2>
+        <h2 id="wr-app-settings-title">Reading preferences</h2>
         <p class="wr-app-page-intro">Adjust the mobile experience on this device. These settings do not change official records or the website's source content.</p>
         <div class="wr-app-settings-group">
           <label class="wr-app-setting-row">
             <span><strong>Reduce motion</strong><small>Minimize transitions and animated effects.</small></span>
             <input type="checkbox" data-wr-setting="reduceMotion" ${settings.reduceMotion ? "checked" : ""}>
-          </label>
-          <label class="wr-app-setting-row">
-            <span><strong>Data saver</strong><small>Reduce decorative visual effects and background motion.</small></span>
-            <input type="checkbox" data-wr-setting="dataSaver" ${settings.dataSaver ? "checked" : ""}>
           </label>
           <label class="wr-app-setting-row">
             <span><strong>Compact layout</strong><small>Use tighter spacing to fit more content on screen.</small></span>
@@ -547,8 +321,8 @@ import { LocalNotifications } from "@capacitor/local-notifications";
           </button>
           <button type="button" class="wr-app-page-card" data-wr-action="app-settings">
             <span class="symbol" aria-hidden="true">⚙</span>
-            <strong>App Optimization</strong>
-            <span>Manage motion, data saver, compact layout and text size.</span>
+            <strong>Reading preferences</strong>
+            <span>Manage motion, compact layout and text size.</span>
           </button>
         </div>
         <p class="wr-app-page-note">The website remains the source of truth for official text and documents. The app changes the navigation experience, not the underlying legal records.</p>
@@ -588,7 +362,7 @@ import { LocalNotifications } from "@capacitor/local-notifications";
     bottom.setAttribute("aria-label", "Main application navigation");
     bottom.innerHTML = `
       <button type="button" class="wr-app-tab" data-wr-tab="home" aria-current="page"><span class="wr-app-tab-icon" aria-hidden="true">⌂</span><span>Home</span></button>
-      <button type="button" class="wr-app-tab" data-wr-tab="chats" aria-current="false"><span class="wr-app-tab-icon" aria-hidden="true">✉</span><span>Chats</span></button>
+      <button type="button" class="wr-app-tab" data-wr-tab="notifications" aria-current="false"><span class="wr-app-tab-icon" aria-hidden="true">♢</span><span>Notifications</span></button>
       <button type="button" class="wr-app-tab" data-wr-tab="more" aria-current="false"><span class="wr-app-tab-icon" aria-hidden="true">☰</span><span>More</span></button>
     `;
 
@@ -629,42 +403,32 @@ import { LocalNotifications } from "@capacitor/local-notifications";
   }
 
   function renderNotifications() {
-    const unread = notificationHistory.filter(item => !item.read);
-    const list = notificationHistory.map(item => `
-      <article class="wr-app-notice-card ${item.read ? "" : "unread"}">
-        <div class="category">${escapeHtml(item.department || "Official announcement")} · ${escapeHtml(String(item.status || "published").replaceAll("_", " "))}</div>
-        <h3>${escapeHtml(item.title)}</h3>
-        <p>${escapeHtml(item.message || "")}</p>
-        ${item.trackingComplete ? '<span class="wr-app-notice-complete">Tracking complete</span>' : ""}
-      </article>
-    `).join("");
-
+    const unread = notificationHistory.filter(item => !item.read).length;
+    const list = notificationHistory.map(item => {
+      const date = item.createdAt ? new Date(item.createdAt).toLocaleString() : "Received on this device";
+      const category = escapeHtml(item.department || "Official announcement") + " · " + escapeHtml(String(item.status || "published").replaceAll("_", " "));
+      return '<article class="wr-app-notice-card ' + (item.read ? "" : "unread") + '" ><details><summary><span class="category">' + category + '</span><strong>' + escapeHtml(item.title) + '</strong><small>' + escapeHtml(date) + " · " + (item.read ? "Read" : "New") + '</small></summary><p>' + escapeHtml(item.message || "No additional details were included.") + '</p>' + (item.trackingComplete ? '<span class="wr-app-notice-complete">Tracking complete</span>' : "") + '</details></article>';
+    }).join("");
+    const enabled = Capacitor.isNativePlatform() && localStorage.getItem("wr-app-push-enabled") === "true";
     const pushAction = Capacitor.isNativePlatform()
-      ? '<button type="button" class="wr-app-sheet-link" data-wr-action="enable-push"><span class="symbol">♢</span><span class="copy"><strong>Enable notifications on this device</strong><small>Subscribe this device to global announcements and selected department topics.</small></span><span>›</span></button>'
+      ? '<button type="button" class="wr-app-notification-action primary" data-wr-action="enable-push"><span>' + (enabled ? "✓" : "♢") + '</span><strong>' + (enabled ? "Notifications enabled on this device" : "Enable notifications on this device") + '</strong><small>' + (enabled ? "This device is subscribed to global announcements." : "Subscribe this device to global announcements.") + '</small></button>'
       : '<p class="wr-app-sheet-copy">Install the Android app to receive push notifications.</p>';
-
     const testAction = Capacitor.isNativePlatform()
-      ? '<button type="button" class="wr-app-sheet-link" data-wr-action="test-notification"><span class="symbol">✓</span><span class="copy"><strong>Send a test notification</strong><small>Show a real sample alert on this Android device. No sign-in required.</small></span><span>›</span></button>'
+      ? '<button type="button" class="wr-app-notification-action" data-wr-action="test-notification"><span>✓</span><strong>Test this device</strong><small>Schedules a local sample alert, not a public announcement.</small></button>'
       : "";
-
-    return `
-      ${sheetHeader("Notifications")}
-      <div class="wr-app-global-notice">
-        <strong>Global official announcements</strong>
-        <p>Major laws, constitutional changes, designated court rulings and other critical announcements are delivered to every subscribed app account, regardless of department preferences.</p>
-      </div>
-      ${notificationStatusMessage ? `<p class="wr-app-chat-status" role="status">${escapeHtml(notificationStatusMessage)}</p>` : ""}
-      ${testAction}
-      ${pushAction}
-      <div class="wr-app-sheet-section-title">Official notification history · ${notificationHistory.length}</div>
-      ${list || '<div class="wr-app-empty"><strong>You are all caught up.</strong>No official announcements have been published to this app yet.</div>'}
-      <button type="button" class="wr-app-sheet-link" data-wr-action="preferences">
-        <span class="symbol" aria-hidden="true">⚙</span>
-        <span class="copy"><strong>Manage department subscriptions</strong><small>Choose which department updates to follow.</small></span>
-        <span aria-hidden="true">›</span>
-      </button>
-      ${unread.length ? '<button type="button" class="wr-app-sheet-link" data-wr-action="mark-read"><span class="symbol">✓</span><span class="copy"><strong>Mark all as read</strong></span></button>' : ""}
-    `;
+    return [
+      '<section class="wr-app-page wr-app-notifications" aria-labelledby="wr-app-notifications-title">',
+      '<p class="wr-app-page-kicker">Official bulletin</p><h2 id="wr-app-notifications-title">Notifications</h2>',
+      '<p class="wr-app-page-intro">Global announcements sent to this device appear here. Open any alert to read its full details.</p>',
+      '<div class="wr-app-global-notice"><strong>Global announcements</strong><p>Notices are delivered to subscribed devices. This inbox stores received alerts on this device.</p></div>',
+      notificationStatusMessage ? '<p class="wr-app-status" role="status">' + escapeHtml(notificationStatusMessage) + '</p>' : "",
+      '<div class="wr-app-notification-actions">' + pushAction + testAction + '</div>',
+      '<div class="wr-app-page-section-title">Received on this device · ' + notificationHistory.length + " · " + unread + " new</div>",
+      list || '<div class="wr-app-empty"><strong>No notifications yet</strong>Enable notifications above. Alerts will appear here after this device receives them.</div>',
+      '<button type="button" class="wr-app-secondary-action" data-wr-action="preferences">Notification preferences</button>',
+      unread ? '<button type="button" class="wr-app-secondary-action" data-wr-action="mark-read">Mark all as read</button>' : "",
+      '</section>'
+    ].join("");
   }
 
   function renderPreferences() {
@@ -720,11 +484,24 @@ import { LocalNotifications } from "@capacitor/local-notifications";
     dot.hidden = !notificationHistory.some(item => !item.read);
   }
 
-  function openNotifications() {
-    setActiveTab(activeTab);
-    setSheet("notifications");
+
+  function refreshNotificationPage() {
+    const main = $("#main");
+    if (main && currentState.key === "notifications") main.innerHTML = renderNotifications();
+    renderNotificationBadge();
   }
 
+  function showNotificationPage(push = true) {
+    closeSheet();
+    if (push) routeStack.push({ ...currentState });
+    currentState = { type: "app-page", key: "notifications", tab: "notifications" };
+    setActiveTab("notifications");
+    refreshNotificationPage();
+    const main = $("#main");
+    if (main) { main.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: "instant" }); }
+  }
+
+  function openNotifications() { showNotificationPage(); }
   function updateReadingMode() {
     const reading = Boolean($("#reader.open") || $("#pdfViewer.open"));
     document.body.classList.toggle("wr-reading-document", reading);
@@ -752,7 +529,7 @@ import { LocalNotifications } from "@capacitor/local-notifications";
       currentState = previous;
       if (previous.type === "hub") showHub(previous.hub, false);
       else if (previous.type === "app-page" && previous.key === "welcome") showWelcome();
-      else if (previous.type === "app-page" && previous.key === "chats") showChats(false);
+      else if (previous.type === "app-page" && previous.key === "notifications") showNotificationPage(false);
       else if (previous.type === "app-page" && previous.key === "more") showMorePage(false);
       else if (previous.type === "app-page" && previous.key === "settings") showAppSettings(false);
       else {
@@ -790,24 +567,15 @@ import { LocalNotifications } from "@capacitor/local-notifications";
     renderNotificationBadge();
   }
 
-  async function syncOfficialNotificationFeed() {
-    if (!signedInUser || !FirebaseRuntime.configured) return;
-    const result = await FirebaseRuntime.getNotificationFeed();
-    (result.notifications || []).reverse().forEach(item => {
-      registerOfficialNotification({ ...item, id: item.eventId });
-    });
-    if (sheetView === "notifications") renderSheet();
-  }
 
-  function handleIncomingPush(notification) {
+  function handleIncomingPush(notification, showTray = true) {
     const data = notification && notification.data ? notification.data : {};
-    if (data.kind === "chat") return;
-    const title = String(notification && notification.title || "Official update");
+    const title = String(notification && notification.title || data.lawTitle || "Official update");
     const message = String(notification && notification.body || "");
     if (!message && title === "Official update" && !data.eventId) return;
 
     registerOfficialNotification({
-      id: data.eventId || data.messageId || `fcm-${Date.now()}`,
+      id: data.eventId || data.messageId || notification.id || `${title}:${message}`,
       title,
       message,
       department: data.department || "Republic-wide",
@@ -817,7 +585,7 @@ import { LocalNotifications } from "@capacitor/local-notifications";
       trackingComplete: data.trackingComplete === "true" || data.trackingComplete === true,
       createdAt: new Date().toISOString()
     });
-    if (sheetView === "notifications") renderSheet();
+    if (currentState.key === "notifications") refreshNotificationPage();
 
     // FCM notification payloads are shown by Android while the app is in the
     // background, but the native messaging plugin only emits an event while
@@ -847,7 +615,6 @@ import { LocalNotifications } from "@capacitor/local-notifications";
       })).catch(error => console.warn("Could not display foreground push notification:", error));
     }
 
-    if (signedInUser && data.eventId) syncOfficialNotificationFeed().catch(error => console.warn(error));
   }
 
   async function sendTestNotification() {
@@ -905,103 +672,32 @@ import { LocalNotifications } from "@capacitor/local-notifications";
     notificationStatusMessage = "Test alert scheduled. Check your Android notification shade.";
   }
 
+
   function handleNotificationTap(notification) {
-    const data = notification && notification.data ? notification.data : {};
-    if (data.kind === "chat" && data.conversationId && signedInUser) {
-      if (unsubscribeConversations) {
-        unsubscribeConversations();
-        unsubscribeConversations = null;
-      }
-      showChats(false);
-      showChatThread(data.conversationId, false);
-      return;
-    }
-    if (data.eventId || notification.title || notification.body) {
-      handleIncomingPush(notification);
-      openNotifications();
-    }
+    if (!notification || (!notification.title && !notification.body)) return;
+    handleIncomingPush(notification, false);
+    openNotifications();
   }
 
   function configureFirebaseSession() {
-    if (!FirebaseRuntime.configured) return;
+    if (!FirebaseRuntime.configured) {
+      notificationStatusMessage = "Push notifications are not configured in this app build.";
+      return;
+    }
     FirebaseRuntime.configurePushListeners(handleIncomingPush, handleNotificationTap);
     FirebaseRuntime.restorePushSubscriptions(loadPreferences()).catch(error => {
-      console.warn("Could not restore announcement topic subscriptions:", error);
-    });
-    FirebaseRuntime.watchAuth(user => {
-      signedInUser = user || null;
-      if (!signedInUser) {
-        if (unsubscribeConversations) unsubscribeConversations();
-        if (unsubscribeMessages) unsubscribeMessages();
-        unsubscribeConversations = null;
-        unsubscribeMessages = null;
-        activeConversationId = null;
-      } else {
-        chatStatusMessage = "";
-        FirebaseRuntime.updateNotificationPreferences(loadPreferences()).catch(error => {
-          console.warn("Could not sync member notification preferences:", error);
-        });
-        syncOfficialNotificationFeed().catch(error => {
-          console.warn("Could not load official notification history:", error);
-        });
-      }
-      if (currentState.type === "app-page" && currentState.key === "chats") showChats(false);
-      if (sheetView === "notifications") renderSheet();
+      notificationStatusMessage = "Could not restore this device notification subscription: " + (error.message || "Unknown error");
+      if (currentState.key === "notifications") refreshNotificationPage();
     });
   }
-
   function bindEvents() {
-    document.addEventListener("submit", async event => {
-      const loginForm = event.target.closest("[data-wr-chat-login]");
-      if (loginForm) {
-        event.preventDefault();
-        const email = String(new FormData(loginForm).get("email") || "").trim();
-        const password = String(new FormData(loginForm).get("password") || "");
-        chatStatusMessage = "Signing in…";
-        const status = $("#wr-chat-status");
-        if (status) status.textContent = chatStatusMessage;
-        try {
-          await FirebaseRuntime.signIn(email, password);
-          chatStatusMessage = "";
-          showChats(false);
-        } catch (error) {
-          chatStatusMessage = error.message || "Sign-in failed.";
-          const currentStatus = $("#wr-chat-status");
-          if (currentStatus) currentStatus.textContent = chatStatusMessage;
-        }
-        return;
-      }
-
-      const sendForm = event.target.closest("[data-wr-chat-send]");
-      if (sendForm) {
-        event.preventDefault();
-        if (!activeConversationId || !signedInUser) return;
-        const field = sendForm.querySelector("textarea[name='message']");
-        const button = sendForm.querySelector("button[type='submit']");
-        const body = String(field && field.value || "").trim();
-        if (!body) return;
-        if (button) button.disabled = true;
-        const status = $("#wr-chat-thread-status");
-        if (status) status.textContent = "Sending…";
-        try {
-          await FirebaseRuntime.sendMessage(activeConversationId, body);
-          if (field) field.value = "";
-          if (status) status.textContent = "";
-        } catch (error) {
-          if (status) status.textContent = error.message || "Message could not be sent.";
-        } finally {
-          if (button) button.disabled = false;
-        }
-        return;
-      }
-    });
 
     document.addEventListener("click", event => {
       const navButton = event.target.closest("[data-wr-tab]");
       if (navButton) {
         const tab = navButton.dataset.wrTab;
         if (tab === "home") goHome();
-        else if (tab === "chats") showChats();
+        else if (tab === "notifications") showNotificationPage();
         else if (tab === "more") showMorePage();
         return;
       }
@@ -1022,28 +718,6 @@ import { LocalNotifications } from "@capacitor/local-notifications";
         return;
       }
 
-      const startChat = event.target.closest("[data-wr-chat-user]");
-      if (startChat) {
-        event.preventDefault();
-        const recipientUid = startChat.dataset.wrChatUser;
-        startChat.disabled = true;
-        FirebaseRuntime.startConversation(recipientUid).then(result => {
-          showChatThread(result.conversationId, true);
-        }).catch(error => {
-          chatStatusMessage = error.message || "Could not start this conversation.";
-          const status = $("#wr-chat-status");
-          if (status) status.textContent = chatStatusMessage;
-        }).finally(() => { startChat.disabled = false; });
-        return;
-      }
-
-      const openChat = event.target.closest("[data-wr-open-chat]");
-      if (openChat) {
-        event.preventDefault();
-        showChatThread(openChat.dataset.wrOpenChat, true);
-        return;
-      }
-
       const action = event.target.closest("[data-wr-action]");
       if (action) {
         const name = action.dataset.wrAction;
@@ -1058,7 +732,7 @@ import { LocalNotifications } from "@capacitor/local-notifications";
         else if (name === "back-to-more") showMorePage(false);
         else if (name === "close-sheet") closeSheet();
         else if (name === "preferences") {
-          returnSheetView = sheetView === "notifications" ? "notifications" : "more";
+          returnSheetView = currentState.key === "notifications" ? "notifications" : "more";
           setSheet("preferences");
         }
         else if (name === "back-to-notifications") {
@@ -1066,7 +740,7 @@ import { LocalNotifications } from "@capacitor/local-notifications";
           if (destination === "more") {
             closeSheet();
             showMorePage(false);
-          } else setSheet(destination);
+          } else { closeSheet(); showNotificationPage(false); }
         }
         else if (name === "theme") {
           closeSheet();
@@ -1074,51 +748,30 @@ import { LocalNotifications } from "@capacitor/local-notifications";
           if (themeButton) themeButton.click();
         }
         else if (name === "mark-read") {
-          const unreadIds = notificationHistory.filter(item => !item.read).map(item => item.id);
           notificationHistory = notificationHistory.map(item => ({ ...item, read: true }));
           saveHistory();
           renderNotificationBadge();
-          renderSheet();
-          if (signedInUser && FirebaseRuntime.configured) {
-            Promise.all(unreadIds.map(eventId => FirebaseRuntime.markNotificationRead(eventId)))
-              .catch(error => console.warn("Could not synchronize read status:", error));
-          }
+          if (currentState.key === "notifications") refreshNotificationPage(); else renderSheet();
         }
         else if (name === "test-notification") {
           notificationStatusMessage = "Preparing your Android test alert…";
-          renderSheet();
+          if (currentState.key === "notifications") refreshNotificationPage(); else renderSheet();
           sendTestNotification().catch(error => {
-            notificationStatusMessage = `Test notification not sent: ${error.message || "Unknown error"}`;
+            notificationStatusMessage = "Test notification not scheduled: " + (error.message || "Unknown error");
           }).finally(() => {
-            if (sheetView === "notifications") renderSheet();
+            if (currentState.key === "notifications") refreshNotificationPage(); else if (sheetView) renderSheet();
           });
         }
         else if (name === "enable-push") {
           notificationStatusMessage = "Registering this Android device…";
-          renderSheet();
+          if (currentState.key === "notifications") refreshNotificationPage(); else renderSheet();
           FirebaseRuntime.enablePush(loadPreferences()).then(() => {
-            notificationStatusMessage = "This device is subscribed to global announcements and selected departments.";
+            notificationStatusMessage = "This device is subscribed to global announcements.";
           }).catch(error => {
             notificationStatusMessage = error.message || "Push registration failed.";
           }).finally(() => {
-            if (sheetView === "notifications") renderSheet();
+            if (currentState.key === "notifications") refreshNotificationPage(); else if (sheetView) renderSheet();
           });
-        }
-        else if (name === "chat-signout") {
-          chatStatusMessage = "Signing out…";
-          FirebaseRuntime.signOut().then(() => {
-            signedInUser = null;
-            chatStatusMessage = "";
-            showChats(false);
-          }).catch(error => {
-            chatStatusMessage = error.message || "Could not sign out.";
-            const status = $("#wr-chat-status");
-            if (status) status.textContent = chatStatusMessage;
-          });
-        }
-        else if (name === "chat-back") {
-          if (routeStack.length && routeStack[routeStack.length - 1].key === "chats") routeStack.pop();
-          showChats(false);
         }
         return;
       }
@@ -1161,7 +814,7 @@ import { LocalNotifications } from "@capacitor/local-notifications";
 
     window.addEventListener("wr:official-notification", event => {
       registerOfficialNotification(event.detail);
-      if (sheetView === "notifications") renderSheet();
+      if (currentState.key === "notifications") refreshNotificationPage();
     });
   }
 

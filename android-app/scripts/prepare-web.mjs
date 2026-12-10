@@ -14,7 +14,7 @@ const sourceShellCss = path.join(appRoot, "src", "app-shell.css");
 const sourceEmblemBase64 = path.join(appRoot, "assets", "wr-emblem.webp.b64");
 
 await rm(webDir, { recursive: true, force: true });
-await mkdir(path.join(webDir, "assets"), { recursive: true });
+await mkdir(path.join(webDir, "assets", "vendor"), { recursive: true });
 
 let html = await readFile(sourceHtml, "utf8");
 
@@ -53,6 +53,9 @@ if (!html.includes('id="wr-firebase-config"')) {
 await writeFile(path.join(webDir, "index.html"), html, "utf8");
 await copyFile(sourceShellCss, path.join(webDir, "app-shell.css"));
 await copyFile(sourcePdf, path.join(webDir, "Warrior_Republic_Constitution and Structure.pdf"));
+await copyFile(path.join(appRoot, "node_modules", "jspdf", "dist", "jspdf.umd.min.js"), path.join(webDir, "assets", "vendor", "jspdf.umd.min.js"));
+await copyFile(path.join(appRoot, "node_modules", "pdfjs-dist", "build", "pdf.min.js"), path.join(webDir, "assets", "vendor", "pdf.min.js"));
+await copyFile(path.join(appRoot, "node_modules", "pdfjs-dist", "build", "pdf.worker.min.js"), path.join(webDir, "assets", "vendor", "pdf.worker.min.js"));
 const emblemBase64 = (await readFile(sourceEmblemBase64, "utf8")).trim();
 await writeFile(path.join(webDir, "assets", "wr-emblem.webp"), Buffer.from(emblemBase64, "base64"));
 
