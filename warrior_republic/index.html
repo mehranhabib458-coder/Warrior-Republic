@@ -628,8 +628,8 @@ const REPOSITORY = [
     title: 'Constitution of the Warrior Republic — Supreme Charter',
     citation: 'Const.',
     date: '2026-12-13',
-    status: 'Scheduled — commencement upon required oaths',
-    summary: 'The authoritative 13-page Constitutional Code. Open the original official PDF; the website does not generate or substitute a reformatted copy.',
+    status: 'Scheduled — effective 13 December 2026, subject to the required oaths under Article XII',
+    summary: 'The authoritative 13-Article, 13-page Constitution of the Warrior Republic. Its commencement is scheduled for 13 December 2026, subject to the required oaths under Article XII. The original PDF remains the controlling text.',
     sourcePdf: true,
     fullText: []
   }
@@ -1448,12 +1448,12 @@ function viewConstitution(){
     '<div class="judicial-note"><b>PRE-COMMENCEMENT · EDITOR MODE:</b> The Constitution is available for review and website preparation. Its stated commencement date is 13 December 2026, subject to the required oaths under Article XII. No oath is being administered or recorded here.</div>' +
     '<section class="constitution-main-panel" aria-labelledby="constitutionFullTitle"><div class="constitution-main-content">' +
       '<div class="kick">Tier 1 · Supreme Charter</div><h3 id="constitutionFullTitle">THE CONSTITUTION</h3>' +
-      '<p>The complete official Constitution remains available as one readable PDF. It is not replaced by individual Article cards or recreated documents.</p>' +
+      '<p>The complete 13-Article Constitution is published as one official PDF. This website displays the source text for reference and preserves the PDF as the authoritative constitutional document. Commencement is scheduled for 13 December 2026, subject to the required oaths under Article XII.</p>' +
       '<div class="constitution-main-actions"><a href="' + OFFICIAL_CONSTITUTION_PDF_URL + '" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">▣</span> Open Full Constitution PDF</a></div>' +
     '</div></section>' +
     '<div class="constitution-switch" role="group" aria-label="Constitution Book sections">' +
       '<button type="button" class="constitution-tab" data-constitution-tab="articles" aria-pressed="' + String(activeTab==='articles') + '">' +
-        '<span class="tab-icon" aria-hidden="true">§</span><span class="tab-copy"><span class="tab-title">ARTICLES</span><span class="tab-subtitle">Original constitutional text · 13</span></span></button>' +
+        '<span class="tab-icon" aria-hidden="true">§</span><span class="tab-copy"><span class="tab-title">ARTICLES</span><span class="tab-subtitle">Official source text · 13 Articles</span></span></button>' +
       '<button type="button" class="constitution-tab" data-constitution-tab="amendments" aria-pressed="' + String(activeTab==='amendments') + '">' +
         '<span class="tab-icon" aria-hidden="true">✎</span><span class="tab-copy"><span class="tab-title">AMENDMENTS</span><span class="tab-subtitle">Separate amendment records · ' + amendments.length + '</span></span></button>' +
     '</div>' +
