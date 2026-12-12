@@ -457,6 +457,16 @@ footer{background:var(--navy);color:#9fb0c9;border-top:3px solid var(--gold);mar
 .constitution-list-head h2{margin:0;color:var(--ink);font:700 clamp(21px,3vw,27px)/1.2 var(--font-display)}
 .constitution-list-head p{margin:5px 0 0;color:var(--muted);font-size:13px}
 .constitution-count{font:600 11px var(--font-mono);letter-spacing:.04em;color:var(--gold-text);background:var(--gold-soft);border:1px solid rgba(184,145,47,.25);padding:6px 10px;border-radius:999px}
+.amendment-card{border-color:rgba(184,145,47,.45);background:linear-gradient(155deg,var(--surface),var(--gold-soft))}
+.amendment-card .wr-article-document-kicker{margin:8px 0;color:var(--gold-text);font:700 10px var(--font-mono);letter-spacing:.12em;text-transform:uppercase}
+.amendment-card .wr-article-contents{margin:12px 0 16px}
+.amendment-card .wr-article-contents a{font:600 10px var(--font-mono);color:var(--gold-text);padding:4px 7px;border-radius:5px;background:var(--surface)}
+.amendment-card .wr-article-section{padding:12px 0;border-top:1px solid var(--line)}
+.amendment-card .wr-article-section-head{display:flex;gap:10px;align-items:baseline;margin-bottom:7px}
+.amendment-card .wr-article-section-number{flex:0 0 auto;color:var(--gold-text);font:700 9px var(--font-mono);letter-spacing:.08em}
+.amendment-card .wr-article-section-title{font:700 13px var(--font-display);color:var(--ink)}
+.amendment-card .wr-article-paragraph{font-size:12px;line-height:1.6;color:var(--muted);margin:0 0 7px}
+.amendment-card .article-actions{margin-top:14px}
 .constitution-article-card{min-width:0}
 .constitution-article-card .article-name{margin:0 0 10px;color:var(--muted);font-size:13px;line-height:1.5;flex:1}
 .constitution-article-card .article-section-range{display:inline-block;margin-top:4px;color:var(--gold-text);font:600 10px var(--font-mono);letter-spacing:.025em}
@@ -672,7 +682,15 @@ const REPOSITORY = [
     date: '2026-12-12',
     status: 'Approved — all six gates recorded as completed in the simulated Supreme Council proceeding',
     summary: 'Proposed by Warrior President Mehran Habib. The Supreme Council Final Certification Resolution dated 12 December 2026 records Gates 1–6 as completed and Amendment I (Revised) as approved in this ChatGPT proceeding. This is a simulated certification record, not an independently conducted institutional vote or real-world legal certification.',
-    fullText: [{h:'Final certification record',p:['Final outcome: APPROVED — ALL SIX GATES RECORDED AS COMPLETED.','Gate 1 — Presidential Proposal: Passed. Gate 2 — Legislative Passage: Passed according to the recorded simulated proceedings. Gate 3 — Judicial Review: Cleared according to the recorded simulated proceedings. Gate 4 — AI Ratification: Passed, four affirmative decisions out of five. Gate 5 — AI Approval Letters: Submitted and accepted for this proceeding. Gate 6 — Supreme Council Certification: Approved in this simulated proceeding.','Issued 12 December 2026. This website entry records the simulated proceeding and does not independently authenticate an institutional vote or legal certification.']}]
+    pdfFilename: 'Amendment_I_Revised_Change_of_Main_Operator.pdf',
+    fullText: [
+      {h:'Article I — Presidential Proposal',p:['Gate 1 — PASSED. The Warrior President proposed Amendment I (Revised), concerning the change of the Main Operator. Proposal date: 12 December 2026.']},
+      {h:'Article II — Legislative Passage',p:['Gate 2 — PASSED, according to the recorded simulated proceedings.']},
+      {h:'Article III — Judicial Review',p:['Gate 3 — CLEARED, according to the recorded simulated proceedings.']},
+      {h:'Article IV — AI Ratification',p:['Gate 4 — PASSED. Four affirmative decisions out of five were recorded.']},
+      {h:'Article V — AI Approval Letters',p:['Gate 5 — SUBMITTED AND ACCEPTED for this proceeding.']},
+      {h:'Article VI — Supreme Council Certification',p:['Gate 6 — APPROVED in this simulated proceeding.','Final outcome: APPROVED — ALL SIX GATES RECORDED AS COMPLETED.','Issued 12 December 2026. This website entry records the simulated ChatGPT proceeding and does not independently authenticate an institutional vote or real-world legal certification.']}
+    ]
   }
 ];
 
@@ -1065,8 +1083,8 @@ window.previewPDF = async function(id) {
     if (!window.pdfjsLib) throw new Error('The in-app PDF renderer could not load. Check your internet connection and reload the page.');
     window.pdfjsLib.GlobalWorkerOptions.workerSrc = window.WR_APP_RUNTIME ? './assets/vendor/pdf.worker.min.js' : 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     let source;
-    if (doc.sourcePdf) {
-      const response = await fetch(OFFICIAL_CONSTITUTION_PDF_URL);
+    if (doc.sourcePdf || doc.sourcePdfUrl) {
+      const response = await fetch(doc.sourcePdfUrl || OFFICIAL_CONSTITUTION_PDF_URL);
       if (!response.ok) throw new Error('The official Constitution PDF could not be loaded.');
       source = new Uint8Array(await response.arrayBuffer());
     } else {
@@ -1095,11 +1113,11 @@ window.downloadPDF = async function(id) {
   try {
     let blob;
     let filename;
-    if(doc.sourcePdf) {
-      const response = await fetch(OFFICIAL_CONSTITUTION_PDF_URL);
+    if(doc.sourcePdf || doc.sourcePdfUrl) {
+      const response = await fetch(doc.sourcePdfUrl || OFFICIAL_CONSTITUTION_PDF_URL);
       if(!response.ok) throw new Error('The official Constitution PDF could not be downloaded.');
       blob = await response.blob();
-      filename = 'Warrior_Republic_Constitution_and_Structure.pdf';
+      filename = doc.pdfFilename || 'Warrior_Republic_Constitution_and_Structure.pdf';
     } else {
       const pdf=generatePDF(doc);
       filename=(String(doc.citation||doc.id||'warrior-document').replace(/[^a-zA-Z0-9_-]/g,'_').replace(/^_+|_+$/g,'')||'warrior-document')+'.pdf';
@@ -1479,20 +1497,24 @@ function viewConstitution(){
     const article=CONSTITUTION_ARTICLES.find(item=>item.roman===doc.sourceArticle);
     if(!article) {
       const isAmendment = isConstitutionAmendment(doc);
-      if(isAmendment) return '<article class="news-card amendment-card" onmousemove="updateSpotlight(this, event)">' +
-        '<div class="news-header"><span class="news-cat">Constitutional Amendment I</span><span class="news-date">' + esc(doc.date||'Date not recorded') + '</span></div>' +
-        '<div class="amendment-kicker">Formal amendment record · ' + esc(doc.citation||'Const. Amend. I') + '</div>' +
-        '<h3>' + esc(doc.title||'Untitled amendment') + '</h3>' +
-        '<p class="amendment-summary">' + esc(doc.summary||'Official amendment record') + '</p>' +
-        '<div class="amendment-gates" aria-label="Six-gate certification record"><span>01 · Proposal</span><span>02 · Legislature</span><span>03 · Judicial</span><span>04 · AI Ratification</span><span>05 · Approval Letter</span><span>06 · Council</span></div>' +
-        '<div class="news-footer"><span class="news-ref">' + esc(doc.citation||doc.id||'Amendment') + '</span><span class="amendment-status">' + esc(doc.status||'Status not recorded') + '</span></div>' +
-        '<div class="amendment-actions"><button type="button" data-open="' + esc(doc.id) + '">Read certification record →</button></div></article>';
+      if(isAmendment) {
+        const sections=Array.isArray(doc.fullText)?doc.fullText:[];
+        const nav=sections.map((section,i)=>'<a href="#amendment-section-'+i+'">'+esc(section.h||('Section '+(i+1)))+'</a>').join('');
+        const body=sections.map((section,i)=>'<section class="wr-article-section" id="amendment-section-'+i+'"><header class="wr-article-section-head"><span class="wr-article-section-number">GATE '+String(i+1).padStart(2,'0')+'</span><h4 class="wr-article-section-title">'+esc(section.h||('Section '+(i+1)))+'</h4></header><div class="wr-article-section-body">'+(Array.isArray(section.p)?section.p:[]).map(p=>'<p class="wr-article-paragraph">'+esc(p)+'</p>').join('')+'</div></section>').join('');
+        return '<article class="news-card constitution-article-card amendment-card" onmousemove="updateSpotlight(this, event)">' +
+          '<div class="news-header"><span class="news-cat">Constitutional Amendment</span><span class="news-date">'+esc(doc.date||'Date not recorded')+'</span></div>' +
+          '<div class="wr-article-document-kicker">Amendment Register · Article V process</div><h3>'+esc(doc.title||'Untitled amendment')+'</h3>' +
+          '<p class="article-name">'+esc(doc.summary||'Official amendment record')+'<br><span class="article-section-range">'+esc(doc.citation||'Const. Amend. I')+' · Six certification gates</span></p>' +
+          '<nav class="wr-article-contents" aria-label="Amendment sections"><p class="wr-article-contents-label">Sections · '+sections.length+'</p>'+nav+'</nav>' +
+          '<div class="amendment-sections">'+body+'</div>' +
+          '<div class="news-footer"><span class="news-ref">'+esc(doc.citation||doc.id||'Amendment')+'</span><span>'+esc(doc.status||'Status not recorded')+'</span></div>' +
+          '<div class="article-actions"><button type="button" class="article-read" data-open="'+esc(doc.id)+'">Read Full Record</button><button type="button" class="article-pdf" data-pdf-open="'+esc(doc.id)+'">▣ View PDF</button></div></article>';
+      }
       return '<article class="news-card">' +
-        '<div class="news-header"><span class="news-cat">' + esc(doc.type||'Constitutional Amendment') + '</span><span class="news-date">' + esc(doc.date||'Date not recorded') + '</span></div>' +
-        '<h3>' + esc(doc.title||'Untitled amendment') + '</h3>' +
-        '<p>' + esc(doc.summary||'Official amendment record') + '</p>' +
-        '<div class="news-footer"><span class="news-ref">' + esc(doc.citation||doc.id||'Amendment') + '</span><span>' + esc(doc.status||'Status not recorded') + '</span></div>' +
-        '<button type="button" class="card-pdf-btn" data-open="' + esc(doc.id) + '">Read record</button></article>';
+        '<div class="news-header"><span class="news-cat">'+esc(doc.type||'Constitutional Amendment')+'</span><span class="news-date">'+esc(doc.date||'Date not recorded')+'</span></div>' +
+        '<h3>'+esc(doc.title||'Untitled amendment')+'</h3><p>'+esc(doc.summary||'Official amendment record')+'</p>' +
+        '<div class="news-footer"><span class="news-ref">'+esc(doc.citation||doc.id||'Amendment')+'</span><span>'+esc(doc.status||'Status not recorded')+'</span></div>' +
+        '<button type="button" class="card-pdf-btn" data-open="'+esc(doc.id)+'">Read record</button></article>';
     }
     return '<article class="news-card constitution-article-card" onmousemove="updateSpotlight(this, event)">' +
       '<div class="news-header"><span class="news-cat">Constitutional Article</span><span class="news-date">Article ' + article.roman + '</span></div>' +
