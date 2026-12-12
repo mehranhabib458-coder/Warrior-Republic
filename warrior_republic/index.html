@@ -215,6 +215,20 @@ p:last-child{margin-bottom:0}
 /* News Grid */
 .news-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));gap:16px;}
 .card-pdf-btn{margin:12px 18px 16px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--ink);font:600 12px var(--font-body);cursor:pointer;align-self:flex-start}.card-pdf-btn:hover{background:var(--navy);color:#fff}
+.amendment-card{border:1px solid rgba(184,145,47,.55);background:linear-gradient(145deg,var(--surface) 0%,var(--gold-soft) 100%);box-shadow:var(--shadow-sm)}
+.amendment-card::after{content:"AMENDMENT REGISTER";position:absolute;right:14px;top:48px;font:700 9px var(--font-mono);letter-spacing:.12em;color:var(--gold-text);opacity:.7}
+.amendment-card .amendment-kicker{display:flex;align-items:center;gap:8px;margin:2px 0 10px;color:var(--gold-text);font:700 10px var(--font-mono);letter-spacing:.12em;text-transform:uppercase}
+.amendment-card .amendment-kicker::before{content:"";width:22px;height:2px;background:var(--gold)}
+.amendment-card h3{font-size:clamp(18px,2vw,21px);max-width:92%;line-height:1.25}
+.amendment-card .amendment-summary{font-size:13px;line-height:1.65;display:block;overflow:visible;-webkit-line-clamp:unset;margin:10px 0 14px}
+.amendment-gates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 14px}
+.amendment-gates span{padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font:600 10px var(--font-mono);color:var(--muted);text-align:center}
+.amendment-card .amendment-status{display:inline-flex;align-items:center;gap:7px;color:var(--gold-text);font-size:11px;font-weight:700}
+.amendment-card .amendment-status::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.amendment-card .amendment-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.amendment-card .amendment-actions button{padding:9px 13px;border:1px solid var(--navy);border-radius:7px;background:var(--navy);color:var(--gold-2);font-size:11px;font-weight:700}
+.amendment-card .amendment-actions button:hover{background:var(--navy-2)}
+@media(max-width:520px){.amendment-gates{grid-template-columns:repeat(2,minmax(0,1fr))}.amendment-card::after{display:none}}
 .news-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;transition: border-color .2s, box-shadow .2s, transform .2s;position:relative;display:flex;flex-direction:column;height:100%;overflow: hidden;}
 .news-card::before {content: ""; position: absolute; inset: 0; background: radial-gradient(600px circle at var(--mouse-x, 0) var(--mouse-y, 0), rgba(230, 196, 106, 0.15), transparent 40%); opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 0;}
 .news-card:hover::before { opacity: 1; }
@@ -1463,12 +1477,23 @@ function viewConstitution(){
   const countLabel=activeTab==='articles'?'article':'amendment record';
   const cards=filtered.map(doc=>{
     const article=CONSTITUTION_ARTICLES.find(item=>item.roman===doc.sourceArticle);
-    if(!article) return '<article class="news-card">' +
-      '<div class="news-header"><span class="news-cat">' + esc(doc.type||'Constitutional Amendment') + '</span><span class="news-date">' + esc(doc.date||'Date not recorded') + '</span></div>' +
-      '<h3>' + esc(doc.title||'Untitled amendment') + '</h3>' +
-      '<p>' + esc(doc.summary||'Official amendment record') + '</p>' +
-      '<div class="news-footer"><span class="news-ref">' + esc(doc.citation||doc.id||'Amendment') + '</span><span>' + esc(doc.status||'Status not recorded') + '</span></div>' +
-      '<button type="button" class="card-pdf-btn" data-open="' + esc(doc.id) + '">Read record</button></article>';
+    if(!article) {
+      const isAmendment = isConstitutionAmendment(doc);
+      if(isAmendment) return '<article class="news-card amendment-card" onmousemove="updateSpotlight(this, event)">' +
+        '<div class="news-header"><span class="news-cat">Constitutional Amendment I</span><span class="news-date">' + esc(doc.date||'Date not recorded') + '</span></div>' +
+        '<div class="amendment-kicker">Formal amendment record · ' + esc(doc.citation||'Const. Amend. I') + '</div>' +
+        '<h3>' + esc(doc.title||'Untitled amendment') + '</h3>' +
+        '<p class="amendment-summary">' + esc(doc.summary||'Official amendment record') + '</p>' +
+        '<div class="amendment-gates" aria-label="Six-gate certification record"><span>01 · Proposal</span><span>02 · Legislature</span><span>03 · Judicial</span><span>04 · AI Ratification</span><span>05 · Approval Letter</span><span>06 · Council</span></div>' +
+        '<div class="news-footer"><span class="news-ref">' + esc(doc.citation||doc.id||'Amendment') + '</span><span class="amendment-status">' + esc(doc.status||'Status not recorded') + '</span></div>' +
+        '<div class="amendment-actions"><button type="button" data-open="' + esc(doc.id) + '">Read certification record →</button></div></article>';
+      return '<article class="news-card">' +
+        '<div class="news-header"><span class="news-cat">' + esc(doc.type||'Constitutional Amendment') + '</span><span class="news-date">' + esc(doc.date||'Date not recorded') + '</span></div>' +
+        '<h3>' + esc(doc.title||'Untitled amendment') + '</h3>' +
+        '<p>' + esc(doc.summary||'Official amendment record') + '</p>' +
+        '<div class="news-footer"><span class="news-ref">' + esc(doc.citation||doc.id||'Amendment') + '</span><span>' + esc(doc.status||'Status not recorded') + '</span></div>' +
+        '<button type="button" class="card-pdf-btn" data-open="' + esc(doc.id) + '">Read record</button></article>';
+    }
     return '<article class="news-card constitution-article-card" onmousemove="updateSpotlight(this, event)">' +
       '<div class="news-header"><span class="news-cat">Constitutional Article</span><span class="news-date">Article ' + article.roman + '</span></div>' +
       '<h3>' + esc(article.label) + '</h3>' +
