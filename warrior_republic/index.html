@@ -1170,7 +1170,7 @@ const CONSTITUTION_ARTICLES = [
   { roman:'I', label:'Article One', title:'The Warrior Congress (Legislature)', sections:'§ 1.1–§ 1.13', startPage:4 },
   { roman:'II', label:'Article Two', title:'The Warrior President (Executive)', sections:'§ 2.1–§ 2.6', startPage:6 },
   { roman:'III', label:'Article Three', title:'The Warrior Courts (Judiciary)', sections:'§ 3.1–§ 3.5', startPage:6 },
-  { roman:'IV', label:'Article Four', title:'Supremacy and Checks and Balances', sections:'§ 4.1–§ 4.3', startPage:7 },
+  { roman:'IV', label:'Article Four', title:'Supremacy and Checks and Balances', sections:'§ 4.1–§ 4.3', detail:'Tier 2: Ordinary Bills and Blueprints', startPage:7 },
   { roman:'V', label:'Article Five', title:'Constitutional Amendments', sections:'§ 5.1–§ 5.4', startPage:8 },
   { roman:'VI', label:'Article Six', title:'Expiry of Bills and Amendments', sections:'§ 6.1–§ 6.3', startPage:9 },
   { roman:'VII', label:'Article Seven', title:'The Assistant and the Department of Justice', sections:'§ 7.1–§ 7.2', startPage:9 },
@@ -1435,7 +1435,7 @@ function viewConstitution(){
     return '<article class="news-card constitution-article-card" onmousemove="updateSpotlight(this, event)">' +
       '<div class="news-header"><span class="news-cat">Constitutional Article</span><span class="news-date">Article ' + article.roman + '</span></div>' +
       '<h3>' + esc(article.label) + '</h3>' +
-      '<p class="article-name">' + esc(article.title) + '<br><span class="article-section-range">' + esc(article.sections) + '</span></p>' +
+      '<p class="article-name">' + esc(article.title) + '<br><span class="article-section-range">' + esc(article.sections) + '</span>' + (article.detail ? '<br><span class="article-section-range">' + esc(article.detail) + '</span>' : '') + '</p>' +
       '<div class="news-footer"><span class="news-ref">Const. Art. ' + article.roman + '</span><span>Official text</span></div>' +
       '<div class="article-actions"><button type="button" class="article-read" data-constitution-read="' + article.roman + '">Read Text</button>' +
       '<a class="article-pdf" href="' + OFFICIAL_CONSTITUTION_PDF_URL + '#page=' + article.startPage + '&amp;zoom=page-fit" target="_blank" rel="noopener noreferrer">Open PDF</a></div></article>';
