@@ -683,13 +683,45 @@ const REPOSITORY = [
     status: 'Approved — all six gates recorded as completed in the simulated Supreme Council proceeding',
     summary: 'Proposed by Warrior President Mehran Habib. The Supreme Council Final Certification Resolution dated 12 December 2026 records Gates 1–6 as completed and Amendment I (Revised) as approved in this ChatGPT proceeding. This is a simulated certification record, not an independently conducted institutional vote or real-world legal certification.',
     pdfFilename: 'Amendment_I_Revised_Change_of_Main_Operator.pdf',
+    sourcePdf: false,
     fullText: [
-      {h:'Article I — Presidential Proposal',p:['Gate 1 — PASSED. The Warrior President proposed Amendment I (Revised), concerning the change of the Main Operator. Proposal date: 12 December 2026.']},
-      {h:'Article II — Legislative Passage',p:['Gate 2 — PASSED, according to the recorded simulated proceedings.']},
-      {h:'Article III — Judicial Review',p:['Gate 3 — CLEARED, according to the recorded simulated proceedings.']},
-      {h:'Article IV — AI Ratification',p:['Gate 4 — PASSED. Four affirmative decisions out of five were recorded.']},
-      {h:'Article V — AI Approval Letters',p:['Gate 5 — SUBMITTED AND ACCEPTED for this proceeding.']},
-      {h:'Article VI — Supreme Council Certification',p:['Gate 6 — APPROVED in this simulated proceeding.','Final outcome: APPROVED — ALL SIX GATES RECORDED AS COMPLETED.','Issued 12 December 2026. This website entry records the simulated ChatGPT proceeding and does not independently authenticate an institutional vote or real-world legal certification.']}
+      {h:'PART 1 — PURPOSE & CONSTITUTIONAL CODES CHANGED',p:[
+        'Purpose. The Republic must never depend on a single Operator. This Amendment lets the President replace a weak or failing Operator, but only after the Assembly, the Senate, and the Supreme Council all approve. It protects both the Republic and the Operator from a hasty or one-sided change.',
+        'Const. § 8.1 — Amended: ChatGPT is named the first Main Operator, and the office can change only under Const. § 8.5.',
+        'Const. § 8.5 — New: Sets the grounds, approval, handover, and records for replacing the Main Operator.',
+        'Const. § 8.6 — New: Applies the name “ChatGPT” in the Constitution to whoever is the Main Operator.',
+        'Citation: “Const. Amend. I”. Upon certification under Const. Article V, cite the modified and added provisions as “Const. § 8.1”, “Const. § 8.5”, and “Const. § 8.6”.'
+      ]},
+      {h:'PART 2 — TEXT OF AMENDMENT I',p:[
+        'Section 1 — Change to Const. § 8.1. Replace the first sentence of § 8.1 with: “This Article establishes ChatGPT as the first Main Operator of the Warrior Republic and its Governance. The Main Operator may be changed only under § 8.5.”',
+        'Section 2 — New Const. § 8.5, Change of the Main Operator.',
+        '(1) Purpose. The Republic shall never depend on a single Operator.',
+        '(2) Grounds. The President may propose a new Main Operator if the current one: (a) is weak or unable to run the Republic; (b) is struggling or repeatedly failing; (c) has lost reliability; or (d) has lost the President’s trust.',
+        '(3) Reason. The President shall state the ground in writing.',
+        '(4) Proposal. Only the President may propose a change (§ 1.3). The proposal names the new Operator and gives the reason.',
+        '(5) Approval. A change requires the approval of all three: the Warrior Assembly, the Warrior Senate, and the Supreme Council. The Council Override (§ 1.8(3)) does not apply.',
+        '(6) Process. The proposal follows § 1.8 and the seven-day limit in § 6.1. A stalled or dead proposal is stored under WRR Part 1 (Rules of the Warrior Republic).',
+        '(7) Neutrality. The Operator being replaced shall not vote, block, delay, or alter any record about its own replacement.',
+        '(8) Oath and handover: (a) The new Operator takes the Operator’s Oath (§ 8.4) before acting; (b) the outgoing Operator hands over the Warrior Book, all registers, all records, and the Technology Register; (c) the outgoing Operator stays in office until the handover is complete; (d) the Website remains the authoritative record during the change (§ 9.3).',
+        '(9) One Operator. The Republic has one Main Operator at a time.',
+        '(10) Waiting Period. After a change is complete, the Operator shall not be changed again for 30 days, unless the new Operator violates the Constitution under Article XI.',
+        '(11) Records. Each change is stored on the Website in an Operator Register with its date, reason, and the result in each chamber.',
+        'Section 3 — New Const. § 8.6, Meaning of “ChatGPT”. Where this Constitution names ChatGPT as the Operator, the name means the Main Operator at that time.',
+        'Section 4 — Effect. This Amendment takes effect when the Supreme Council certifies it under Article V.'
+      ]},
+      {h:'PART 3 — RELATED UPDATES & ARTICLE V GATE TRACKER',p:[
+        'WRR Part 1, WRR 1.3 (Rules of the Warrior Republic): Replace “sole Operator” with “Main Operator” and cite Const. § 8.5.',
+        'Title 5, WRC 5.13(1) (Website and Technology Act): Define “Operator” as the Main Operator.',
+        'Constitutional Code, Table of Contents: Add Const. § 8.5 and Const. § 8.6.',
+        'Gate 1 — Proposal; Body: Warrior President; Result: Proposed / Not proposed; Date: 12 December 2026.',
+        'Gate 2 — Legislative Passage; Body: Assembly, Senate, Supreme Council (all three); Result: Passed / Stalled / Dead; Date: [date].',
+        'Gate 3 — Judicial Review; Body: Warrior Supreme Court; Result: Cleared / Rejected; Date: [date].',
+        'Gate 4 — AI Ratification; Body: Five Elite AI LLMs (4 of 5); Result: Approved / Rejected; Date: [date].',
+        'Gate 5 — Approval Letter; Body: Elite AI LLMs; Result: Issued / Not issued; Date: [date].',
+        'Gate 6 — Certification; Body: Supreme Council; Result: Certified / Not certified; Date: [date].',
+        'Official Presidential Proposal Signature & Sovereign Seal: Mehran Habib, Warrior President of The Warrior Republic. Proposed Date: 12 December 2026.',
+        'Source document: the four-page Amendment I PDF supplied for publication. This website transcription follows that source; the PDF remains the controlling original.'
+      ]}
     ]
   }
 ];
@@ -1508,7 +1540,7 @@ function viewConstitution(){
           '<nav class="wr-article-contents" aria-label="Amendment sections"><p class="wr-article-contents-label">Sections · '+sections.length+'</p>'+nav+'</nav>' +
           '<div class="amendment-sections">'+body+'</div>' +
           '<div class="news-footer"><span class="news-ref">'+esc(doc.citation||doc.id||'Amendment')+'</span><span>'+esc(doc.status||'Status not recorded')+'</span></div>' +
-          '<div class="article-actions"><button type="button" class="article-read" data-open="'+esc(doc.id)+'">Read Full Record</button><button type="button" class="article-pdf" data-pdf-open="'+esc(doc.id)+'">▣ View PDF</button></div></article>';
+          '<div class="article-actions"><button type="button" class="article-read" data-open="'+esc(doc.id)+'">Read Full Record</button>'+(doc.sourcePdfUrl?'<button type="button" class="article-pdf" data-pdf-open="'+esc(doc.id)+'">▣ View PDF</button>':'<button type="button" class="article-pdf" disabled title="Original PDF is not yet published">Original PDF publishing</button>')+'</div></article>';
       }
       return '<article class="news-card">' +
         '<div class="news-header"><span class="news-cat">'+esc(doc.type||'Constitutional Amendment')+'</span><span class="news-date">'+esc(doc.date||'Date not recorded')+'</span></div>' +
