@@ -1530,17 +1530,13 @@ function viewConstitution(){
     if(!article) {
       const isAmendment = isConstitutionAmendment(doc);
       if(isAmendment) {
-        const sections=Array.isArray(doc.fullText)?doc.fullText:[];
-        const nav=sections.map((section,i)=>'<a href="#amendment-section-'+i+'">'+esc(section.h||('Section '+(i+1)))+'</a>').join('');
-        const body=sections.map((section,i)=>{const part=String(section.h||'').match(/^PART\\s+(\\d+)/i);const marker=part?'PART '+part[1]:'SECTION '+String(i+1).padStart(2,'0');return '<section class="wr-article-section" id="amendment-section-'+i+'"><header class="wr-article-section-head"><span class="wr-article-section-number">'+marker+'</span><h4 class="wr-article-section-title">'+esc(section.h||('Section '+(i+1)))+'</h4></header><div class="wr-article-section-body">'+(Array.isArray(section.p)?section.p:[]).map(p=>'<p class="wr-article-paragraph">'+esc(p)+'</p>').join('')+'</div></section>';}).join('');
-        return '<article class="news-card constitution-article-card amendment-card" onmousemove="updateSpotlight(this, event)">' +
+        return '<article class="news-card constitution-article-card" onmousemove="updateSpotlight(this, event)">' +
           '<div class="news-header"><span class="news-cat">Constitutional Amendment</span><span class="news-date">'+esc(doc.date||'Date not recorded')+'</span></div>' +
-          '<div class="wr-article-document-kicker">Amendment Register · Article V process</div><h3>'+esc(doc.title||'Untitled amendment')+'</h3>' +
-          '<p class="article-name">'+esc(doc.summary||'Official amendment record')+'<br><span class="article-section-range">'+esc(doc.citation||'Const. Amend. I')+' · Parts 1–3 · Sections 1–4</span></p>' +
-          '<nav class="wr-article-contents" aria-label="Amendment sections"><p class="wr-article-contents-label">Sections · '+sections.length+'</p>'+nav+'</nav>' +
-          '<div class="amendment-sections">'+body+'</div>' +
-          '<div class="news-footer"><span class="news-ref">'+esc(doc.citation||doc.id||'Amendment')+'</span><span>'+esc(doc.status||'Status not recorded')+'</span></div>' +
-          '<div class="article-actions"><button type="button" class="article-read" data-open="'+esc(doc.id)+'">Read Full Record</button>'+(doc.sourcePdfUrl?'<button type="button" class="article-pdf" data-pdf-open="'+esc(doc.id)+'">▣ View PDF</button>':'<button type="button" class="article-pdf" disabled title="Original PDF is not yet published">Original PDF publishing</button>')+'</div></article>';
+          '<h3>'+esc(doc.title||'Untitled amendment')+'</h3>' +
+          '<p class="article-name">Change of the Main Operator<br><span class="article-section-range">Const. Amend. I (Revised) · Parts 1–3 · Sections 1–4</span></p>' +
+          '<div class="news-footer"><span class="news-ref">'+esc(doc.citation||'Const. Amend. I')+'</span><span>Six-gate certification record</span></div>' +
+          '<div class="article-actions"><button type="button" class="article-read" data-open="'+esc(doc.id)+'">Read Text</button>' +
+          (doc.sourcePdfUrl?'<button type="button" class="article-pdf" data-pdf-open="'+esc(doc.id)+'">▣ View PDF</button>':'<button type="button" class="article-pdf" disabled title="Original PDF is not yet published">PDF pending</button>')+'</div></article>';
       }
       return '<article class="news-card">' +
         '<div class="news-header"><span class="news-cat">'+esc(doc.type||'Constitutional Amendment')+'</span><span class="news-date">'+esc(doc.date||'Date not recorded')+'</span></div>' +
