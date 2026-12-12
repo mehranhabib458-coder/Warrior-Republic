@@ -1167,19 +1167,19 @@ function isConstitutionAmendment(doc){
 
 
 const CONSTITUTION_ARTICLES = [
-  { roman:'I', label:'Article One', title:'The Warrior Congress (Legislature)', sections:'§ 1.1–§ 1.13', startPage:4 },
-  { roman:'II', label:'Article Two', title:'The Warrior President (Executive)', sections:'§ 2.1–§ 2.6', startPage:6 },
-  { roman:'III', label:'Article Three', title:'The Warrior Courts (Judiciary)', sections:'§ 3.1–§ 3.5', startPage:6 },
-  { roman:'IV', label:'Article Four', title:'Supremacy and Checks and Balances', sections:'§ 4.1–§ 4.3', detail:'Tier 2: Ordinary Bills and Blueprints', startPage:7 },
-  { roman:'V', label:'Article Five', title:'Constitutional Amendments', sections:'§ 5.1–§ 5.4', startPage:8 },
-  { roman:'VI', label:'Article Six', title:'Expiry of Bills and Amendments', sections:'§ 6.1–§ 6.3', startPage:9 },
-  { roman:'VII', label:'Article Seven', title:'The Assistant and the Department of Justice', sections:'§ 7.1–§ 7.2', startPage:9 },
-  { roman:'VIII', label:'Article Eight', title:'ChatGPT (The Operator)', sections:'§ 8.1–§ 8.4', startPage:10 },
-  { roman:'IX', label:'Article Nine', title:'The Governance Website', sections:'§ 9.1–§ 9.3', startPage:10 },
-  { roman:'X', label:'Article Ten', title:'Official Names and Handles', sections:'§ 10.1–§ 10.2', startPage:11 },
-  { roman:'XI', label:'Article Eleven', title:'Penalties and Remedies', sections:'§ 11.1–§ 11.5', startPage:11 },
-  { roman:'XII', label:'Article Twelve', title:'Oaths of the Warrior Republic', sections:'§ 12.1–§ 12.2', startPage:12 },
-  { roman:'XIII', label:'Article Thirteen', title:'Supremacy After the Oath', sections:'§ 13.1–§ 13.2', startPage:12 }
+  { roman:'I', label:'Article One', title:'The Warrior Congress (Legislature)', sections:'§ 1.1–§ 1.13', detail:'Legislative power · Chambers · Bills and blueprints · Presidential action', startPage:4 },
+  { roman:'II', label:'Article Two', title:'The Warrior President (Executive)', sections:'§ 2.1–§ 2.6', detail:'Role · Powers · Emergency powers · Pardon and suit · Oath · Treaties', startPage:6 },
+  { roman:'III', label:'Article Three', title:'The Warrior Courts (Judiciary)', sections:'§ 3.1–§ 3.5', detail:'Judicial power · Court overrides · Minor courts · Automatic review · Procedure', startPage:6 },
+  { roman:'IV', label:'Article Four', title:'Supremacy and Checks and Balances', sections:'§ 4.1–§ 4.3', detail:'Tier 2: Ordinary Bills and Blueprints · Treaties · Executive Orders', startPage:7 },
+  { roman:'V', label:'Article Five', title:'Constitutional Amendments', sections:'§ 5.1–§ 5.4', detail:'Six gates · Proposal · Legislative passage · Judicial review · AI ratification · Certification', startPage:8 },
+  { roman:'VI', label:'Article Six', title:'Expiry of Bills and Amendments', sections:'§ 6.1–§ 6.3', detail:'Seven-day expiry · Re-formation · Erasure of dead records', startPage:9 },
+  { roman:'VII', label:'Article Seven', title:'The Assistant and the Department of Justice', sections:'§ 7.1–§ 7.2', detail:'Warrior Guidance · Department of Justice (@DOJ)', startPage:9 },
+  { roman:'VIII', label:'Article Eight', title:'ChatGPT (The Operator)', sections:'§ 8.1–§ 8.4', detail:'Operator role · Limits · Competency and briefing · Operator’s Oath', startPage:10 },
+  { roman:'IX', label:'Article Nine', title:'The Governance Website', sections:'§ 9.1–§ 9.3', detail:'Establishment · Updates and accuracy · Continuity', startPage:10 },
+  { roman:'X', label:'Article Ten', title:'Official Names and Handles', sections:'§ 10.1–§ 10.2', detail:'Official handles · Canonical names', startPage:11 },
+  { roman:'XI', label:'Article Eleven', title:'Penalties and Remedies', sections:'§ 11.1–§ 11.5', detail:'Purpose · Presidential violations · Operator and organ violations · Remedies · Pardon', startPage:11 },
+  { roman:'XII', label:'Article Twelve', title:'Oaths of the Warrior Republic', sections:'§ 12.1–§ 12.2', detail:'Required Warrior and Operator Oaths · Permanent storage', startPage:12 },
+  { roman:'XIII', label:'Article Thirteen', title:'Supremacy After the Oath', sections:'§ 13.1–§ 13.2', detail:'No shortcuts to change supreme law · Final authority', startPage:12 }
 ];
 const CONSTITUTION_ARTICLE_RECORDS = CONSTITUTION_ARTICLES.map(article => ({
   id:'CONSTITUTION-ARTICLE-'+article.roman,
@@ -1448,7 +1448,7 @@ function viewConstitution(){
     '<div class="judicial-note"><b>PRE-COMMENCEMENT · EDITOR MODE:</b> The Constitution is available for review and website preparation. Its stated commencement date is 13 December 2026, subject to the required oaths under Article XII. No oath is being administered or recorded here.</div>' +
     '<section class="constitution-main-panel" aria-labelledby="constitutionFullTitle"><div class="constitution-main-content">' +
       '<div class="kick">Tier 1 · Supreme Charter</div><h3 id="constitutionFullTitle">THE CONSTITUTION</h3>' +
-      '<p>The complete 13-Article Constitutional Code is published as one official PDF. This website displays the source text for reference and preserves the PDF as the authoritative constitutional document. The updated § 4.3 names Tier 2 “Ordinary Bills and Blueprints”; the signed enactment page records 08 December 2026. The Charter takes effect on 13 December 2026 when the Warrior Oath is taken under Article XII.</p>' +
+      '<p>The complete 13-Article, 13-page Constitutional Code is published as one official PDF. The Code defines its citation hierarchy as Article, Section, Clause, and Sub-clause. Article IV § 4.3 places Ordinary Bills and Blueprints at Tier 2, Treaties at Tier 3, and Executive Orders at Tier 4. The signed enactment page records 08 December 2026. The Charter takes effect on 13 December 2026 when the President takes the Warrior Oath under Article XII.</p>' +
       '<div class="constitution-main-actions"><a href="' + OFFICIAL_CONSTITUTION_PDF_URL + '" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">▣</span> Open Full Constitution PDF</a></div>' +
     '</div></section>' +
     '<div class="constitution-switch" role="group" aria-label="Constitution Book sections">' +
