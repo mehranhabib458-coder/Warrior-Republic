@@ -504,6 +504,22 @@ footer{background:var(--navy);color:#9fb0c9;border-top:3px solid var(--gold);mar
  .constitution-article-card .article-actions button,.constitution-article-card .article-actions a{flex:1}
 }
 
+/* W.R.C. title library — follows the Constitutional Article card language */
+.wrc-intro{padding:20px 22px;margin:0 0 22px;border:1px solid rgba(184,145,47,.32);border-left:4px solid var(--gold);border-radius:12px;background:var(--surface);box-shadow:var(--shadow-sm)}
+.wrc-intro p{margin:0;color:var(--muted);font-size:13px;line-height:1.75}
+.wrc-title-card{min-height:190px;cursor:pointer;text-align:left}
+.wrc-title-card .wrc-title-number{display:flex;align-items:center;gap:9px;color:var(--gold-text);font:700 11px var(--font-mono);letter-spacing:.12em;text-transform:uppercase}
+.wrc-title-card .seal{width:34px;height:34px;border:1px solid rgba(184,145,47,.45);border-radius:50%;display:grid;place-items:center;font:700 13px var(--font-display);color:var(--gold-text)}
+.wrc-title-card h3{margin:13px 0 8px;font-size:21px;color:var(--ink)}
+.wrc-title-card p{margin:0 0 14px;color:var(--muted);font-size:12px;line-height:1.6}
+.wrc-title-card .wrc-title-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:12px;border-top:1px solid var(--line);color:var(--gold-text);font:650 10px var(--font-mono);letter-spacing:.04em}
+.wrc-law-card .article-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
+.wrc-law-card .article-actions button,.wrc-law-card .article-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:8px 12px;border-radius:8px;font:650 11px var(--font-body);text-decoration:none;cursor:pointer;transition:.18s}
+.wrc-law-card .article-read{border:1px solid var(--line-strong);background:var(--surface-2);color:var(--ink)}
+.wrc-law-card .article-read:hover{border-color:var(--gold);background:var(--gold-soft);color:var(--gold-text)}
+.wrc-law-card .article-pdf{border:1px solid var(--navy);background:var(--navy);color:var(--gold-2)}
+.wrc-law-card .article-pdf-pending{display:inline-flex;align-items:center;min-height:36px;padding:8px 12px;border:1px dashed var(--line-strong);border-radius:8px;color:var(--muted);font:600 10px var(--font-body)}
+@media(max-width:700px){.wrc-title-card{min-height:170px}.wrc-law-card .article-actions button,.wrc-law-card .article-actions a{flex:1}}
 </style>
 </head>
 <body>
@@ -679,12 +695,12 @@ function saveAppState() {
 }
 const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const initialUrlParams = new URLSearchParams(window.location.search);
-const validInitialViews = new Set(['overview','dashboard','courts','congress','constitution','blueprints','laws','treaties','orders','policies']);
+const validInitialViews = new Set(['overview','dashboard','courts','congress','constitution','blueprints','laws','wrc','wrc-title','treaties','orders','policies']);
 const requestedInitialView = initialUrlParams.get('view');
 const state = {
   view: validInitialViews.has(requestedInitialView) ? requestedInitialView : 'overview',
   searchQuery: initialUrlParams.get('q') || '',
-  filterType: 'All', constitutionTab: 'articles',
+  filterType: 'All', constitutionTab: 'articles', wrcTitle: Math.min(6,Math.max(1,Number.parseInt(initialUrlParams.get('title')||'1',10)||1)),
   readerDoc: null, readerTab: 'text', readerReturnFocus: null,
   carouselPaused:prefersReducedMotion
 };
@@ -727,6 +743,7 @@ function syncRepositorySearchUrl() {
   const query = String(state.searchQuery || '').trim();
   if (query) params.set('q', query); else params.delete('q');
   if (state.view && state.view !== 'overview') params.set('view', state.view); else params.delete('view');
+  if(state.view==='wrc-title') params.set('title',String(state.wrcTitle)); else params.delete('title');
   const search = params.toString();
   const nextUrl = window.location.pathname + (search ? '?' + search : '') + window.location.hash;
   window.history.replaceState(null, '', nextUrl);
@@ -1468,6 +1485,54 @@ function viewConstitution(){
 }
 
 
+const WRC_TITLES = [1,2,3,4,5,6];
+function getWrcTitleNumber(doc){
+  const raw=doc && (doc.wrcTitle ?? doc.titleNumber ?? doc.codeTitle);
+  const match=String(raw==null?'':raw).match(/\\d+/);
+  const number=match?Number(match[0]):NaN;
+  return Number.isInteger(number)&&number>=1&&number<=6?number:null;
+}
+function isPassedWrcLaw(doc,titleNumber){
+  if(!doc || doc.type!=='Statutory Laws' || getWrcTitleNumber(doc)!==titleNumber) return false;
+  return /^(?:enacted|passed|in force|active)$/i.test(String(doc.status||'').trim());
+}
+function viewWarriorLawbook(){
+  const titleCards=WRC_TITLES.map(number=>{
+    const count=REPOSITORY.filter(doc=>isPassedWrcLaw(doc,number)).length;
+    return '<button type="button" class="news-card wrc-title-card" data-wrc-title="'+number+'" aria-label="Open Title '+number+' law library">'+
+      '<div class="wrc-title-number"><span class="seal">'+number+'</span> Warrior Republic Code</div>'+
+      '<h3>Title '+number+'</h3><p>Browse laws formally passed and assigned to Title '+number+'.</p>'+
+      '<div class="wrc-title-footer"><span>'+count+' passed law'+(count===1?'':'s')+'</span><span>OPEN TITLE →</span></div></button>';
+  }).join('');
+  return crumb('Warrior Law Book')+
+    '<div class="vhead"><div class="kick">Tier 2 · Ordinary Legislation</div><h2>Warrior Law Book</h2><p>The statutory library, organized under the Warrior Republic Code.</p></div>'+
+    '<div class="judicial-note"><b>PRE-OATH PREPARATION:</b> The six W.R.C. Title divisions are established here as an organizational framework. Only laws whose passage is formally recorded and assigned to a Title will appear in its library. No law is currently represented as passed by this page.</div>'+
+    '<div class="wrc-intro"><div class="kick">W.R.C. · Warrior Republic Code</div><h3 style="margin:4px 0 8px">Legal Titles</h3><p>Select a Title to open its law library. Each passed law will have a text reader and an official PDF link when its source document is supplied.</p></div>'+
+    '<div class="news-grid" aria-label="Warrior Republic Code Titles">'+titleCards+'</div>';
+}
+function viewWrcTitle(){
+  const titleNumber=state.wrcTitle;
+  const laws=searchDocuments(REPOSITORY.filter(doc=>isPassedWrcLaw(doc,titleNumber)),state.searchQuery);
+  const cards=laws.map(doc=>{
+    const pdfUrl=doc.pdfUrl||doc.pdfPath||doc.officialPdfUrl||'';
+    const pdfAction=pdfUrl
+      ? '<a class="article-pdf" href="'+esc(pdfUrl)+'" target="_blank" rel="noopener noreferrer">Open PDF</a>'
+      : '<span class="article-pdf-pending" aria-label="Official PDF not yet attached">PDF not yet attached</span>';
+    return '<article class="news-card wrc-law-card" onmousemove="updateSpotlight(this,event)">'+
+      '<div class="news-header"><span class="news-cat">W.R.C. · Title '+titleNumber+'</span><span class="news-date">'+esc(doc.date||'Date not recorded')+'</span></div>'+
+      '<h3>'+esc(doc.title||'Untitled law')+'</h3>'+
+      '<p>'+esc(doc.summary||'Passed statutory law filed under Title '+titleNumber+'.')+'</p>'+
+      '<div class="news-footer"><span class="news-ref">'+esc(doc.citation||doc.id)+'</span><span class="pill p-en">'+esc(doc.status)+'</span></div>'+
+      '<div class="article-actions"><button type="button" class="article-read" data-open="'+esc(doc.id)+'">View Text</button>'+pdfAction+'</div></article>';
+  }).join('');
+  return crumb('Warrior Law Book · Title '+titleNumber)+
+    '<div class="vhead"><div class="kick">Warrior Republic Code · Legal Title</div><h2>Title '+titleNumber+'</h2><p>Passed laws officially assigned to Title '+titleNumber+'.</p></div>'+
+    '<div class="judicial-note"><b>Record integrity:</b> Only passed laws assigned to this Title are displayed. A PDF link appears only when an official PDF location has been attached to that law.</div>'+
+    '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 20px"><button type="button" class="article-read" data-nav="wrc">← All W.R.C. Titles</button><span class="constitution-count">'+laws.length+' passed law'+(laws.length===1?'':'s')+'</span></div>'+
+    '<div class="hub-search"><h3>Search Title '+titleNumber+' Laws</h3>'+documentSearchForm('Title '+titleNumber+' laws')+'</div>'+
+    '<div class="news-grid" id="documentSearchResults">'+(cards||'<div class="constitution-empty"><strong>No passed laws recorded under Title '+titleNumber+'</strong>This Title is ready. Laws will appear here after they have passed and been assigned to this Title.</div>')+'</div>';
+}
+
 function viewCategory(type, label){
   const filtered = searchDocuments(REPOSITORY.filter(doc => doc.type === type), state.searchQuery);
   return crumb(label) + `
@@ -1553,7 +1618,7 @@ const VIEWS = {
   overview: viewHome, dashboard: viewDashboard, courts: viewCourts, congress: viewCongress,
   constitution: viewConstitution,
   blueprints: () => viewCategory('Blueprints', 'Blueprints'),
-  laws: () => viewCategory('Statutory Laws', 'Warrior Lawbook'),
+  laws: viewWarriorLawbook, wrc: viewWarriorLawbook, 'wrc-title': viewWrcTitle,
   treaties: () => viewCategory('Treaties', 'Treaties'),
   orders: () => viewCategory('Executive Orders', 'Executive Orders'),
   policies: () => viewCategory('Policies', 'Policies')
@@ -1569,7 +1634,7 @@ function renderSidebar(){
     { g:'Legislature', items:[{k:'congress', l:'Warrior Congress', i:'§'}] },
     { g:'Judiciary', items:[{k:'courts', l:'Judicial Administration', i:'⚖'}] },
     { g:'Tier 1', items:[{k:'constitution', l:'Constitution Book', i:'§'}] },
-    { g:'Tier 2', items:[{k:'laws', l:'Warrior Lawbook', i:'⚖'}, {k:'blueprints', l:'Blueprints', i:'▤'}] },
+    { g:'Tier 2', items:[{k:'wrc', l:'Warrior Law Book · W.R.C.', i:'⚖'}, {k:'blueprints', l:'Blueprints', i:'▤'}] },
     { g:'Tier 3', items:[{k:'treaties', l:'Treaties', i:'✧'}] },
     { g:'Tier 4', items:[{k:'orders', l:'Executive Orders', i:'⌘'}, {k:'policies', l:'Policies', i:'▤'}] }
   ];
@@ -1821,6 +1886,12 @@ document.addEventListener('click', e => {
     return;
   }
 
+  const wrcTitleEl=e.target.closest('[data-wrc-title]');
+  if(wrcTitleEl){
+    const number=Number(wrcTitleEl.dataset.wrcTitle);
+    if(WRC_TITLES.includes(number)){state.wrcTitle=number;state.searchQuery='';state.view='wrc-title';syncRepositorySearchUrl();render();window.scrollTo({top:0,behavior:'smooth'});$('#main').focus({preventScroll:true});}
+    return;
+  }
   const navEl = e.target.closest('[data-nav]');
   if(navEl){ navigate(navEl.dataset.nav); return; }
   
