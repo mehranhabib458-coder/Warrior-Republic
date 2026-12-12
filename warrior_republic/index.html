@@ -1856,7 +1856,7 @@ function trapDialogFocus(container,event){
 function openDoc(id){
   const doc = REPOSITORY.find(x => x.id === id);
   if(!doc){ toast('Document not found'); return; }
-  if(doc.sourcePdf){ window.previewPDF(doc.id); return; }
+  if((doc.sourcePdf || doc.sourcePdfUrl) && !(Array.isArray(doc.fullText) && doc.fullText.length)){ window.previewPDF(doc.id); return; }
   state.readerReturnFocus=document.activeElement;
   state.readerDoc = doc; state.readerTab = 'text';
   
@@ -1871,8 +1871,8 @@ function openDoc(id){
     ${doc._dynamic && !doc.processHistory ? `<div class="judicial-note"><b>Procedural status not verified:</b> This locally stored record was created by an earlier website version and has no complete constitutional process history. It is preserved for audit purposes and must not be treated as proof that the required chambers or President completed their steps.</div>` : ''}
     ${doc.processHistory ? `<div class="judicial-note"><b>Recorded process:</b> ${esc(doc.processHistory.route)}. This is a browser-local workflow record, not authenticated proof of the named institution's decision.</div>` : ''}
     <div class="pdf-action-bar">
-      <div class="msg">📄 <b>Document Engine:</b> Preview this generated PDF here or download it.</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn-generate" data-pdf-open="${esc(doc.id)}">▣ View PDF</button><button type="button" class="btn-generate" data-pdf-download="${esc(doc.id)}">⬇ Download PDF</button></div>
+      <div class="msg">📄 <b>${doc.sourcePdf || doc.sourcePdfUrl ? 'Original source PDF' : 'Reading-copy generator'}:</b> ${doc.sourcePdf || doc.sourcePdfUrl ? 'Preview or download the unchanged uploaded PDF.' : 'The original PDF is not yet published. The reading-copy option is generated from the text below and is not the official source PDF.'}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn-generate" data-pdf-open="${esc(doc.id)}">${doc.sourcePdf || doc.sourcePdfUrl ? '▣ View PDF' : 'Create Reading PDF'}</button><button type="button" class="btn-generate" data-pdf-download="${esc(doc.id)}">⬇ ${doc.sourcePdf || doc.sourcePdfUrl ? 'Download PDF' : 'Download Reading Copy'}</button></div>
     </div>
     <div class="r-pane on">
       ${doc.summary ? `<div class="r-sec"><h4>Executive Summary</h4><p>${esc(doc.summary)}</p></div>` : ''}
@@ -1882,7 +1882,7 @@ function openDoc(id){
       </div>
     </div>
     <div class="r-foot">
-      <div class="cite">Unofficial local copy · PDF formatted from the text supplied in this file</div>
+      <div class="cite">${doc.sourcePdf || doc.sourcePdfUrl ? 'Original source PDF · unchanged uploaded document' : 'Unofficial reading copy · generated from the record text; not the official source PDF'}</div>
       <button type="button" class="r-btn" data-pdf-open="${esc(doc.id)}">View PDF</button>
       <button type="button" class="r-btn primary" data-pdf-download="${esc(doc.id)}">⬇ Download PDF</button>
       <button type="button" class="r-btn" data-act="close-reader">Close</button>
