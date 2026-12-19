@@ -10,7 +10,7 @@ WRC-LAW-004
 Title
 Title 4 — Judiciary Act of December 2026
 Section Range
-§§ 4.01.01 – 4.08.32 (Serial Continuation: District Court §§ 4.01.33–4.05.56; Appeal Court §§ 4.01.57–4.05.79)
+Chs. 01–08, §§ 4.01.01–4.08.32 (Serial Continuation: District Court Chs. 09–13, §§ 4.09.33–4.13.56; Appeal Court Chs. 14–18, §§ 4.14.57–4.18.79)
 Constitutional Tier
 Tier 2 — Ordinary Laws and Blueprints (Const. § 4.3)
 Proposed Date
@@ -20,7 +20,7 @@ Recorded as passed and signed; Official Record publication remains unverified.
 Subject
 An Act to establish the foundation, structure, procedures, and powers of the Judiciary of the Warrior Republic.
 HOW TO CITE THIS TITLE
-Cite a section as “WRC 4.[Chapter].[Section]”. For example, “WRC 4.01.01” is Section 1 of this Act. Sections continue serially in the Warrior District Court Act (§§ 4.01.33–4.05.56) and the Warrior Appeal Court Act (§§ 4.01.57–4.05.79). The Constitution is cited as “Const. §”.
+Cite a section as “WRC 4.[Chapter].[Section]”. For example, “WRC 4.01.01” is Section 1 of this Act. Sections continue serially in the Warrior District Court Act (§§ 4.09.33–4.13.56) and the Warrior Appeal Court Act (§§ 4.14.57–4.18.79). The Constitution is cited as “Const. §”.
 TABLE OF CONTENTS
 Code
 Title
@@ -162,7 +162,7 @@ Presidential Action (Const. § 1.9)
 Signed (12 December 2026)
 Published in Official Record
 Governance Website (Const. Art. IX)
-19 September 2026
+19 December 2026
 OFFICIAL PRESIDENTIAL SIGNATURE & SOVEREIGN SEAL
 Signature:
 Mehran Habib

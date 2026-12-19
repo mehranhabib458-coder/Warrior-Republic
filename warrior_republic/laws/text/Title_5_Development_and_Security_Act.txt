@@ -1,6 +1,6 @@
 ﻿WARRIOR REPUBLIC CODE  •  TITLE 5  •  TIER 2 ORDINARY LAW  •  CONST. § 4.3
 DEVELOPMENT AND SECURITY ACT
-An Act to Establish the Department That Creates, Edits, Publishes, and Secures the Republic’s Technology (§§ 5.01.15–5.05.30)
+An Act to Establish the Department That Creates, Edits, Publishes, and Secures the Republic’s Technology (§§ 5.04.15–5.08.30)
 Proposed by Mehran Habib, Warrior President  •  Law No.: WRC-LAW-003
 Proposed Date: 12 December 2026  |  Status: Enacted Law (Const. §§ 1.8, 4.3)
 Statutory Attribute
@@ -8,9 +8,9 @@ Official Constitutional Record
 Law / Case No.
 WRC-LAW-003
 Title
-Title 5 — Development and Security Act (§§ 5.01.15–5.05.30)
+Title 5 — Development and Security Act (§§ 5.04.15–5.08.30)
 Section Range
-§§ 5.01.15 – 5.05.30 (Follows Website and Technology Act §§ 5.01.01–5.03.14)
+Chs. 04–08, §§ 5.04.15–5.08.30 (Follows Website and Technology Act Chs. 01–03, §§ 5.01.01–5.03.14)
 Constitutional Tier
 Tier 2 — Ordinary Laws and Blueprints (Const. § 4.3)
 Proposed Date
@@ -20,76 +20,76 @@ Assembly and Senate passed in recorded proceedings; President signed 12 December
 Subject
 An Act to establish the Department that creates, edits, publishes, and secures the Republic’s technology.
 HOW TO CITE THIS TITLE
-Cite a section as “WRC 5.[Chapter].[Section]”. For example, “WRC 5.01.15” is the opening section of this Act, continuing serially from the Website and Technology Act (§§ 5.01.01–5.03.14). The Constitution is cited as “Const. §”.
+Cite a section as “WRC 5.[Chapter].[Section]”. For example, “WRC 5.04.15” is the opening section of this Act, continuing serially from the Website and Technology Act (§§ 5.01.01–5.03.14). The Constitution is cited as “Const. §”.
 TABLE OF CONTENTS
 Code
 Title
-CHAPTER 1
-THE DEPARTMENT
-§ 5.01.15
-Establishment
-§ 5.01.16
-Mission
-§ 5.01.17
-Place and Limits
-§ 5.01.18
-Divisions
-§ 5.01.19
-Direction
-CHAPTER 2
-POWERS
-§ 5.02.20
-Control of Technology
-§ 5.02.21
-Third Parties
-§ 5.02.22
-Technical Policy
-CHAPTER 3
-DEVELOPMENT
-§ 5.03.23
-Change Control
-§ 5.03.24
-Backups
 CHAPTER 4
-SECURITY
-§ 5.04.25
-Access and Accounts
-§ 5.04.26
-Secrets and Private Data
-§ 5.04.27
-Incident Response
+THE DEPARTMENT
+§ 5.04.15
+Establishment
+§ 5.04.16
+Mission
+§ 5.04.17
+Place and Limits
+§ 5.04.18
+Divisions
+§ 5.04.19
+Direction
 CHAPTER 5
+POWERS
+§ 5.05.20
+Control of Technology
+§ 5.05.21
+Third Parties
+§ 5.05.22
+Technical Policy
+CHAPTER 6
+DEVELOPMENT
+§ 5.06.23
+Change Control
+§ 5.06.24
+Backups
+CHAPTER 7
+SECURITY
+§ 5.07.25
+Access and Accounts
+§ 5.07.26
+Secrets and Private Data
+§ 5.07.27
+Incident Response
+CHAPTER 8
 ACCOUNTABILITY AND GENERAL PROVISIONS
-§ 5.05.28
+§ 5.08.28
 Reporting and Records
-§ 5.05.29
+§ 5.08.29
 Violations
-§ 5.05.30
+§ 5.08.30
 Final Provisions
-CHAPTER 1: THE DEPARTMENT
-§ 5.01.15 Establishment.
+CHAPTER 4: THE DEPARTMENT
+§ 5.04.15 Establishment.
 (1) The Department of Development and Security is established under Const. § 1.2(5) and § 10.2(2).
 (2) Its official handle is @DDS, added to the list in Const. § 10.1.
-§ 5.01.16 Mission. The Department shall create, edit, publish, and secure the Republic’s technology and websites, and shall manage its digital software.
-§ 5.01.17 Place and Limits.
+§ 5.04.16 Mission. The Department shall create, edit, publish, and secure the Republic’s technology and websites, and shall manage its digital software.
+§ 5.04.17 Place and Limits.
 (1) The Department is part of the executive branch and reports only to the President.
 (2) It works under Executive Orders and the President’s policy.
 (3) It has no vote, no verdict, and no power to propose or pass laws (Const. § 4.2).
 (4) It is subject to jurisdiction under Const. Article XI.
-§ 5.01.18 Divisions.
+§ 5.04.18 Divisions.
 (1) The Development Division creates, edits, and publishes technology.
 (2) The Security Division protects technology, accounts, and records.
 (3) Only an Act of Congress may create another division.
-§ 5.01.19 Direction. The President directs the Department. The Operator carries out its work within the limits of Const. Article VIII.
-CHAPTER 2: POWERS
-§ 5.02.20 Control of Technology. The Department manages all Technology (§ 5.02.07). Only the Department, the Operator acting for it, or a Third Party under § 5.02.10 may control it.
-§ 5.02.21 Third Parties.
+§ 5.04.19 Direction. The President directs the Department. The Operator carries out its work within the limits of Const. Article VIII.
+CHAPTER 5: POWERS
+§ 5.05.20 Control of Technology. The Department manages all Technology (§ 5.02.07). Only the Department, the Operator acting for it, or a Third Party under § 5.02.10 may control it.
+§ 5.05.21 Third Parties.
 (1) The Department hires, directs, and supervises Third Parties. The only exception is the President’s emergency appointment under § 5.02.10(4), which the Department then supervises.
 (2) A takeover of the Operator’s work still needs approval under § 5.02.10.
 (3) The Department ends a takeover when the President orders it.
-§ 5.02.22 Technical Policy. The Department may set technical policies, such as backup, naming, and security rules. A policy shall not conflict with the Constitution, an Act, or an Executive Order. Each policy shall be written, dated, approved by the President, and stored on the Website.
-CHAPTER 3: DEVELOPMENT
-§ 5.03.23 Change Control.
+§ 5.05.22 Technical Policy. The Department may set technical policies, such as backup, naming, and security rules. A policy shall not conflict with the Constitution, an Act, or an Executive Order. Each policy shall be written, dated, approved by the President, and stored on the Website.
+CHAPTER 6: DEVELOPMENT
+§ 5.06.23 Change Control.
 (1) Every change shall follow these steps in order:
 (2) Steps:
 (a) request;
@@ -98,25 +98,25 @@ CHAPTER 3: DEVELOPMENT
 (d) the President’s review;
 (e) the President’s publication (Const. § 9.1(3));
 (f) log entry.
-§ 5.03.24 Backups. The Department shall keep a complete backup of the Website and records, stored separately from the live Website. It shall test restoring the backup at least once every 30 days.
-CHAPTER 4: SECURITY
-§ 5.04.25 Access and Accounts.
+§ 5.06.24 Backups. The Department shall keep a complete backup of the Website and records, stored separately from the live Website. It shall test restoring the backup at least once every 30 days.
+CHAPTER 7: SECURITY
+§ 5.07.25 Access and Accounts.
 (1) Every account shall have a named holder and only the access it needs.
 (2) Critical access needs the President’s approval.
 (3) A guardian shall hold or approve all accounts, payments, and API keys. Guardian means a parent or guardian approved by the President.
-§ 5.04.26 Secrets and Private Data.
+§ 5.07.26 Secrets and Private Data.
 (1) No password, key, or token shall appear on the public Website or repository. An exposed secret shall be replaced immediately.
 (2) No private personal information, such as a home address, phone number, or ID number, shall be published.
-§ 5.04.27 Incident Response.
+§ 5.07.27 Incident Response.
 (1) When a security problem or outage occurs, the Department shall:
 (a) contain it;
 (b) report it to the President within 24 hours;
 (c) fix it and restore the Website within seven days (Const. § 9.3); and
 (d) record what happened.
-CHAPTER 5: ACCOUNTABILITY AND GENERAL PROVISIONS
-§ 5.05.28 Reporting and Records. The Department shall give the President a written report at least every 30 days and after every incident. Each report lists tasks as Done, Not Done, or Blocked, with proof for each Done task. Department actions are logged under § 5.01.06.
-§ 5.05.29 Violations. A violation of this Title is a violation under Const. Article XI, handled as in § 5.02.12.
-§ 5.05.30 Final Provisions.
+CHAPTER 8: ACCOUNTABILITY AND GENERAL PROVISIONS
+§ 5.08.28 Reporting and Records. The Department shall give the President a written report at least every 30 days and after every incident. Each report lists tasks as Done, Not Done, or Blocked, with proof for each Done task. Department actions are logged under § 5.01.06.
+§ 5.08.29 Violations. A violation of this Title is a violation under Const. Article XI, handled as in § 5.02.12.
+§ 5.08.30 Final Provisions.
 (1) Read this Act together with the Website and Technology Act (§§ 5.01.01–5.03.14). If they conflict, the Constitution prevails, and the President shall propose an amendment to fix the conflict.
 (2) This Act is a Tier 2 Ordinary Bill under Title 5. It may be amended only by an Ordinary Bill under Const. Article I. If any part is invalid, the rest stays in force.
 (3) It takes effect when the President signs it after the Assembly and Senate pass it, and not before the Oaths in Const. § 12.1 are complete. It takes effect only when the Website and Technology Act (§§ 5.01.01–5.03.14) is also in effect.
@@ -136,7 +136,7 @@ Signed / Vetoed
 Signed (12 December 2026)
 Published in Official Record
 Governance Website (Const. Art. IX)
-19 September 2026
+19 December 2026
 OFFICIAL PRESIDENTIAL SIGNATURE & SOVEREIGN SEAL
 Signature:
 Mehran Habib

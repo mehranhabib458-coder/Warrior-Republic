@@ -544,14 +544,18 @@ footer{background:var(--navy);color:#9fb0c9;border-top:3px solid var(--gold);mar
 .wrc-law-card .article-read:hover{border-color:var(--gold);background:var(--gold-soft);color:var(--gold-text)}
 .wrc-law-card .article-pdf{border:1px solid var(--navy);background:var(--navy);color:var(--gold-2)}
 .wrc-law-card .article-pdf-pending{display:inline-flex;align-items:center;min-height:36px;padding:8px 12px;border:1px dashed var(--line-strong);border-radius:8px;color:var(--muted);font:600 10px var(--font-body)}
-.wrc-chapter-card{padding:18px}
-.wrc-chapter-card h3{margin:8px 0 12px;font-size:18px;line-clamp:unset;-webkit-line-clamp:unset;overflow:visible}
-.wrc-section-list{display:grid;gap:6px}
-.wrc-section-list button{display:grid;grid-template-columns:110px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);text-align:left}
+.wrc-chapter-card{min-width:0;padding:12px;height:auto}
+.wrc-chapter-card .news-header{margin-bottom:5px}
+.wrc-chapter-card h3{margin:5px 0 7px;font-size:15px;line-height:1.25;line-clamp:unset;-webkit-line-clamp:unset;overflow:visible;overflow-wrap:normal}
+.wrc-source-note{margin:-2px 0 8px!important;color:var(--muted);font-size:10px;line-height:1.35;line-clamp:unset!important;-webkit-line-clamp:unset!important;overflow:visible!important}
+#wrcTitleResults,#wrcChapterResults{display:block;columns:3;column-gap:12px}
+.wrc-chapter-card{display:inline-block;width:100%;margin:0 0 12px;break-inside:avoid;page-break-inside:avoid}
+.wrc-section-list{display:grid;gap:5px;padding-right:2px}
+.wrc-section-list button{display:grid;grid-template-columns:92px minmax(0,1fr) 96px;align-items:center;gap:8px;width:100%;min-width:0;min-height:42px;padding:7px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface-2);text-align:left}
 .wrc-section-list button:hover{border-color:var(--gold);background:var(--gold-soft)}
-.wrc-section-list span{font:700 11px var(--font-mono);color:var(--gold-text)}
-.wrc-section-list strong{font-size:13px;color:var(--ink)}
-.wrc-section-list em{font:600 10px var(--font-body);color:var(--muted);font-style:normal}
+.wrc-section-list span{min-width:0;font:700 10px/1.25 var(--font-mono);color:var(--gold-text);white-space:nowrap}
+.wrc-section-list strong{min-width:0;font-size:12px;line-height:1.35;color:var(--ink);overflow-wrap:normal;word-break:normal;hyphens:auto}
+.wrc-section-list em{min-width:0;text-align:right;font:700 9px/1.25 var(--font-body);color:var(--muted);font-style:normal;white-space:nowrap}
 .wrc-reader{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:26px;box-shadow:var(--shadow-sm)}
 .wrc-reader header{padding-bottom:16px;margin-bottom:18px;border-bottom:1px solid var(--line)}
 .wrc-reader h2{font-size:clamp(22px,3vw,32px);line-height:1.25}
@@ -560,8 +564,14 @@ footer{background:var(--navy);color:#9fb0c9;border-top:3px solid var(--gold);mar
 .wrc-section-nav{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;margin-top:26px;padding-top:16px;border-top:1px solid var(--line)}
 .wrc-section-nav button{min-height:42px;padding:9px 12px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface-2);font-size:12px;font-weight:700}
 .wrc-section-nav button:hover{border-color:var(--gold);background:var(--gold-soft)}
-@media(max-width:700px){.wrc-title-card{min-height:170px}.wrc-law-card .article-actions button,.wrc-law-card .article-actions a{flex:1}}
-@media(max-width:600px){.wrc-section-list button{grid-template-columns:92px minmax(0,1fr)}.wrc-section-list em{display:none}.wrc-section-nav{grid-template-columns:1fr}.wrc-section-nav span{display:none}.wrc-reader{padding:16px}.wrc-reader-text{font-size:15px}}
+@media(max-width:1200px){#wrcTitleResults,#wrcChapterResults{columns:2}}
+@media(max-width:700px){
+  .wrc-title-card{min-height:170px}
+  .wrc-law-card .article-actions button,.wrc-law-card .article-actions a{flex:1}
+  #wrcTitleResults,#wrcChapterResults{columns:1}
+  .wrc-chapter-card{padding:11px}
+}
+@media(max-width:520px){.wrc-section-list button{grid-template-columns:78px minmax(0,1fr);column-gap:7px;padding:8px}.wrc-section-list em{grid-column:2;text-align:left;white-space:normal}.wrc-section-nav{grid-template-columns:1fr}.wrc-section-nav span{display:none}.wrc-reader{padding:16px}.wrc-reader-text{font-size:15px}}
 </style>
 </head>
 <body>
@@ -1637,23 +1647,44 @@ function viewWrcTitle(){
   const titleInfo=(window.LAW_LIBRARY_TITLES||{})[titleNumber]||{};
   const laws=(window.LAW_LIBRARY||[]).filter(doc=>doc.titleNumber===titleNumber);
   const query=normalizeSearchText(state.searchQuery);
-  const filtered=laws.filter(doc=>!query||normalizeSearchText([doc.title,doc.citation,doc.sectionRange,doc.status].join(' ')).includes(query));
-  const cards=filtered.map(doc=>{
-    return '<article class="news-card wrc-law-card" onmousemove="updateSpotlight(this,event)">'+
-      '<div class="news-header"><span class="news-cat">W.R.C. · Title '+titleNumber+'</span><span class="news-date">'+esc(doc.date||'Date not recorded')+'</span></div>'+
-      '<h3>'+esc(doc.title||'Untitled law')+'</h3>'+
-      '<p>'+esc(doc.sectionRange||'Complete section range not supplied')+'</p>'+
-      '<div class="news-footer"><span class="news-ref">'+esc(doc.citation||doc.id)+'</span><span class="pill p-en">'+esc(doc.status)+'</span></div>'+
-      '<div class="article-actions"><button type="button" class="article-read" data-wrc-law="'+esc(doc.id)+'">Open Chapters</button>'+
-      '<a class="article-pdf" href="'+esc(doc.pdfUrl)+'" target="_blank" rel="noopener noreferrer">View PDF</a>'+
-      '<a class="article-pdf" href="'+esc(doc.pdfUrl)+'" download>Download PDF</a></div></article>';
-  }).join('');
+  setTimeout(async()=>{
+    try{
+      const grouped=[];
+      for(const law of laws){
+        const text=await window.getLawText(law);
+        const chapters=window.parseLawText(law,text);
+        chapters.forEach(chapter=>grouped.push({law,chapter}));
+      }
+      grouped.sort((a,b)=>String(a.chapter.number).localeCompare(String(b.chapter.number),undefined,{numeric:true}));
+      const filtered=grouped.filter(item=>!query||normalizeSearchText([
+        'chapter '+item.chapter.number,item.chapter.title,
+        item.law.title,item.law.citation,
+        ...item.chapter.sections.flatMap(section=>[section.number,section.title,...section.paragraphs])
+      ].join(' ')).includes(query));
+      const cards=filtered.map(({law,chapter})=>{
+        return '<article class="news-card wrc-chapter-card">'+
+          '<div class="news-header"><span class="news-cat">Chapter '+esc(chapter.number)+'</span><span class="news-date">'+chapter.sections.length+' section'+(chapter.sections.length===1?'':'s')+'</span></div>'+
+          '<h3>'+esc(chapter.title||'Untitled Chapter')+'</h3>'+
+          '<p class="wrc-source-note">Source: '+esc(law.title)+'</p>'+
+          '<div class="wrc-section-list">'+chapter.sections.map(section=>
+            '<button type="button" data-wrc-chapter="'+esc(chapter.number)+'" data-wrc-law="'+esc(law.id)+'" data-wrc-section="'+esc(section.number)+'"><span>§ '+esc(section.number)+'</span><strong>'+esc(section.title)+'</strong><em>Read provision →</em></button>'
+          ).join('')+'</div></article>';
+      }).join('');
+      const box=document.getElementById('wrcTitleResults');
+      if(box) box.innerHTML=(cards||'<div class="constitution-empty"><strong>No matching Chapters or Sections</strong>Try a Chapter number, Section number, title, or keyword.</div>');
+    }catch(error){
+      const box=document.getElementById('wrcTitleResults');
+      if(box) box.innerHTML='<div class="constitution-empty"><strong>Source text unavailable</strong>'+esc(error.message)+'</div>';
+    }
+  },0);
+  const sourceLinks=laws.map(law=>'<a href="'+esc(law.pdfUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(law.title)+' · View PDF</a>').join(' · ');
   return crumb('Warrior Law Book · Title '+titleNumber)+
     '<div class="vhead"><div class="kick">Warrior Republic Code · Legal Title</div><h2>Title '+titleNumber+' — '+esc(titleInfo.name||'Official title name not supplied')+'</h2><p>'+esc(titleInfo.note||'Official source documents assigned to this Title.')+'</p></div>'+
     '<div class="judicial-note"><b>Record integrity:</b> '+(laws.length?'The text and hierarchy come directly from the supplied DOCX law documents. Downloadable PDFs are generated conversions of those source documents; no separate pre-existing PDF source was supplied.':'No official Title '+titleNumber+' source document was supplied or passed. This page does not invent laws or sections.')+'</div>'+
-    '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 20px"><button type="button" class="article-read" data-nav="wrc">← All W.R.C. Titles</button><span class="constitution-count">'+filtered.length+' source document'+(filtered.length===1?'':'s')+'</span></div>'+
-    '<div class="hub-search"><h3>Search Title '+titleNumber+' Laws</h3>'+documentSearchForm('Title '+titleNumber+' laws')+'</div>'+
-    '<div class="news-grid" id="documentSearchResults">'+(cards||'<div class="constitution-empty"><strong>No passed laws recorded under Title '+titleNumber+'</strong>This Title is ready. Laws will appear here after they have passed and been assigned to this Title.</div>')+'</div>';
+    '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 20px"><button type="button" class="article-read" data-nav="wrc">← All W.R.C. Titles</button><span class="constitution-count">'+laws.length+' source document'+(laws.length===1?'':'s')+'</span></div>'+
+    (sourceLinks?'<div class="constitution-opening-pages"><strong>Source PDFs:</strong>'+sourceLinks+'</div>':'')+
+    '<div class="hub-search"><h3>Search Chapters and Sections</h3>'+documentSearchForm('Title '+titleNumber+' chapters and sections')+'</div>'+
+    '<div class="news-grid" id="wrcTitleResults"><div class="constitution-empty"><strong>Loading official Chapters and Sections</strong>Reading the supplied source documents…</div></div>';
 }
 
 function getWrcLaw(lawId){
@@ -2124,6 +2155,8 @@ document.addEventListener('click', e => {
   const wrcSectionEl=e.target.closest('[data-wrc-section]');
   if(wrcSectionEl){
     const section= wrcSectionEl.dataset.wrcSection;
+    if(wrcSectionEl.dataset.wrcLaw) state.wrcLawId=wrcSectionEl.dataset.wrcLaw;
+    if(wrcSectionEl.dataset.wrcChapter) state.wrcChapter=wrcSectionEl.dataset.wrcChapter;
     if(section){state.wrcSection=section;state.view='wrc-section';syncRepositorySearchUrl();render();window.scrollTo({top:0,behavior:'smooth'});$('#main').focus({preventScroll:true});}
     return;
   }
