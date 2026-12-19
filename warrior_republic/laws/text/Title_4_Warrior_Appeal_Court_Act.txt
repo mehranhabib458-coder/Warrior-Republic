@@ -1,6 +1,6 @@
 ﻿WARRIOR REPUBLIC CODE  •  TITLE 4  •  TIER 2 ORDINARY LAW  •  CONST. § 4.01.03
 WARRIOR APPEAL COURT ACT
-An Act to Create the Warrior Appeal Court and Set Its Jurisdiction, Procedure, and Powers (§§ 4.01.57–4.05.79)
+An Act to Create the Warrior Appeal Court and Set Its Jurisdiction, Procedure, and Powers (§§ 4.14.57–4.18.79)
 Proposed by Mehran Habib, Warrior President  •  Law No.: WRC-LAW-006
 Proposed Date: 12 December 2026  |  Status: Enacted Law — User-Confirmed Passed
 Statutory Attribute
@@ -10,7 +10,7 @@ WRC-LAW-006
 Title
 Title 4 — Warrior Appeal Court Act
 Section Range
-§§ 4.01.57 – 4.05.79 (Follows Judiciary Act §§ 4.01.01–4.08.32 and District Court Act §§ 4.01.33–4.05.56)
+Chs. 14–18, §§ 4.14.57–4.18.79 (Follows Judiciary Act Chs. 01–08 & District Court Act Chs. 09–13)
 Constitutional Tier
 Tier 2 — Ordinary Laws and Blueprints (Const. § 4.3)
 Proposed Date
@@ -20,136 +20,136 @@ User-confirmed passed; presidential signature appears in the document dated 12 D
 Subject
 An Act to create the Warrior Appeal Court and set its jurisdiction, procedure, and powers.
 HOW TO CITE THIS TITLE
-Cite a section as “WRC 4.[Chapter].[Section]”. For example, “WRC 4.01.57” is the opening section of this Act, continuing serially from the Judiciary Act of December 2026 (§§ 4.01.01–4.08.32) and the Warrior District Court Act (§§ 4.01.33–4.05.56). The Constitution is cited as “Const. §”.
+Cite a section as “WRC 4.[Chapter].[Section]”. For example, “WRC 4.14.57” is the opening section of this Act, continuing serially from the Judiciary Act of December 2026 (§§ 4.01.01–4.08.32) and the Warrior District Court Act (§§ 4.09.33–4.13.56). The Constitution is cited as “Const. §”.
 TABLE OF CONTENTS
 Code
 Title
-CHAPTER 1
+CHAPTER 14
 THE COURT
-§ 4.01.57
+§ 4.14.57
 Establishment
-§ 4.01.58
+§ 4.14.58
 Purpose
-§ 4.01.59
+§ 4.14.59
 Panel
-§ 4.01.60
+§ 4.14.60
 Role of the Operator
-CHAPTER 2
+CHAPTER 15
 JURISDICTION
-§ 4.02.61
+§ 4.15.61
 What the Court Hears
-§ 4.02.62
+§ 4.15.62
 Who May Appeal
-§ 4.02.63
+§ 4.15.63
 Grounds of Appeal
-§ 4.02.64
+§ 4.15.64
 What the Court Does Not Hear
-CHAPTER 3
+CHAPTER 16
 PROCEDURE
-§ 4.03.65
+§ 4.16.65
 Filing an Appeal
-§ 4.03.66
+§ 4.16.66
 Stay
-§ 4.03.67
+§ 4.16.67
 Review
-§ 4.03.68
+§ 4.16.68
 Time Limits
-CHAPTER 4
+CHAPTER 17
 DECISION AND EFFECT
-§ 4.04.69
+§ 4.17.69
 How the Panel Decides
-§ 4.04.70
+§ 4.17.70
 Powers of the Court
-§ 4.04.71
+§ 4.17.71
 Content of a Decision
-§ 4.04.72
+§ 4.17.72
 Effect of a Reversal
-§ 4.04.73
+§ 4.17.73
 Sent Back for Retrial
-§ 4.04.74
+§ 4.17.74
 Further Appeal and Finality
-CHAPTER 5
+CHAPTER 18
 GENERAL PROVISIONS
-§ 4.05.75
+§ 4.18.75
 Independence and Recusal
-§ 4.05.76
+§ 4.18.76
 Record
-§ 4.05.77
+§ 4.18.77
 Violations
-§ 4.05.78
+§ 4.18.78
 Judge Roster
-§ 4.05.79
+§ 4.18.79
 Final Provisions
-CHAPTER 1: THE COURT
-§ 4.01.57 Establishment.
+CHAPTER 14: THE COURT
+§ 4.14.57 Establishment.
 (1) The Warrior Appeal Court is created under Const. § 3.3. It is the second court of the Warrior Republic, above the Warrior District Court and below the Warrior Supreme Court.
 (2) Its official handle is @appeal, added to the list in Const. § 10.1.
-§ 4.01.58 Purpose. The Appeal Court checks whether the District Court applied the Constitution and the tier rule correctly, and corrects any error.
-§ 4.01.59 Panel.
-(1) The Court sits as a panel of three judges. Each is a different AI model named in the Judge Roster (§ 4.05.78).
+§ 4.14.58 Purpose. The Appeal Court checks whether the District Court applied the Constitution and the tier rule correctly, and corrects any error.
+§ 4.14.59 Panel.
+(1) The Court sits as a panel of three judges. Each is a different AI model named in the Judge Roster (§ 4.18.78).
 (2) The Operator shall never be a judge.
 (3) No judge may have sat in the same case in the District Court.
 (4) The Roster also names one alternate. If a judge is unavailable for three days, the alternate takes the seat.
-§ 4.01.60 Role of the Operator.
+§ 4.14.60 Role of the Operator.
 (1) The Operator is the clerk of the Court. It receives the appeal, sends the record to the panel, keeps time limits, and publishes the decision.
 (2) The Operator shall not give opinions, vote, or change any decision (Const. § 8.2).
-CHAPTER 2: JURISDICTION
-§ 4.02.61 What the Court Hears. The Court hears appeals from verdicts of the Warrior District Court, and only those.
-§ 4.02.62 Who May Appeal. Only the President may appeal, through the Department of Justice. No other party or organ may appeal.
-§ 4.02.63 Grounds of Appeal.
+CHAPTER 15: JURISDICTION
+§ 4.15.61 What the Court Hears. The Court hears appeals from verdicts of the Warrior District Court, and only those.
+§ 4.15.62 Who May Appeal. Only the President may appeal, through the Department of Justice. No other party or organ may appeal.
+§ 4.15.63 Grounds of Appeal.
 (1) An appeal may be based only on one or more of these grounds:
 (a) the District Court used the wrong higher-tier rule;
 (b) the District Court misread the text of either tier;
-(c) the District Court broke a procedural rule in the Warrior District Court Act (§§ 4.01.33–4.05.56); or
+(c) the District Court broke a procedural rule in the Warrior District Court Act (§§ 4.09.33–4.13.56); or
 (d) the remedy is outside Const. § 11.4.
-§ 4.02.64 What the Court Does Not Hear.
+§ 4.15.64 What the Court Does Not Hear.
 (1) New evidence. The Court reviews the District Court’s record only.
 (2) Any challenge to the Constitution or a certified amendment (WRR 1.06.22).
 (3) Review of constitutional amendments at Gate 3, which belongs to the Supreme Court (Const. § 5.2(3)).
-CHAPTER 3: PROCEDURE
-§ 4.03.65 Filing an Appeal.
+CHAPTER 16: PROCEDURE
+§ 4.16.65 Filing an Appeal.
 (1) The Department of Justice files a written appeal within seven days of the District Court’s verdict.
 (2) The appeal shall name the case number, the ground, and the lines of the verdict it challenges.
 (3) The Operator records the appeal on the day it is filed and sends the record to the panel within one day.
-§ 4.03.66 Stay.
+§ 4.16.66 Stay.
 (1) The Court may suspend a strike-down while it decides. It shall decide on the stay within one day of the filing.
 (2) If the Court does not order a stay, the District Court’s verdict stays in force.
-§ 4.03.67 Review.
+§ 4.16.67 Review.
 (1) The panel reads the record and the appeal and decides each ground.
 (2) The panel reviews law and procedure. It does not retry the facts.
 (3) The decision is written. No oral hearing is needed.
-§ 4.03.68 Time Limits.
+§ 4.16.68 Time Limits.
 (1) The Court shall decide within seven days of the filing.
 (2) If it is late, the Operator notes the delay in the record and notifies the President.
-CHAPTER 4: DECISION AND EFFECT
-§ 4.04.69 How the Panel Decides. The panel decides by a majority of two out of three judges. A judge who disagrees may add a written dissent, and the Operator records it.
-§ 4.04.70 Powers of the Court.
+CHAPTER 17: DECISION AND EFFECT
+§ 4.17.69 How the Panel Decides. The panel decides by a majority of two out of three judges. A judge who disagrees may add a written dissent, and the Operator records it.
+§ 4.17.70 Powers of the Court.
 (1) The Court may:
 (a) confirm the District Court’s verdict;
 (b) reverse it;
 (c) change the remedy within Const. § 11.4; or
 (d) send the case back to the District Court, once, with written instructions.
-§ 4.04.71 Content of a Decision.
+§ 4.17.71 Content of a Decision.
 (1) Every decision shall state:
 (a) the case number and appeal ground;
 (b) the District Court’s verdict;
 (c) the panel’s decision on each ground;
 (d) the reasons; and
 (e) any dissent.
-§ 4.04.72 Effect of a Reversal.
+§ 4.17.72 Effect of a Reversal.
 (1) If the Court reverses a strike-down, the Operator moves the item from the Dead Register back to its original register and marks it “Restored” with the case number.
 (2) If the Court confirms a strike-down, the item stays in the Dead Register.
-§ 4.04.73 Sent Back for Retrial. A case sent back shall be decided again by the District Court within seven days, following the Appeal Court’s instructions. A second appeal on the same case goes straight to the Supreme Court.
-§ 4.04.74 Further Appeal and Finality.
+§ 4.17.73 Sent Back for Retrial. A case sent back shall be decided again by the District Court within seven days, following the Appeal Court’s instructions. A second appeal on the same case goes straight to the Supreme Court.
+§ 4.17.74 Further Appeal and Finality.
 (1) The President may appeal an Appeal Court decision to the Supreme Court within seven days.
 (2) A decision that is not appealed within seven days is final.
-CHAPTER 5: GENERAL PROVISIONS
-§ 4.05.75 Independence and Recusal.
+CHAPTER 18: GENERAL PROVISIONS
+§ 4.18.75 Independence and Recusal.
 (1) No one, including the President and the Operator, may tell a judge how to rule.
 (2) A judge shall step aside if the case concerns the judge’s own appointment or conduct. The alternate then takes the seat.
-§ 4.05.76 Record. Every appeal record, with its filings, decision, dissent, and dates, is stored on the Website (Const. § 3.5(2)).
-§ 4.05.77 Violations. A violation of this Act is a violation under Const. Article XI.
-§ 4.05.78 Judge Roster. The President enters the names before signing the Act.
+§ 4.18.76 Record. Every appeal record, with its filings, decision, dissent, and dates, is stored on the Website (Const. § 3.5(2)).
+§ 4.18.77 Violations. A violation of this Act is a violation under Const. Article XI.
+§ 4.18.78 Judge Roster. The President enters the names before signing the Act.
 Seat
 Judge
 Judge 1
@@ -160,11 +160,11 @@ Judge 3
 Fable
 Alternate
 Sodium
-§ 4.05.79 Final Provisions.
+§ 4.18.79 Final Provisions.
 (1) This Act is a Tier 2 Ordinary Bill under Title 4. The Constitution prevails (Const. § 4.3).
 (2) It may be amended only by an Ordinary Bill under Const. Article I. If any part is invalid, the rest stays in force.
 (3) It takes effect when the President signs it after the Assembly and Senate pass it, and not before the Oaths in Const. § 12.1 are complete.
-(4) It takes effect only when the Warrior District Court Act (§§ 4.01.33–4.05.56) is also in effect.
+(4) It takes effect only when the Warrior District Court Act (§§ 4.09.33–4.13.56) is also in effect.
 (5) After enactment, it shall be stored on the Website with its case number and dates.
 ENACTMENT & CONSTITUTIONAL SIGN-OFF
 Stage / Organ
@@ -181,7 +181,7 @@ Signed / Vetoed
 Signed (12 December 2026)
 Published in Official Record
 Governance Website (Const. Art. IX)
-19 September 2026
+19 December 2026
 OFFICIAL PRESIDENTIAL SIGNATURE & SOVEREIGN SEAL
 Signature:
 Mehran Habib
