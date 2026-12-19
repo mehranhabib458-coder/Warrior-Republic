@@ -46,6 +46,15 @@ window.LAW_LIBRARY = [
     textUrl:'./laws/text/Title_6_Warrior_Scholar_Act.txt',
     sourceUrl:'./laws/Title_6_Warrior_Scholar_Act.docx',
     pdfUrl:'./laws/Title_6_Warrior_Scholar_Act.pdf'
+  },
+  {
+    id:'TITLE6-ACT-II-PENDING', titleNumber:6, title:'Warrior Scholar Act II',
+    citation:'WRC 6 · Act II', date:'2026-12-19',
+    status:'Amending & succeeding Act I — presidential signature recorded; Assembly, Senate, and court clearance pending',
+    sectionRange:'§§ 6.01.01–6.05.14', lawNo:'Law number pending operator assignment',
+    textUrl:'./laws/text/Title_6_Warrior_Scholar_Act_II.txt',
+    sourceUrl:'./laws/Title_6_Warrior_Scholar_Act_II.docx',
+    pdfUrl:'./laws/Title_6_Warrior_Scholar_Act_II.pdf'
   }
 ];
 
@@ -55,7 +64,7 @@ window.LAW_LIBRARY_TITLES = {
   3:{name:'Title document not supplied', note:'No official source document for Title 3 was included.'},
   4:{name:'Judiciary', note:'Includes the Judiciary, District Court, and Appeal Court Acts supplied in the source folder.'},
   5:{name:'Development, Security, and Technology', note:'Includes the Website and Technology and Development and Security Acts supplied in the source folder.'},
-  6:{name:'Warrior Scholar Blueprint', note:'Includes the supplied Warrior Scholar Act / Ordinary Blueprint.'}
+  6:{name:'Warrior Scholar Blueprints', note:'Includes Act I and the amending, succeeding Warrior Scholar Act II. Act II remains pending Assembly, Senate, and court clearance.'}
 };
 
 const lawTextCache = new Map();
@@ -107,12 +116,17 @@ window.parseLawText = function(law, rawText) {
       const titleEnd = rest.indexOf('.');
       const title = titleEnd >= 0 ? rest.slice(0,titleEnd).trim() : rest.trim();
       const firstText = titleEnd >= 0 ? rest.slice(titleEnd+1).trim() : '';
-      section = {
+      const existingSection = chapter
+        ? chapter.sections.find(item => item.number === sectionMatch[1])
+        : null;
+      section = existingSection || {
         number:sectionMatch[1],
         title:title,
-        paragraphs:firstText ? [firstText] : []
+        paragraphs:[]
       };
-      if(chapter) chapter.sections.push(section);
+      if(firstText) section.paragraphs.push(firstText);
+      if(existingSection) section.title = title || section.title;
+      if(chapter && !existingSection) chapter.sections.push(section);
       return;
     }
 
