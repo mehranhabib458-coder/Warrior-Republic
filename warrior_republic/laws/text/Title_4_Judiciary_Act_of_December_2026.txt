@@ -1,0 +1,170 @@
+﻿WARRIOR REPUBLIC CODE  •  TITLE 4  •  TIER 2 ORDINARY BILL  •  CONST. § 4.01.03
+JUDICIARY ACT OF DECEMBER 2026
+Foundation, Structure, Procedures, and Powers of the Judiciary (§§ 4.01.01–4.08.32)
+Proposed by Mehran Habib, Warrior President  •  Law No.: WRC-LAW-004
+Proposed Date: 12 December 2026  |  Status: Passed & Signed (Official Record Unverified)
+Statutory Attribute
+Official Constitutional Record
+Law / Case No.
+WRC-LAW-004
+Title
+Title 4 — Judiciary Act of December 2026
+Section Range
+§§ 4.01.01 – 4.08.32 (Serial Continuation: District Court §§ 4.01.33–4.05.56; Appeal Court §§ 4.01.57–4.05.79)
+Constitutional Tier
+Tier 2 — Ordinary Laws and Blueprints (Const. § 4.3)
+Proposed Date
+12 December 2026
+Recorded Status
+Recorded as passed and signed; Official Record publication remains unverified.
+Subject
+An Act to establish the foundation, structure, procedures, and powers of the Judiciary of the Warrior Republic.
+HOW TO CITE THIS TITLE
+Cite a section as “WRC 4.[Chapter].[Section]”. For example, “WRC 4.01.01” is Section 1 of this Act. Sections continue serially in the Warrior District Court Act (§§ 4.01.33–4.05.56) and the Warrior Appeal Court Act (§§ 4.01.57–4.05.79). The Constitution is cited as “Const. §”.
+TABLE OF CONTENTS
+Code
+Title
+CHAPTER 1
+FOUNDATION OF THE JUDICIARY
+§ 4.01.01 – § 4.01.04
+Short Title; Purpose; Constitutional Authority; Definitions
+CHAPTER 2
+THE COURTS
+§ 4.02.05 – § 4.02.08
+Establishment; Jurisdiction; Role of AI Judges; Independence and Recusal
+CHAPTER 3
+CASE ESTABLISHMENT
+§ 4.03.09 – § 4.03.11
+Hearing of Cases; Refusals; Case File
+CHAPTER 4
+RULINGS AND PRECEDENT
+§ 4.04.12 – § 4.04.16
+Written Rulings; Judicial Review; Precedent; Correction of Error; Oral Argument
+CHAPTER 5
+INJUNCTIONS
+§ 4.05.17 – § 4.05.25
+Types; Temporary; Prohibitory; Permanent; Emergency Stay; Requirements; EO/Laws; Misuse; Future Types
+CHAPTER 6
+APPEALS
+§ 4.06.26 – § 4.06.27
+Right of Appeal; Decision on Appeal
+CHAPTER 7
+RECORDS AND COMPLIANCE
+§ 4.07.28 – § 4.07.30
+Official Record; Carrying Out Orders; Human Review
+CHAPTER 8
+FINAL PROVISIONS
+§ 4.08.31 – § 4.08.32
+Amendment; Effective Date
+CHAPTER 1: FOUNDATION OF THE JUDICIARY
+§ 4.01.01 Short Title. This Act may be cited as the Judiciary Act of December 2026.
+§ 4.01.02 Purpose. The Judiciary exists to interpret the Constitution and the laws, follow recorded precedent, and maintain checks and balances among the branches (Const. § 4.2).
+§ 4.01.03 Constitutional Authority. This Act is made under the Constitution (Const. Article III), including its provisions on automatic judicial review (Const. § 3.4). It is an ordinary law under Const. § 4.3 and is subordinate to the Constitution. Any provision that conflicts with the Constitution is void to the extent of the conflict (Const. § 4.1).
+§ 4.01.04 Definitions.
+• Court: a body established by this Act (Const. §§ 3.1, 3.3).
+• Judge: the role of deciding cases, which may be filled by an AI system listed in the Judicial Roster (Const. § 8.2(3)).
+• Judicial Roster: the official list on the governance website naming which AI serves in each court.
+• Case File: the standard document stating the facts, the issue, the relevant laws, and earlier orders (Const. § 3.5(1)).
+• Official Record: the court records section of the governance website (Const. § 3.5(2), Article IX).
+• President: the person who proposes and signs laws and carries out court orders (Const. Article II).
+CHAPTER 2: THE COURTS
+§ 4.02.05 Establishment. The following courts are established under Const. §§ 3.1 and 3.3:
+(1) The Warrior District Court, as the trial court.
+(2) The Warrior Court of Appeals (Warrior Appeal Court), as the appellate court.
+(3) The Supreme Warrior Court (Warrior Supreme Court, Const. § 3.1), as the final court.
+(4) The Warrior District Court and Warrior Court of Appeals shall be created if Congress enacts them by separate bill; before those courts are created, the Supreme Court shall exercise all-in-one jurisdiction.
+§ 4.02.06 Jurisdiction.
+(1) The District Court hears cases first, including requests for injunctions.
+(2) The Court of Appeals hears appeals from the District Court and refusals to hear cases.
+(3) The Supreme Court hears appeals from the Court of Appeals and constitutional questions.
+§ 4.02.07 Role of AI Judges.
+(1) The role of judge is fixed by this Act. The AI system filling it is set by the Judicial Roster and may change without amending this Act. Each change shall be recorded with its date.
+(2) An AI judge issues written rulings only. It cannot carry them out (Const. § 4.2).
+(3) A different judge shall hear an appeal than the one who decided the case below.
+§ 4.02.08 Independence and Recusal.
+(1) Each court shall decide according to the Constitution, the laws, and the Case File.
+(2) A judge with a conflict of interest shall not hear the case. Another judge from the Judicial Roster shall be assigned.
+CHAPTER 3: CASE ESTABLISHMENT
+§ 4.03.09 Hearing of Cases. A court shall hear a case properly brought before it. A court may refuse to hear a case only if the case is:
+(a) outside the court's jurisdiction, meaning another court is the proper place for it;
+(b) brought by a person with no standing, meaning no real and direct harm or interest in the matter;
+(c) moot, meaning the problem has already ended or been resolved and no order could change anything;
+(d) premature (unripe), meaning the harm has not happened and is too speculative;
+(e) already decided, meaning the same dispute between the same parties was ruled on in the Official Record;
+(f) frivolous or in bad faith, with no reasonable legal basis or made only to harass or delay;
+(g) incomplete, because the filer did not submit a proper Case File after being given reasonable time to fix it; or
+(h) a matter the Constitution leaves entirely to the President's discretion (such as pardons under Const. § 2.4(1) or discretionary proposals under Const. § 1.3(1)).
+§ 4.03.10 Refusals.
+(1) A refusal shall be in writing, name the ground relied on, and be saved in the Official Record.
+(2) A refusal may be appealed to the Warrior Court of Appeals.
+(3) A court shall not refuse a case merely because the President is a party, because the case is difficult, or because the ruling might displease the President (Const. § 3.4(2)).
+(4) A court shall not refuse to review a claim that a law or executive order violates the Constitution on any ground other than those in § 4.03.09 (Const. § 3.4(1)–(2)).
+§ 4.03.11 Case File. Every case begins with a Case File in the standard form published on the governance website. A court shall give the filer reasonable time to correct an incomplete Case File.
+CHAPTER 4: RULINGS AND PRECEDENT
+§ 4.04.12 Written Rulings. Every ruling shall state the facts, the law applied with exact citations, the order, and the date (Const. § 3.5(1)). A ruling takes effect only when saved in the Official Record (Const. § 3.5(2)).
+§ 4.04.13 Judicial Review. The courts may review laws and executive orders for conflict with the Constitution (Const. § 3.4(1), § 4.01.03). A law or order found to conflict with the Constitution is void to the extent of the conflict, and the ruling shall quote the conflicting text.
+§ 4.04.14 Precedent and Doctrines.
+(1) After a final ruling, the Supreme Court may establish a case or doctrine as binding precedent.
+(2) Each precedent shall be recorded permanently in the Official Record (Const. § 9.1(2)).
+(3) The Supreme Court may overrule its own precedent only in a written ruling that names the earlier precedent and gives reasons.
+(4) Lower courts shall follow recorded precedent unless it has been overruled.
+§ 4.04.15 Correction of Judicial Error. A ruling of any court that conflicts with the express text of the Constitution is void to the extent of the conflict. The Supreme Court may overrule such a ruling and shall quote the constitutional text in doing so.
+§ 4.04.16 Oral Argument and Reconsideration.
+(1) The Supreme Court shall hold oral argument for both parties before a final ruling.
+(2) The losing party may file once for reconsideration within 3 days.
+CHAPTER 5: INJUNCTIONS
+§ 4.05.17 Types. This Act establishes four types of injunction, which are written court orders to do or stop doing something:
+(1) Temporary Injunction
+(2) Prohibitory Injunction
+(3) Permanent Injunction
+(4) Emergency Stay
+§ 4.05.18 Temporary Injunction. A court may issue one if there is a serious legal question, a likelihood of harm that cannot easily be repaired, and the harm to the requester outweighs the harm to the other side. The other party shall have a chance to respond in writing first. It lasts [3 ] days, may be extended in writing up to [7 ] days in total, and a hearing shall be held before it expires.
+§ 4.05.19 Prohibitory Injunction. A court may forbid an act that is unlawful, unconstitutional, or about to cause serious harm. The order shall name the person or office, state exactly what is forbidden, and state how long it applies.
+§ 4.05.20 Permanent Injunction. The Supreme Court is the sole court to issue one, and only after a full hearing in which both sides were heard. It remains in force until cancelled by the issuing court or a higher court.
+§ 4.05.21 Emergency Stay.
+(1) An Emergency Stay is a written order of a higher court that pauses a lower court's order until the higher court has reviewed the case.
+(2) The Court of Appeals may stay an order of the District Court. The Supreme Court may stay an order of any lower court.
+(3) It may be granted only if an appeal or review has been filed, there is a serious legal question, serious harm cannot easily be repaired if the order is carried out before review, and pausing it will not cause greater harm to the other side.
+(4) A stay pauses the order only and does not decide whether it was right.
+(5) A stay lasts no longer than [7] days unless extended in writing, and ends when the review ruling is issued.
+§ 4.05.22 Requirements for Every Injunction. Every injunction shall be in writing, cite the exact legal provision relied on, state who is bound and when it ends, and be saved in the Official Record.
+§ 4.05.23 Executive Orders and Laws. A court may issue an injunction suspending an executive order or law that conflicts with the Constitution, quoting the conflicting text (Const. § 4.3).
+§ 4.05.24 Misuse. A request for an injunction or stay made in bad faith may be dismissed under Chapter 3, § 4.03.09(f).
+§ 4.05.25 Future Types. Other types of injunction may be added only by a law that sets out their procedure and safeguards.
+CHAPTER 6: APPEALS
+§ 4.06.26 Right of Appeal. A party may appeal a ruling, a refusal to hear a case, or an injunction to the next higher court within [3] days of issue.
+§ 4.06.27 Decision on Appeal. The appeal court may uphold, change, or cancel the ruling and shall give written reasons.
+CHAPTER 7: RECORDS AND COMPLIANCE
+§ 4.07.28 Official Record. The governance website is the Official Record of all cases, rulings, precedents, and Judicial Roster changes (Const. § 3.5(2), Article IX). Because AI systems may not remember earlier cases, each court shall rely on the Official Record and the Case File, not on memory.
+§ 4.07.29 Carrying Out Orders.
+(1) The President shall carry out every lawful order of the courts (Const. § 2.1).
+(2) Where an order binds the President, the President shall comply in good faith and record the steps taken.
+(3) No party shall ignore or bypass an order of the courts.
+§ 4.07.30 Human Review. Every AI-drafted ruling shall be checked by the President against the cited provisions before it is recorded.
+CHAPTER 8: FINAL PROVISIONS
+§ 4.08.31 Amendment. This Act may be amended only by a new ordinary law passed through the Warrior Assembly and Warrior Senate (or Supreme Council under Const. § 1.8(3)) and signed by the President (Const. § 1.9).
+§ 4.08.32 Effective Date. This Act takes effect on the President's signature (Const. § 1.9(2)) and publication in the Official Record.
+ENACTMENT & CONSTITUTIONAL SIGN-OFF
+Stage / Organ
+Constitutional Authority
+Date & Status
+Proposed by @president
+Mehran Habib, Warrior President (Const. § 1.3(1))
+12 December 2026
+@assembly Review
+Warrior Assembly (Const. §§ 1.5, 1.8(1))
+Passed (Recorded)
+@senate Review
+Warrior Senate (Const. §§ 1.6, 1.8(2))
+Passed (Recorded)
+Signed by @president
+Presidential Action (Const. § 1.9)
+Signed (12 December 2026)
+Published in Official Record
+Governance Website (Const. Art. IX)
+19 September 2026
+OFFICIAL PRESIDENTIAL SIGNATURE & SOVEREIGN SEAL
+Signature:
+Mehran Habib
+President of The Warrior Republic
+Date:  12 December 2026

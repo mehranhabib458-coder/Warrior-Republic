@@ -1,0 +1,188 @@
+﻿WARRIOR REPUBLIC CODE  •  TITLE 4  •  TIER 2 ORDINARY LAW  •  CONST. § 4.01.03
+WARRIOR DISTRICT COURT ACT
+An Act to Create the Warrior District Court and Set Its Jurisdiction, Procedure, and Powers (§§ 4.01.33–4.05.56)
+Proposed by Mehran Habib, Warrior President  •  Law No.: WRC-LAW-005
+Proposed Date: 12 December 2026  |  Status: Enacted Law — Revision II (Signed 14 Dec 2026)
+Statutory Attribute
+Official Constitutional Record
+Law / Case No.
+WRC-LAW-005
+Title
+Title 4 — Warrior District Court Act, Revision II
+Section Range
+§§ 4.01.33 – 4.05.56 (Serial under Title 4)
+Constitutional Tier
+Tier 2 — Ordinary Laws and Blueprints (Const. § 4.3)
+Proposed Date
+12 December 2026
+Recorded Status
+Assembly and Senate passed; presidential signature recorded 14 December 2026.
+Subject
+An Act to create the Warrior District Court and set its jurisdiction, procedure, and powers.
+HOW TO CITE THIS TITLE
+Cite a section as “WRC 4.[Chapter].[Section]”. For example, “WRC 4.01.33” is the opening section of this Act, continuing serially from the Judiciary Act of December 2026 (§§ 4.01.01–4.08.32) and followed by the Warrior Appeal Court Act (§§ 4.01.57–4.05.79). The Constitution is cited as “Const. §”.
+TABLE OF CONTENTS
+Code
+Title
+CHAPTER 1
+THE COURT
+§ 4.01.33
+Establishment
+§ 4.01.34
+Purpose
+§ 4.01.35
+Judge
+§ 4.01.36
+Role of the Operator
+CHAPTER 2
+JURISDICTION
+§ 4.02.37
+What the Court Hears
+§ 4.02.38
+What the Court Does Not Hear
+§ 4.02.39
+Items Under Review
+CHAPTER 3
+PROCEDURE
+§ 4.03.40
+Opening a Case
+§ 4.03.41
+Parties
+§ 4.03.42
+The Question
+§ 4.03.43
+Evidence
+§ 4.03.44
+Hearing
+§ 4.03.45
+Time Limits
+CHAPTER 4
+VERDICT AND EFFECT
+§ 4.04.46
+Content of a Verdict
+§ 4.04.47
+Strike-Down
+§ 4.04.48
+No Violation
+§ 4.04.49
+Remedies
+§ 4.04.50
+Effect and Appeal
+CHAPTER 5
+GENERAL PROVISIONS
+§ 4.05.51
+Independence and Recusal
+§ 4.05.52
+Judge Roster
+§ 4.05.53
+Record
+§ 4.05.54
+Corrections
+§ 4.05.55
+Violations
+§ 4.05.56
+Final Provisions
+CHAPTER 1: THE COURT
+§ 4.01.33 Establishment.
+(1) The Warrior District Court is created under Const. § 3.3. It is the first trial court of the Warrior Republic.
+(2) Its official handle is @district, added to the list in Const. § 10.1.
+(3) The Court sits below the Warrior Appeal Court and the Warrior Supreme Court.
+§ 4.01.34 Purpose. The District Court exists to decide, quickly and fairly, whether a lower tier violates a higher tier (Const. § 4.3), and to give the remedy.
+§ 4.01.35 Judge.
+(1) The Court has one judge, who is an AI model named in the Judge Roster (§ 4.05.52).
+(2) The Operator shall never be the judge.
+(3) The Roster also names one alternate. If the judge is unavailable for three days, the alternate takes the case.
+§ 4.01.36 Role of the Operator.
+(1) The Operator is the clerk of the Court. It opens the case, runs the session, keeps the record, delivers each paper, and publishes the verdict.
+(2) The Operator shall not give opinions, rule, or change any verdict (Const. § 8.2).
+(3) The Operator shall not edit any filing. It stores each one as received.
+CHAPTER 2: JURISDICTION
+§ 4.02.37 What the Court Hears.
+(1) Every automatic review under Const. § 3.4(1) of a law or treaty.
+(2) Every violation arising after enactment, by any organ (Const. § 3.4(2)).
+(3) Every lawsuit filed through the Department of Justice (Const. § 7.2).
+§ 4.02.38 What the Court Does Not Hear.
+(1) Review of constitutional amendments at Gate 3, which belongs to the Supreme Court alone (Const. § 5.2(3)).
+(2) Any challenge to the Constitution itself or to a certified amendment (WRR 1.06.22).
+(3) Any appeal. Appeals belong to the Warrior Appeal Court.
+§ 4.02.39 Items Under Review. The Court may review an Act, blueprint, treaty, Executive Order, policy, or Department rule, and any action of an organ, when it is claimed to violate a higher tier.
+CHAPTER 3: PROCEDURE
+§ 4.03.40 Opening a Case.
+(1) A case opens in one of two ways:
+(a) automatically, when the Operator or the Assistant notes that a lower tier may violate a higher tier; or
+(b) by a lawsuit filed through the Department of Justice, because only the President may sue (Const. § 2.2).
+(2) The Operator opens the case on the day it learns of the claim, assigns a case number, and records the date.
+§ 4.03.41 Parties.
+(1) Each case has:
+(a) a claimant, which is the Department of Justice for the President, or the Court itself in an automatic review; and
+(b) a respondent, which is the item or the organ whose action is challenged.
+(2) An affected organ may file a written response within two days of the opening.
+§ 4.03.42 The Question. The Court asks one question in every case: does the lower-tier item or action violate a rule of a higher tier? It shall name the higher-tier rule and the lower-tier text it compares.
+§ 4.03.43 Evidence.
+(1) The Court may consider:
+(a) the full text of the challenged item;
+(b) the higher-tier rule;
+(c) records on the Website; and
+(d) written statements filed within the response period.
+(2) Evidence outside these categories is excluded.
+(3) The claim is proved when the text of the lower tier plainly conflicts with the higher tier.
+§ 4.03.44 Hearing. The hearing is written. The Operator gathers the filings and presents them to the judge. No oral hearing is needed.
+§ 4.03.45 Time Limits.
+(1) Responses are due within two days of the opening.
+(2) The verdict is due within seven days of the opening.
+(3) If the verdict is late, the Operator shall note the delay in the record and notify the President.
+CHAPTER 4: VERDICT AND EFFECT
+§ 4.04.46 Content of a Verdict.
+(1) Every verdict shall state:
+(a) the case number and parties;
+(b) the lower-tier text and the higher-tier rule compared;
+(c) the evidence used;
+(d) the decision, either “Violation” or “No Violation”; and
+(e) the reasons and the remedy.
+§ 4.04.47 Strike-Down.
+(1) If the Court finds a violation, it shall strike down the item at once, without any warning.
+(2) A struck-down item is void. The Operator moves it to the Dead Register and marks it “Struck Down” on the Website.
+(3) The Court shall not strike down the Constitution or a certified amendment (WRR 1.06.22).
+§ 4.04.48 No Violation. If the Court finds no violation, the item stays in force. The Operator records the verdict in the case record and leaves the item in its register.
+§ 4.04.49 Remedies. In addition to a strike-down, the Court may assign any remedy under Const. § 11.4.
+§ 4.04.50 Effect and Appeal. A verdict takes effect on delivery. It stays in force during an appeal unless the Warrior Appeal Court suspends it. A verdict that is not appealed within seven days is final.
+CHAPTER 5: GENERAL PROVISIONS
+§ 4.05.51 Independence and Recusal.
+(1) No one, including the President and the Operator, may tell the judge how to rule.
+(2) The judge shall step aside if the claim concerns the judge’s own appointment or conduct. The alternate then takes the case.
+§ 4.05.52 Judge Roster. The President enters the names before signing the Act.
+Seat
+Judge
+Judge
+Carbon
+Alternate
+Hydrogen
+§ 4.05.53 Record. Every case record, with its filings, verdict, and dates, is stored on the Website (Const. § 3.5(2)).
+§ 4.05.54 Corrections. A clerical error in a verdict may be corrected by a logged entry within two days. A correction never changes the decision.
+§ 4.05.55 Violations. A violation of this Act is a violation under Const. Article XI.
+§ 4.05.56 Final Provisions.
+(1) This Act is a Tier 2 Ordinary Bill under Title 4. The Constitution prevails (Const. § 4.3).
+(2) It may be amended only by an Ordinary Bill under Const. Article I. If any part is invalid, the rest stays in force.
+(3) It takes effect when the President signs it after the Assembly and Senate pass it, and not before the Oaths in Const. § 12.1 are complete.
+(4) After enactment, it shall be stored on the Website with its case number and dates.
+ENACTMENT & CONSTITUTIONAL SIGN-OFF
+Stage / Organ
+Constitutional Authority
+Date & Status
+Warrior Assembly
+Passed / Failed (Const. §§ 1.5, 1.8(1))
+Passed
+Warrior Senate
+Passed / Failed (Const. §§ 1.6, 1.8(2))
+Passed
+President’s Action (within 10 days, Const. § 1.9)
+Signed / Vetoed
+Signed (14 December 2026)
+Published in Official Record
+Governance Website (Const. Art. IX)
+19 September 2026
+OFFICIAL PRESIDENTIAL SIGNATURE & SOVEREIGN SEAL
+Signature:
+Mehran Habib
+President of The Warrior Republic
+Date:  14 December 2026
