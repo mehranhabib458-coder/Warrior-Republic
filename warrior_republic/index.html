@@ -589,6 +589,15 @@ footer{background:var(--navy);color:#9fb0c9;border-top:3px solid var(--gold);mar
 .wrc-schedule [scope="col"]:first-child,.wrc-schedule [scope="row"]{position:sticky;left:0;z-index:1}
 @media(max-width:520px){.wrc-schedule{margin-left:-4px;margin-right:-4px}.wrc-schedule table{min-width:480px;font-size:12px}.wrc-schedule th,.wrc-schedule td{padding:8px}}
 .wrc-chapter-toggle:focus-visible,.wrc-section-list button:focus-visible,.wrc-section-nav button:focus-visible{outline:3px solid var(--gold-text);outline-offset:3px}
+.wrc-current-heading{margin:20px 0 10px;font-family:var(--font-display);font-size:20px}
+.wrc-legislative-history{margin-top:24px;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.wrc-legislative-history>h3{margin:0 0 12px;font-size:20px}
+.wrc-legislative-history article{padding:14px 0;border-top:1px solid var(--line)}
+.wrc-legislative-history article:first-of-type{border-top:0}
+.wrc-legislative-history h4{margin:3px 0 8px;font-size:16px}
+.wrc-legislative-history p{color:var(--muted);font-size:12px;line-height:1.65}
+.wrc-history-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wrc-history-actions a,.wrc-history-actions button{min-height:36px;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface-2);font-size:11px;font-weight:700;text-decoration:none}
 </style>
 </head>
 <body>
@@ -1663,11 +1672,20 @@ function viewWrcTitle(){
   const titleNumber=state.wrcTitle;
   const titleInfo=(window.LAW_LIBRARY_TITLES||{})[titleNumber]||{};
   const laws=(window.LAW_LIBRARY||[]).filter(doc=>doc.titleNumber===titleNumber);
+  const currentLaws=titleNumber===6
+    ?laws.filter(doc=>doc.current===true)
+    :laws;
+  const historicalLaws=titleNumber===6
+    ?laws.filter(doc=>doc.versionRole==='historical')
+    :[];
+  const amendmentLaws=titleNumber===6
+    ?laws.filter(doc=>doc.versionRole==='current-succeeding')
+    :[];
   const query=normalizeSearchText(state.searchQuery);
   setTimeout(async()=>{
     try{
       const grouped=[];
-      for(const law of laws){
+      for(const law of currentLaws){
         const text=await window.getLawText(law);
         const chapters=window.parseLawText(law,text);
         chapters.forEach(chapter=>grouped.push({law,chapter}));
@@ -1696,14 +1714,29 @@ function viewWrcTitle(){
       if(box) box.innerHTML='<div class="constitution-empty"><strong>Source text unavailable</strong>'+esc(error.message)+'</div>';
     }
   },0);
-  const sourceLinks=laws.map(law=>'<a href="'+esc(law.pdfUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(law.title)+' · View PDF</a>').join(' · ');
+  const sourceLinks=currentLaws.map(law=>'<a href="'+esc(law.pdfUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(law.title)+' · View PDF</a>').join(' · ');
+  const historySection=titleNumber===6
+    ?'<section class="wrc-legislative-history" aria-labelledby="title6-history">'+
+      '<h3 id="title6-history">Legislative History & Amendment Register</h3>'+
+      '<article><div class="kick">Current succeeding instrument</div><h4>Warrior Scholar Act II</h4>'+
+      '<p>Amends and succeeds Warrior Scholar Act I under the instrument itself. Presidential signature is recorded for 19 December 2026; Assembly, Senate, and judicial clearance remain pending until official records establish completion.</p>'+
+      '<p><strong>Earlier Act affected:</strong> Warrior Scholar Act I (WRC-LAW-001).<br>'+
+      '<strong>Specific amended, replaced, repealed, or introduced sections:</strong> Not separately enumerated in the supplied source. No section-level amendment map is inferred.</p>'+
+      '<div class="wrc-history-actions"><button type="button" class="article-read" data-wrc-law="TITLE6-ACT-II-PENDING">Open Current Act II Chapters</button><a href="./laws/Title_6_Warrior_Scholar_Act_II.pdf" target="_blank" rel="noopener noreferrer">View Act II PDF</a><a href="./laws/Title_6_Warrior_Scholar_Act_II.docx" download>Download Act II DOCX</a></div></article>'+
+      '<article><div class="kick">Previous Version · Legislative History</div><h4>Warrior Scholar Act I</h4>'+
+      '<p>Original law WRC-LAW-001. Effective 13–19 December 2026. Recorded as passed and signed under the original source.</p>'+
+      '<div class="wrc-history-actions"><button type="button" class="article-read" data-wrc-history-law="WRC-LAW-001">Open Act I Historical Record</button><a href="./laws/Title_6_Warrior_Scholar_Act.pdf" target="_blank" rel="noopener noreferrer">View Act I PDF</a><a href="./laws/Title_6_Warrior_Scholar_Act.docx" download>Download Act I DOCX</a></div></article>'+
+    '</section>'
+    :'';
   return crumb('Warrior Law Book · Title '+titleNumber)+
     '<div class="vhead"><div class="kick">Warrior Republic Code · Legal Title</div><h2>Title '+titleNumber+' — '+esc(titleInfo.name||'Official title name not supplied')+'</h2><p>'+esc(titleInfo.note||'Official source documents assigned to this Title.')+'</p></div>'+
     '<div class="judicial-note"><b>Record integrity:</b> '+(laws.length?'The text and hierarchy come directly from the supplied DOCX law documents. Downloadable PDFs are generated conversions of those source documents; no separate pre-existing PDF source was supplied.':'No official Title '+titleNumber+' source document was supplied or passed. This page does not invent laws or sections.')+'</div>'+
     '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 20px"><button type="button" class="article-read" data-nav="wrc">← All W.R.C. Titles</button><span class="constitution-count">'+laws.length+' source document'+(laws.length===1?'':'s')+'</span></div>'+
     (sourceLinks?'<div class="constitution-opening-pages"><strong>Source PDFs:</strong>'+sourceLinks+'</div>':'')+
     '<div class="hub-search"><h3>Search Chapters and Sections</h3>'+documentSearchForm('Title '+titleNumber+' chapters and sections')+'</div>'+
-    '<div class="news-grid" id="wrcTitleResults"><div class="constitution-empty"><strong>Loading official Chapters and Sections</strong>Reading the supplied source documents…</div></div>';
+    '<h3 class="wrc-current-heading">Current Legal Text</h3>'+
+    '<div class="news-grid" id="wrcTitleResults"><div class="constitution-empty"><strong>Loading the current Chapters and Sections</strong>Reading the current source document…</div></div>'+
+    historySection;
 }
 
 function getWrcLaw(lawId){
@@ -1747,6 +1780,11 @@ function renderWrcSchedule(paragraphs){
 function viewWrcChapter(){
   const law=getWrcLaw(state.wrcLawId);
   if(!law) return crumb('Warrior Law Book')+'<div class="constitution-empty"><strong>Law not found</strong>Select a supplied law from its Title page.</div>';
+  const versionNotice=law.versionRole==='historical'
+    ?'<div class="judicial-note"><b>Previous Version / Legislative History:</b> This is Warrior Scholar Act I (WRC-LAW-001), retained as historical law for 13–19 December 2026. Its Chapters I–IV are not duplicated as the current Title 6 structure.</div>'
+    :law.current===true
+      ?'<div class="judicial-note"><b>Current succeeding instrument:</b> '+esc(law.status)+'</div>'
+      :'';
   const query=normalizeSearchText(state.searchQuery);
   const loading='<div class="constitution-empty" id="wrcChapterResults"><strong>Loading official chapter text</strong>Reading the supplied source document…</div>';
   setTimeout(async()=>{
@@ -1774,6 +1812,7 @@ function viewWrcChapter(){
   },0);
   return crumb('Warrior Law Book · Title '+law.titleNumber+' · '+law.title)+
     '<div class="vhead"><div class="kick">Warrior Republic Code · '+esc(law.citation)+'</div><h2>'+esc(law.title)+'</h2><p>'+esc(law.sectionRange)+' · '+esc(law.status)+'</p></div>'+
+    versionNotice+
     '<div class="constitution-opening-pages"><strong>Source:</strong><a href="'+esc(law.pdfUrl)+'" target="_blank" rel="noopener noreferrer">View PDF</a><a href="'+esc(law.pdfUrl)+'" download>Download PDF</a><a href="'+esc(law.sourceUrl)+'" download>Download DOCX</a></div>'+
     '<div class="judicial-note"><b>Complete text:</b> This hierarchy is generated directly from the supplied DOCX source text. The PDF links are generated conversions of those source documents, not replacement or rewritten laws.</div>'+
     '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 20px"><button type="button" class="article-read" data-nav="wrc-title">← Title '+law.titleNumber+'</button><span class="constitution-count">'+esc(law.sectionRange)+'</span></div>'+
@@ -2210,6 +2249,23 @@ document.addEventListener('click', e => {
       const expanded=wrcChapterToggle.getAttribute('aria-expanded')==='true';
       wrcChapterToggle.setAttribute('aria-expanded',String(!expanded));
       panel.hidden=expanded;
+    }
+    return;
+  }
+  const wrcHistoryLawEl=e.target.closest('[data-wrc-history-law]');
+  if(wrcHistoryLawEl){
+    const law=getWrcLaw(wrcHistoryLawEl.dataset.wrcHistoryLaw);
+    if(law){
+      state.wrcTitle=law.titleNumber;
+      state.wrcLawId=law.id;
+      state.wrcChapter='';
+      state.wrcSection='';
+      state.searchQuery='';
+      state.view='wrc-chapter';
+      syncRepositorySearchUrl();
+      render();
+      window.scrollTo({top:0,behavior:'smooth'});
+      $('#main').focus({preventScroll:true});
     }
     return;
   }

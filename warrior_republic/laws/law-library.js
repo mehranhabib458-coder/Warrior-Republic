@@ -43,6 +43,7 @@ window.LAW_LIBRARY = [
     id:'WRC-LAW-001', titleNumber:6, title:'Warrior Scholar Act',
     citation:'WRC-LAW-001', date:'2026-12-12', status:'Ordinary Blueprint — recorded passed and signed',
     sectionRange:'§§ 6.01.01–6.04.10', lawNo:'WRC-LAW-001',
+    versionRole:'historical', current:false, supersededBy:'TITLE6-ACT-II-PENDING',
     textUrl:'./laws/text/Title_6_Warrior_Scholar_Act.txt',
     sourceUrl:'./laws/Title_6_Warrior_Scholar_Act.docx',
     pdfUrl:'./laws/Title_6_Warrior_Scholar_Act.pdf'
@@ -52,6 +53,7 @@ window.LAW_LIBRARY = [
     citation:'WRC 6 · Act II', date:'2026-12-19',
     status:'Amending & succeeding Act I — presidential signature recorded; Assembly, Senate, and court clearance pending',
     sectionRange:'§§ 6.01.01–6.05.14', lawNo:'Law number pending operator assignment',
+    versionRole:'current-succeeding', current:true, supersedes:'WRC-LAW-001',
     textUrl:'./laws/text/Title_6_Warrior_Scholar_Act_II.txt',
     sourceUrl:'./laws/Title_6_Warrior_Scholar_Act_II.docx',
     pdfUrl:'./laws/Title_6_Warrior_Scholar_Act_II.pdf'
