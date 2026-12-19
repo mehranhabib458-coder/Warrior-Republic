@@ -548,8 +548,9 @@ footer{background:var(--navy);color:#9fb0c9;border-top:3px solid var(--gold);mar
 .wrc-chapter-card .news-header{margin-bottom:5px}
 .wrc-chapter-card h3{margin:5px 0 7px;font-size:15px;line-height:1.25;line-clamp:unset;-webkit-line-clamp:unset;overflow:visible;overflow-wrap:normal}
 .wrc-source-note{margin:-2px 0 8px!important;color:var(--muted);font-size:10px;line-height:1.35;line-clamp:unset!important;-webkit-line-clamp:unset!important;overflow:visible!important}
-#wrcTitleResults,#wrcChapterResults{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.wrc-section-list{display:grid;gap:5px;max-height:330px;overflow-y:auto;padding-right:2px}
+#wrcTitleResults,#wrcChapterResults{display:block;columns:3;column-gap:12px}
+.wrc-chapter-card{display:inline-block;width:100%;margin:0 0 12px;break-inside:avoid;page-break-inside:avoid}
+.wrc-section-list{display:grid;gap:5px;padding-right:2px}
 .wrc-section-list button{display:grid;grid-template-columns:92px minmax(0,1fr) 96px;align-items:center;gap:8px;width:100%;min-width:0;min-height:42px;padding:7px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface-2);text-align:left}
 .wrc-section-list button:hover{border-color:var(--gold);background:var(--gold-soft)}
 .wrc-section-list span{min-width:0;font:700 10px/1.25 var(--font-mono);color:var(--gold-text);white-space:nowrap}
@@ -563,13 +564,12 @@ footer{background:var(--navy);color:#9fb0c9;border-top:3px solid var(--gold);mar
 .wrc-section-nav{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;margin-top:26px;padding-top:16px;border-top:1px solid var(--line)}
 .wrc-section-nav button{min-height:42px;padding:9px 12px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface-2);font-size:12px;font-weight:700}
 .wrc-section-nav button:hover{border-color:var(--gold);background:var(--gold-soft)}
-@media(max-width:1200px){#wrcTitleResults,#wrcChapterResults{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1200px){#wrcTitleResults,#wrcChapterResults{columns:2}}
 @media(max-width:700px){
   .wrc-title-card{min-height:170px}
   .wrc-law-card .article-actions button,.wrc-law-card .article-actions a{flex:1}
-  #wrcTitleResults,#wrcChapterResults{grid-template-columns:minmax(0,1fr)}
+  #wrcTitleResults,#wrcChapterResults{columns:1}
   .wrc-chapter-card{padding:11px}
-  .wrc-section-list{max-height:290px}
 }
 @media(max-width:520px){.wrc-section-list button{grid-template-columns:78px minmax(0,1fr);column-gap:7px;padding:8px}.wrc-section-list em{grid-column:2;text-align:left;white-space:normal}.wrc-section-nav{grid-template-columns:1fr}.wrc-section-nav span{display:none}.wrc-reader{padding:16px}.wrc-reader-text{font-size:15px}}
 </style>
