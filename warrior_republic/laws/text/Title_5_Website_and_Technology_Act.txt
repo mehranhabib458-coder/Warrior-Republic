@@ -1,0 +1,137 @@
+﻿WARRIOR REPUBLIC CODE  •  TITLE 5  •  TIER 2 ORDINARY LAW  •  CONST. § 4.3
+WEBSITE AND TECHNOLOGY ACT
+An Act to Set the Rules for the Website and Technology of the Warrior Republic (§§ 5.01.01–5.03.14)
+Proposed by Mehran Habib, Warrior President  •  Law No.: WRC-LAW-002
+Proposed Date: 12 December 2026  |  Status: Enacted Law (Const. §§ 1.8, 4.3)
+Statutory Attribute
+Official Constitutional Record
+Law / Case No.
+WRC-LAW-002
+Title
+Title 5 — Website and Technology Act (§§ 5.01.01–5.03.14)
+Section Range
+§§ 5.01.01 – 5.03.14 (Serial Continuation: Development and Security Act §§ 5.01.15–5.05.30)
+Constitutional Tier
+Tier 2 — Ordinary Laws and Blueprints (Const. § 4.3)
+Proposed Date
+12 December 2026
+Recorded Status
+Assembly and Senate passed in recorded proceedings; President signed 12 December 2026.
+Subject
+An Act to set the rules for the Website and Technology of the Warrior Republic.
+HOW TO CITE THIS TITLE
+Cite a section as “WRC 5.[Chapter].[Section]”. For example, “WRC 5.02.08” is Section 8 of this Act. Sections continue serially in the Development and Security Act (§§ 5.01.15–5.05.30). The Constitution is cited as “Const. §”.
+TABLE OF CONTENTS
+Code
+Title
+CHAPTER 1
+THE WEBSITE
+§ 5.01.01
+Establishment
+§ 5.01.02
+Control
+§ 5.01.03
+Separate Storage
+§ 5.01.04
+Limits on Change
+§ 5.01.05
+Links
+§ 5.01.06
+Requests and Logs
+CHAPTER 2
+TECHNOLOGY
+§ 5.02.07
+Meaning of Technology
+§ 5.02.08
+Duties of the Operator
+§ 5.02.09
+Execution Standard
+§ 5.02.10
+Third Party Takeover
+§ 5.02.11
+Limits on the Third Party
+§ 5.02.12
+Violations
+CHAPTER 3
+GENERAL PROVISIONS
+§ 5.03.13
+Definitions
+§ 5.03.14
+Final Provisions
+CHAPTER 1: THE WEBSITE
+§ 5.01.01 Establishment.
+(1) The Website is established under Const. Article IX and this Title.
+(2) It shall store the Constitution, Ordinary Bills, treaties, Executive Orders, and policies.
+(3) It shall stay live and keep a complete record repository.
+§ 5.01.02 Control.
+(1) The Operator maintains the Website. It tracks, controls, edits, and prepares the Website for publication.
+(2) The Operator works under the Department’s policy (§ 5.02.22).
+(3) The President may track the Website at any time and may direct the Operator to fix errors, bugs, or needed improvements.
+(4) The President carries out final publication (Const. § 9.1(3)).
+§ 5.01.03 Separate Storage.
+(1) The live Website shall be stored separately from the Operator, to prevent breakdown, overload, or loss of records.
+(2) The Website shall be linked to the Operator through plugins, APIs, or other connections.
+§ 5.01.04 Limits on Change.
+(1) The Website shall have no unnecessary function, feature, or design.
+(2) The Website shall keep the Tier structure in Const. § 4.3.
+(3) Neither the President nor the Department may change a document stored in a higher tier except through the lawful process for that tier.
+(4) The Operator shall not change the design, add a feature, or add any text without the President’s approval.
+§ 5.01.05 Links. The Website shall not link to anything unnecessary, illegal, or harmful.
+§ 5.01.06 Requests and Logs.
+(1) The President or the Department may request edits, fixes, or improvements. Each request shall record its date, reason, and requester.
+(2) Every change shall be logged with its date, editor, and reason (Const. § 9.2(3)).
+(3) No log entry may be altered or deleted without a documented reason.
+CHAPTER 2: TECHNOLOGY
+§ 5.02.07 Meaning of Technology. Technology means all software, code, hosting, domains, repositories, databases, APIs, plugins, and AI tools used to run the Website or the Republic.
+§ 5.02.08 Duties of the Operator.
+(1) The Operator shall develop, edit, maintain, and prepare all Technology for publication.
+(2) The Operator shall keep a Technology Register listing each tool, its purpose, its account holder, and the date it was added.
+(3) The Operator shall not add any tool without the President’s written approval.
+§ 5.02.09 Execution Standard.
+(1) The Operator shall complete every approved task fully and in the order given.
+(2) It shall report each task as Done, Not Done, or Blocked, with a reason.
+(3) It shall not report a task as Done without proof, such as a file, link, or log entry.
+§ 5.02.10 Third Party Takeover.
+(1) The Operator is struggling if:
+(a) it fails the same task twice in a row;
+(b) it cannot restore the Website within seven days (Const. § 9.3); or
+(c) it causes an error that damages records.
+(2) The President shall then propose a takeover by a Third Party as an Ordinary Bill.
+(3) The Third Party takes control only after the bill passes the Assembly and the Senate and the President signs it.
+(4) Emergency: if the Website is down, the President may appoint a temporary Third Party for up to seven days and shall bring the bill within that period.
+§ 5.02.11 Limits on the Third Party.
+(1) The Third Party does technical work only. It has no vote, no verdict, and no power to propose or pass anything. A Third Party never becomes the Operator.
+(2) It shall follow the Constitution and this Title.
+(3) Its control ends when the President orders it in writing, and it shall return all access and records.
+§ 5.02.12 Violations. A violation of this Title is a violation under Const. Article XI. The President may sue through the Department of Justice, and the Court may assign a remedy under Const. § 11.4.
+CHAPTER 3: GENERAL PROVISIONS
+§ 5.03.13 Definitions.
+(1) Operator: ChatGPT (Const. Article VIII).
+(2) Department: the Department of Development and Security (@DDS).
+(3) Third Party: an outside agency or person chosen under § 5.02.10.
+§ 5.03.14 Final Provisions.
+(1) This Act is a Tier 2 Ordinary Bill under Title 5. The Constitution prevails over it (Const. § 4.3).
+(2) It may be amended only by an Ordinary Bill under Const. Article I. If any part is invalid, the rest stays in force.
+(3) It takes effect when the President signs it after the Assembly and Senate pass it, and not before the Oaths in Const. § 12.1 are complete.
+(4) After enactment, it shall be stored on the Website with its case number and dates.
+ENACTMENT & CONSTITUTIONAL SIGN-OFF
+Stage / Organ
+Constitutional Authority
+Date & Status
+Warrior Assembly
+Passed / Failed (Const. §§ 1.5, 1.8(1))
+Passed (Recorded Proceedings)
+Warrior Senate
+Passed / Failed (Const. §§ 1.6, 1.8(2))
+Passed (Recorded Proceedings)
+President’s Action (within 10 days, Const. § 1.9)
+Signed / Vetoed
+Signed (12 December 2026)
+Published in Official Record
+Governance Website (Const. Art. IX)
+19 September 2026
+OFFICIAL PRESIDENTIAL SIGNATURE & SOVEREIGN SEAL
+Signature:
+Mehran Habib
+President of The Warrior Republic
+Date:  12 December 2026
